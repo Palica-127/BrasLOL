@@ -33,4 +33,10 @@ const pr=run(ctx,`(function(){
   S.season.rank['s1LCK']=r1;S.season.rank['ds1LCK']=[t2.id];S.season.pom=S.season.pom||{};S.season.pom['s1LCK']={res:{w:t2.id,wa:3,wb:1}};
   promoRel('s1');var a=scRec(t1),b=scRec(t2);return JSON.stringify({down:a&&a.g,up:b?b.g:0})})()`);
 ok(pr==='skip'||(JSON.parse(pr).down===9&&!JSON.parse(pr).up),'caderno segue o clube no acesso/rebaixamento '+pr);
+/* achados do testador */
+run(ctx,`__M={a:mgrT().id,b:S.teams.find(x=>x.lg===mgrT().lg&&x.id!==mgrT().id).id,n:1,res:null};dvOpen();var __g=0;while(DV.i<SEQ.length&&SEQ[DV.i][1]!==DV.us&&__g++<30){dvAI();dvAdv()}`);
+ok(run(ctx,`(function(){if(DV.i>=SEQ.length||SEQ[DV.i][0]==='ban')return true;var s=dvSug(false);return s.length&&s.every((x,i)=>i===0||s[i-1].e>=x.e)})()`),'sugestões ordenadas pelo efeito estimado do painel');
+ok(run(ctx,`!cmpNeeds(cmpOf([]),dmgMix([])).find(x=>x[0]==='Dano misto')[1]`),'dano misto não aparece como ok com a comp vazia');
+run(ctx,`DV=null;S.mgr=null;pcAdopt('Faker');S.pc.stD=null;S.pc.evx=null;`);
+ok(run(ctx,`(function(){var c=0;for(var d=1;d<=120;d++){S.day=d;pcTick();if(S.pc.evx){c++;S.pc.evx=null}}return c>=5})()`),'modo Jogador: histórias aparecem com frequência (contador de dias)');
 console.log(`\n${pass} ok, ${fail} falha(s)`);process.exit(fail?1:0);

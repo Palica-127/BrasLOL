@@ -2575,6 +2575,7 @@ details.pn>summary{color:var(--t1)}
 .dfc p.me{color:#f0c96a;text-shadow:0 0 12px rgba(240,201,106,.5)}
 @media (prefers-reduced-motion:reduce){.dfbn.now,.dfpl.now{animation:none}}
 @media (max-width:900px){.dfpl{height:220px}.dfbn{width:44px;height:44px}.dfwt{min-width:120px}}
+@media (max-width:520px){.dfbn{width:calc((100vw - 64px)/10);height:auto;aspect-ratio:1;min-width:0}}
 /* bracket de eliminação dupla: colunas mais largas para caber o nome dos times; rola na horizontal em telas estreitas */
 .debk .bcol{flex:0 0 190px;min-width:190px}.debk .bsl{min-height:84px}
 
@@ -2743,7 +2744,7 @@ details.pn>summary{color:var(--t1)}
 .lvclb{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lvclb .ghost{min-height:34px;padding:4px 6px;font-size:11px}
 .lvclb .ghost.fit{box-shadow:inset 0 0 0 1px rgba(var(--ac-rgb)/.6);color:var(--ac-hi)}
 .lvcla{margin:0;font-size:12px;animation:cnin .3s ease-out both}.lvcl .up{color:var(--ok)}.lvcl .dn{color:var(--bad)}
-.cnfam{font-size:11px;color:#9fb0d6}
+.cnfam{display:block;font-size:11px;color:#9fb0d6}
 /* Elencos: a linha toda abre o elenco e o botão não é mais cortado à direita */
 .trh[data-act]{cursor:pointer}.trh[data-act]:hover{background:rgba(255,255,255,.04)}.trh .tbtn{min-width:0;max-width:100%;justify-self:end;padding-inline:12px;white-space:nowrap}
 .fmc{display:inline-flex;gap:3px;margin-top:6px;justify-content:center}.fmc i{display:grid;place-items:center;width:18px;height:18px;border-radius:4px;font:800 10px var(--d);font-style:normal;color:#0b1020;background:var(--ok)}.fmc i.l{background:var(--bad)}.fmc i:last-child{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
@@ -2753,6 +2754,7 @@ details.pn>summary{color:var(--t1)}
 .mgh.pn::after{display:block;border:0;bottom:auto;right:auto;content:'';position:absolute;left:-60px;top:-80px;width:340px;height:260px;background:radial-gradient(closest-side,color-mix(in srgb,var(--tc,var(--ac)) 30%,transparent),transparent);pointer-events:none;z-index:0}
 .mgh>*{position:relative;z-index:1}
 .scrc{color:#f3c97a}
+.evc.story h2{text-transform:none;letter-spacing:0;font:600 17px/1.4 var(--b)}
 .fxb{display:inline-flex;flex-direction:column;align-items:center;gap:2px;height:auto!important;padding-top:6px!important;padding-bottom:6px!important}.fxb small{font:500 11px var(--b);letter-spacing:0;text-transform:none;color:var(--t3,#8692AE)}
 .pjpc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px}.pjpc>*{width:100%}
 /* acessibilidade: dias passados legíveis, alvos de toque de 40px no celular */
@@ -6982,7 +6984,7 @@ function cmpNeeds(o,dm){
     ['Iniciação',o.E+o.C>=1,'Ninguém começa a luta (engage ou pick).'],
     ['Luta em equipe / proteção',o.F+o.P>=1,'Sem team fight nem proteção para o carry.'],
     ['Condição de vitória',o.K+o.O+o.X+o.B+o.S>=1,'Sem poke, split, objetivos, snowball ou escala.'],
-    ['Dano misto',!dm.skew,dm.pa>.5?'Quase tudo físico: o rival fecha com armadura.':'Quase tudo mágico: o rival fecha com resistência mágica.']
+    ['Dano misto',dm.n>=2&&!dm.skew,dm.pa>.5?'Quase tudo físico: o rival fecha com armadura.':'Quase tudo mágico: o rival fecha com resistência mágica.']
   ];
 }
 /* sugestões: melhores campeões para a vez atual (pick: seu jogador + encaixe; ban: o que o rival mais domina) */
@@ -6993,7 +6995,10 @@ function dvSug(isBan){
   }else{
     const t=dvTeam(us);t.pl.forEach((p,ri)=>{if(DV.pk[us][ri]||(DV.pc&&ri!==DV.prole))return;CH[ri].forEach(([c])=>{if(dvTaken(c)||dvLk(c,us))return;out.push({c,ri,v:pickScore(p,c)+dvFit(us,ri,c)})})});
   }
-  return out.sort((a,b)=>b.v-a.v).slice(0,3);
+  out.sort((a,b)=>b.v-a.v);
+  /* picks: entre os 12 melhores campeões do jogador, sugere os de maior efeito estimado (o mesmo número do painel) */
+  if(!isBan)return out.slice(0,12).map(x=>({...x,e:dvEst({c:x.c,r:x.ri})})).sort((a,b)=>b.e-a.e||b.v-a.v).slice(0,3);
+  return out.slice(0,3);
 }
 const cnIco=c=>CHIMG[c]?`<img src="${CHIMG[c]}" alt="" draggable="false">`:`<i>${esc(chIni(c))}</i>`;
 function dvAnaHTML(){
@@ -8812,6 +8817,7 @@ function lvPaint(now){
   LV.pt=now||Date.now();
   set('lvst',lvStatsHTML());set('lvcall',lvCallHTML());set('lvkm',lvKmHTML());
   set('lvtb',lvTabHTML());
+  {const run=LV.state==='run',ph=run||LV.state==='ckpt'?LVPH[Math.min(LV.cp,2)]:'';txt('lvph',(ph||(LV.state==='pick'?'escolha de campeão':''))+(run&&!LV.pc&&LV.tac?' · '+planName(LV.tac):''))}
   {const [bl,rd]=lvSide();set('lvfa',lvFeatHTML(bl));set('lvfb',lvFeatHTML(rd))}
   set('lvlg',lvLogHTML());set('lvmkb',lvMkHTML());
   /* barra de vida e nível sobre cada campeão no mapa */
@@ -8900,15 +8906,17 @@ const PST={
   pc_slump:{t:'Depois de {n} derrotas seguidas, o técnico chama você para uma conversa.',o:[['Conversa franca','a','confiança do técnico +3'],['Pedir treino extra','b','XP de Mental · energia −15']]},
   pc_offer:{t:'A {o} sondou o seu empresário e a torcida já especula sobre uma transferência.',o:[['Desconversar','a','confiança do técnico +2'],['Deixar o boato correr','b','fama +3 · confiança do técnico −3']]},
   pc_duel:{t:'A imprensa marcou o seu duelo de rota contra {p} ({o}) no próximo jogo.',o:[['Aceitar a provocação','a','fama +3 · Mental −1'],['Foco total no treino','b','XP de Mecânica · +40 de XP']]},
+  pc_doc:{t:'Um canal grande quer gravar um documentário sobre a sua rotina na {o}.',o:[['Topar a gravação','a','fama +3 · energia −15'],['Pedir para deixar para depois','b','confiança do técnico +1']]},
   pc_hype:{t:'{n} vitórias seguidas e o seu nome está em alta nas redes.',o:[['Live com os fãs','a','fama +4 · energia −20'],['Ficar quieto e treinar','b','confiança do técnico +1 · +40 de XP']]}
 };
 function pcStPick(){
   const pc=S.pc,f=pcFind();if(!pc||!f)return null;
   const t=f.t,run=fmRun(t.fm),L=[],rnd=csRng(hs(S.year+'|'+dayNow()+'|pcst|'+pc.n)),pick=a=>a[Math.floor(rnd()*a.length)];
-  if(run.k==='D'&&run.n>=2)L.push({id:'pc_slump',n:run.n},{id:'pc_slump',n:run.n});
-  if(run.k==='V'&&run.n>=3)L.push({id:'pc_hype',n:run.n},{id:'pc_hype',n:run.n});
+  if(run.k==='D'&&run.n>=2)L.push({id:'pc_slump',n:run.n,ctx:1},{id:'pc_slump',n:run.n,ctx:1});
+  if(run.k==='V'&&run.n>=3)L.push({id:'pc_hype',n:run.n,ctx:1},{id:'pc_hype',n:run.n,ctx:1});
   const nx=nextMatches().find(x=>!x.res&&(x.a===t.id||x.b===t.id)),op=nx&&T(nx.a===t.id?nx.b:nx.a),lp=op&&op.pl&&op.pl[f.p.role];
   if(lp)L.push({id:'pc_duel',p:lp.n,o:op.name});
+  L.push({id:'pc_doc',o:t.name});
   if(pc.fame>=35){const cl=S.teams.filter(x=>x.id!==t.id&&x.lg===t.lg);if(cl.length)L.push({id:'pc_offer',o:pick(cl).name})}
   return L.length?pick(L):null;
 }
@@ -8918,6 +8926,7 @@ function pcStEv(k){
   if(e.id==='pc_slump'){if(k==='a'){pcTrust(3,'conversa franca');t='A conversa aproximou você do técnico.'}else{pcXp(4,30);pc.en=Math.max(0,pc.en-15);t='Treino extra: +XP de Mental, menos energia.'}}
   else if(e.id==='pc_offer'){if(k==='a'){pcTrust(2,'lealdade ao clube');t='Você desconversou e o clube gostou.'}else{pcFame(3);pcTrust(-3,'boato de saída');t='O boato correu: mais fama, menos confiança do técnico.'}}
   else if(e.id==='pc_duel'){if(k==='a'){pcFame(3);pc.at[4]=Math.max(38,pc.at[4]-1);t=`A provocação contra ${e.p} viralizou, mas a cabeça pesou (−1 Mental).`}else{pcXp(1,30);pcGain(40);t='Foco total no treino: XP de Mecânica e +40 de XP.'}}
+  else if(e.id==='pc_doc'){if(k==='a'){pcFame(3);pc.en=Math.max(0,pc.en-15);t='O documentário saiu: mais fama, menos energia.'}else{pcTrust(1);t='O técnico gostou do foco.'}}
   else if(e.id==='pc_hype'){if(k==='a'){pcFame(4);pc.en=Math.max(0,pc.en-20);t='Live lotada: mais fama, menos energia.'}else{pcTrust(1);pcGain(40);t='Você ficou quieto e treinou.'}}
   pcSync();pcLog(t);msg=t;
 }
@@ -8966,7 +8975,8 @@ function pcTick(){
   pc.en=Math.min(100,pc.en+10);
   const f=pcFind();pcDaily();
   if(f){const pb=pcPoolB();f.p.f=clamp(f.p.f*.6+(pc.en>=70?.25:pc.en<35?-.5:0)+pb*.3,-3,3)}
-  if(!pc.ev&&!pc.evx&&Math.random()<.14){const e=Math.random()<.55?pcStPick():null;if(e)pc.evx=e;else pc.ev=pick(Object.keys(PEV))}
+  if(!pc.evx){const gap=pc.stY!==S.year||pc.stD==null?99:dayNow()-pc.stD;if(gap>=BAL.hist.contexto){const e=pcStPick();if(e&&(gap>=BAL.hist.cada||e.ctx)){pc.evx=e;pc.stD=dayNow();pc.stY=S.year}}}
+  if(!pc.ev&&!pc.evx&&Math.random()<.08)pc.ev=pick(Object.keys(PEV));
 }
 function pcPoolB(){
   const f=pcFind();if(!f||!CH[f.p.role])return 0;
@@ -13250,7 +13260,7 @@ function act0(a,v){
   render();
   if(top)window.scrollTo(0,0);
 }
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(b)act(b.dataset.act,b.dataset.v);else if(evM&&!(e.target.closest&&e.target.closest('.evm'))){evM=null;render()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b&&PHO&&!NGO&&e.target.closest&&e.target.closest('.ngov')&&!e.target.closest('.phn')){PHO=null;render();return}if(b)act(b.dataset.act,b.dataset.v);else if(evM&&!(e.target.closest&&e.target.closest('.evm'))){evM=null;render()}});
 /* atalhos: 1-9 trocam de aba; N = próximo evento; D = +1 dia; W = +1 semana (desligados em campos de texto e com partida ao vivo) */
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
