@@ -894,6 +894,7 @@ h1{letter-spacing:.02em}
 .cnext{text-align:right;min-width:0}.cnext b{display:block;font:700 18px/1.1 var(--d);text-transform:uppercase}
 .cnext span{font:600 13px var(--b);color:var(--muted)}.cnext span.now{color:var(--acc);font-weight:800}
 .dbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.hdb{margin:10px 0 0}
 .dbtn .play{grid-column:1/-1;font-size:18px;padding:12px;min-height:48px}
 .cgrid{margin:4px 0 10px}.chd,.cbd{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
 .chd b{font:600 10px var(--d);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-bottom:3px}
@@ -6744,7 +6745,7 @@ function cevHTML(m){
   });
   /* evento aguardando decisão */
   const e=cevChamp()?null:cevL().find(x=>x.st===0&&CEVT[x.id].k==='bc'&&d>=CEVT[x.id].d0&&d<=CEVT[x.id].d1&&cevElig(x,t));
-  const exn=evNow();if(exn)h+=`<section class="pn evc"><small class="k">Hoje</small><h2>${esc(CEVT[exn.id].n)}</h2><p class="note" style="margin:0 0 10px">O torneio é jogado na tela Jogar, como uma partida normal. Scrims também ficam lá.</p><button class="play" data-act="tab" data-v="season">Ir para Jogar</button></section>`;
+  const exn=evNow();if(exn&&!hjOn())h+=`<section class="pn evc"><small class="k">Hoje</small><h2>${esc(CEVT[exn.id].n)}</h2><p class="note" style="margin:0 0 10px">O torneio é jogado na tela Jogar, como uma partida normal. Scrims também ficam lá.</p><button class="play" data-act="tab" data-v="season">Ir para Jogar</button></section>`;
   if(e){
     const c=CEVT[e.id];
     h+=`<section class="pn evc"><small class="k">Calendário · ${dTxt(c.d0)} a ${dTxt(c.d1)}</small><h2>${esc(c.n)}</h2><p class="note" style="margin:0 0 8px">${esc(c.t)}</p>`;
@@ -11172,7 +11173,7 @@ function dayTick(){
 function advDay(n){
   let k=0;
   while(k<n&&dayNow()<evDay()){if(cevBlock())break;S.day++;dayTick();cevTick();sqTick();k++}
-  if(!k&&cevBlock())msg='Há um evento do calendário esperando sua decisão (veja o Início).';
+  if(!k&&cevBlock())msg='Há um evento do calendário esperando sua decisão (veja '+(hjOn()?'Hoje':'o Início')+').';
   else if(!k&&dayNow()>=evDay())msg='Hoje é dia de jogo.';
   return k;
 }
@@ -12327,7 +12328,7 @@ const hjOn=()=>!!(S.mgr&&mgrT()&&!pcAct());
 function hjFeedHTML(underH){
   const m=S.mgr;
   const pn=phN(),hl=(S.hl||[]).slice(0,3);
-  const cards=pmHTML(m)+evHTML(m)+(underH||'');
+  const cards=cevHTML(m)+pmHTML(m)+evHTML(m)+(underH||'');
   const phone=pn?`<button class="hjph" data-act="phone"><span class="hjpi" aria-hidden="true">📱</span><span><b>${pn} mensage${pn>1?'ns':'m'} no celular</b><small>Propostas, imprensa e diretoria</small></span><span class="mbd">${pn}</span></button>`:'';
   const news=hl.length?`<section class="pn hjnw"><h2>Manchetes</h2><ul class="lines">${hl.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul></section>`:'';
   return `<div class="hjf"><h2 class="hjt">O que mudou</h2>${phone}${cards}${news}${cards||phone||news?'':'<p class="note hje">Nada de novo desde ontem. Avance o calendário até o próximo compromisso.</p>'}</div>`;
@@ -12369,6 +12370,7 @@ function hubHTML(cur,sideH,underH){
   const hj=hjOn(),ev=evDay(),td=dayNow(),left=ev-td,x=dmy(td),sp=S.season.sp,mid=myTid();
   const nm=!cur?'Virada de ano':sp?spLabel(sp):cur.l;
   const when=left<=0?'Hoje':`${dTxt(ev)} · em ${left} dia${left>1?'s':''}`;
+  const dayB=left>0&&!AUTO?`<div class="dbtn hdb"><button class="ghost" data-act="day" data-v="1">+1 dia</button><button class="ghost" data-act="day" data-v="7">+1 semana</button></div>`:'';
   const playLbl=cur?(dvNeeded()?'Jogar':sp?spBtn(sp):(cur.k==='s1'||cur.k==='s2')?'Iniciar '+cur.l+' jogo a jogo':cur.b):`Abrir temporada ${S.year+1}`;
   const m=heroMatch();
   const rec=PHASES[S.phase]&&PHASES[S.phase].k==='sw'&&S.season.wc&&S.season.wc.rec;
@@ -12381,14 +12383,14 @@ function hubHTML(cur,sideH,underH){
     const A=T(m.a),B=T(m.b),pa=Math.round(m.pa*100);
     h+=`<div class="vs">${side(A)}<div class="vsm"><b>VS</b><small>${m.n===1?'Jogo único':'MD'+m.n}</small>${isRival(A,B)?'<em class="cls">Clássico</em>':''}${rvTxt(A,B)?`<small>${rvTxt(A,B)}</small>`:''}</div>${side(B)}</div><div class="odds"><div><span>${pa}%</span><span>chance de vitória</span><span>${100-pa}%</span></div><div class="ob"><i style="width:${pa}%"></i></div></div>`;
   }else h+=`<h3 class="hn">${esc(nm)}</h3>`;
-  h+=`<p class="hw">${when}</p><button class="play hbtn" data-act="${left<=0?'step':'auto'}">${left<=0?playLbl:autoLbl()}</button></section>`;
+  h+=`<p class="hw">${when}</p><button class="play hbtn" data-act="${left<=0?'step':'auto'}">${left<=0?playLbl:autoLbl()}</button>${dayB}</section>`;
   }
   /* modo Treinador: a aba vira "Hoje" (o que fazer, o que mudou, próximos jogos, tabela e elenco) */
   if(hjOn()){
     const rc=mailRecap();
     const recH=rc?`<section class="pn recap"><h2>Resumo de ${rc.y}</h2>${rc.L.map(([i,k,t],n)=>`<div class="rc" style="--i:${n}"><span>${i}</span><div><small>${esc(k)}</small><b>${esc(t)}</b></div></div>`).join('')}</section>`:'';
     h+=`${hjNextHTML(sp,mid)}</div>${hjFeedHTML(underH)}<div class="hjg">${dbTableHTML(mgrT())}${hjSquadHTML()}</div>${recH}`;
-    h+=`<div class="bar2">${evx?`<button class="play" data-act="cevPlay" data-v="ex|${evx.id}|0">Jogar ${evx.pl&&evx.pl.st==='fin'?'final':'semifinal'}</button>`:`<button class="play" data-act="${left<=0?'step':'auto'}">${left<=0?playLbl:autoLbl()}</button>`}</div>${sideH||''}</div>`;
+    h+=`<div class="bar2">${evx?`<button class="play" data-act="cevPlay" data-v="ex|${evx.id}|0">Jogar ${evx.pl&&evx.pl.st==='fin'?'final':'semifinal'}</button>`:`${left>0&&!AUTO?'<button class="ghost" data-act="day" data-v="1">+1 dia</button>':''}<button class="play" data-act="${left<=0?'step':'auto'}">${left<=0?playLbl:autoLbl()}</button>`}</div>${sideH||''}</div>`;
     return h;
   }
   /* blocos */
@@ -12408,7 +12410,7 @@ function hubHTML(cur,sideH,underH){
   const rc=mailRecap();
   const recH=rc?`<section class="pn recap"><h2>Resumo de ${rc.y}</h2>${rc.L.map(([i,k,t],n)=>`<div class="rc" style="--i:${n}"><span>${i}</span><div><small>${esc(k)}</small><b>${esc(t)}</b></div></div>`).join('')}</section>`:'';
   h+=`${underH||''}<div class="tiles">${tc}${ts}${t3}${t4}</div>${recH}</div>`;
-  h+=`<div class="bar2">${evx?`<button class="play" data-act="cevPlay" data-v="ex|${evx.id}|0">Jogar ${evx.pl&&evx.pl.st==='fin'?'final':'semifinal'}</button>`:`<button class="play" data-act="${left<=0?'step':'auto'}">${left<=0?playLbl:autoLbl()}</button>`}</div>${sideH||''}</div>`;
+  h+=`<div class="bar2">${evx?`<button class="play" data-act="cevPlay" data-v="ex|${evx.id}|0">Jogar ${evx.pl&&evx.pl.st==='fin'?'final':'semifinal'}</button>`:`${left>0&&!AUTO?'<button class="ghost" data-act="day" data-v="1">+1 dia</button>':''}<button class="play" data-act="${left<=0?'step':'auto'}">${left<=0?playLbl:autoLbl()}</button>`}</div>${sideH||''}</div>`;
   return h;
 }
 
