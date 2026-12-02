@@ -6472,10 +6472,12 @@ function lvInvadeTick(dt){
    S.season.cev = [{id,st,cfg,log,...}]  st: 0 aguardando · 1 em andamento · 2 concluído · 3 dispensado.
    Efeitos no clube (S.mgr): fat fadiga · prep preparação · sy sinergia extra · rx experiência por região · kn conhecimento por rival.
    Os clubes controlados pela IA recebem uma preparação média (t.pr) para o gestor não ter vantagem de graça. */
+/* dias do ano (1 = 1 de janeiro). Os três de pré-temporada (pre, ami, boo) precisam terminar antes de CAL.s1 (início do Split 1, dia 12):
+   eventos e scrims não acontecem com split em andamento (cevChamp) */
 const CEVT={
- pre:{n:'Scrims de pré-temporada',k:'sc',d0:4,d1:16,m:'pre',t:'Treinos fechados contra outros clubes antes da temporada: teste composições, melhore o entrosamento e avalie reservas e novos jogadores. Não valem pontos nem títulos.'},
- ami:{n:'Torneio amistoso de pré-temporada',k:'ex',d0:20,d1:21,m:'lg',pz:.3,t:'Quatro clubes da sua liga fazem um torneio de exibição. Dá ritmo de jogo e visibilidade, mas não vale título oficial.'},
- boo:{n:'Bootcamp regional',k:'bc',d0:26,d1:32,t:'Uma semana de concentração numa região. Sobe o entrosamento e a experiência contra os estilos de lá, mas cansa e custa dinheiro.'},
+ pre:{n:'Scrims de pré-temporada',k:'sc',d0:2,d1:5,m:'pre',t:'Treinos fechados contra outros clubes antes da temporada: teste composições, melhore o entrosamento e avalie reservas e novos jogadores. Não valem pontos nem títulos.'},
+ ami:{n:'Torneio amistoso de pré-temporada',k:'ex',d0:6,d1:7,m:'lg',pz:.3,t:'Quatro clubes da sua liga fazem um torneio de exibição. Dá ritmo de jogo e visibilidade, mas não vale título oficial.'},
+ boo:{n:'Bootcamp regional',k:'bc',d0:8,d1:11,t:'Alguns dias de concentração numa região. Sobe o entrosamento e a experiência contra os estilos de lá, mas cansa e custa dinheiro.'},
  mid:{n:'Torneio de meio de temporada',k:'ex',d0:161,d1:163,m:'in',pz:.5,t:'Quatro clubes de regiões diferentes se enfrentam num evento convidado. Bom para testar o time contra estilos internacionais.'},
  scm:{n:'Scrims internacionais pré-MSI',k:'sc',d0:164,d1:171,m:'msi',t:'Treinos contra clubes de outras regiões antes do MSI. Você não pode treinar contra o adversário das quartas de final.'},
  exh:{n:'Evento de exibição',k:'ex',d0:188,d1:189,m:'in',pz:.4,t:'Partida de exibição entre estrelas das regiões. Rende patrocínio e moral, e cansa pouco.'},
@@ -6744,7 +6746,7 @@ function cevHTML(m){
     h+=`<section class="pn evc"><small class="k">Em andamento · dia ${pg} de ${tot}</small><h2>${esc(c.n)}</h2><p class="note" style="margin:0 0 6px">${e.w||0} séries vencidas e ${e.l||0} perdidas até agora. Foco: ${esc(CEF.find(x=>x[0]===e.cfg.foc)[1])}. Parceiros: ${esc(e.cfg.ps.map(id=>T(id).name).join(', '))}.</p><div class="kv"><div><small>Preparação</small><b class="num">${Math.round((m.prep||0)*100)}</b></div><div><small>Fadiga</small><b class="num">${Math.round(m.fat||0)}</b></div><div><small>Sinergia extra</small><b class="num">${Math.round((m.sy||0)*100)}</b></div></div>${cevHist(e)}<small class="k" style="display:block;margin-top:8px">Jogar uma scrim${e.pd===d?' (já jogou hoje)':' agora'}</small><div class="pills" style="margin:4px 0 6px">${e.cfg.ps.map(id=>`<button class="pill" data-act="cevPlay" data-v="sc|${e.id}|${id}" ${e.pd===d?'disabled':''}>${esc(T(id).name)} · MD3</button>`).join('')}</div><p class="note" style="margin:0 0 6px">Usa o mesmo draft e mapa ao vivo das partidas oficiais. Não altera tabela, pontos nem títulos.</p><div class="row" style="margin:8px 0 0"><button class="ghost" data-act="cevEnd" data-v="${e.id}">Encerrar agora</button></div></section>`;
   });
   /* evento aguardando decisão */
-  const e=cevChamp()?null:cevL().find(x=>x.st===0&&CEVT[x.id].k==='bc'&&d>=CEVT[x.id].d0&&d<=CEVT[x.id].d1&&cevElig(x,t));
+  const e=cevChamp()?null:cevL().find(x=>x.st===0&&(CEVT[x.id].k==='bc'||CEVT[x.id].k==='sc')&&d>=CEVT[x.id].d0&&d<=CEVT[x.id].d1&&cevElig(x,t));
   const exn=evNow();if(exn&&!hjOn())h+=`<section class="pn evc"><small class="k">Hoje</small><h2>${esc(CEVT[exn.id].n)}</h2><p class="note" style="margin:0 0 10px">O torneio é jogado na tela Jogar, como uma partida normal. Scrims também ficam lá.</p><button class="play" data-act="tab" data-v="season">Ir para Jogar</button></section>`;
   if(e){
     const c=CEVT[e.id];
@@ -12296,7 +12298,7 @@ function mailHTML(){
   if(mgrT()){
     const inv=mailInv(),fa=mailFA();
     h+=`<small class="k sqk">Torneios</small>`;
-    h+=inv.length?inv.map(e=>{const c=CEVT[e.id];return `<div class="sqr"><span><b>${esc(c.n)}</b><small>${dTxt(c.d0)} a ${dTxt(c.d1)}${c.pz?' · prêmio '+fmtM(c.pz):''}</small></span>${c.k==='ex'?`<button class="ghost" data-act="cevPlay" data-v="ex|${e.id}|0">Participar</button>`:`<button class="ghost" data-act="tab" data-v="mgr">Abrir convite</button>`}${e.pl?'':`<button class="ghost" data-act="cevSkip" data-v="${e.id}">Recusar</button>`}</div>`}).join(''):`<p class="note" style="margin:0">Nenhum convite no momento.</p>`;
+    h+=inv.length?inv.map(e=>{const c=CEVT[e.id];return `<div class="sqr"><span><b>${esc(c.n)}</b><small>${dTxt(c.d0)} a ${dTxt(c.d1)}${c.pz?' · prêmio '+fmtM(c.pz):''}</small></span>${c.k==='ex'?`<button class="ghost" data-act="cevPlay" data-v="ex|${e.id}|0">Participar</button>`:`<button class="ghost" data-act="cevInv" data-v="${hjOn()?'season':'mgr'}">Abrir convite</button>`}${e.pl?'':`<button class="ghost" data-act="cevSkip" data-v="${e.id}">Recusar</button>`}</div>`}).join(''):`<p class="note" style="margin:0">Nenhum convite no momento.</p>`;
     const of=mailOf();
     if(of.length)h+=`<small class="k sqk">Propostas por seus jogadores</small>`+of.map(({o,i,f})=>`<div class="sqr"><span><b>${lk(f.p.n)}</b><small>${esc(S.teams[o.to].name)} oferece ${fmtM(o.price)} · OVR ${f.p.r}${f.k==='pl'?(bestRep(f.p.role)?' · reserva assume a vaga':' · sem reserva'):f.k==='acad'?' · da base':' · das reservas'}</small></span><button class="ghost" data-act="ngOff" data-v="${i}">Abrir conversa</button><button class="ghost" data-act="mgrOffer" data-v="${i}|n">Recusar</button></div>`).join('');
     h+=`<small class="k sqk">Jogadores livres</small>`;
@@ -13394,7 +13396,7 @@ function act0(a,v){
   else if(a==='spAll'){const ph=S.phase;let g2=0;CUPSIM=1;try{while(S.phase===ph&&g2++<400)step()}finally{CUPSIM=0}save();top=true}
   else if(a==='mgrView'){mgrView=v}
   else if(a==='mghT'){mghOpen=!mghOpen}
-  else if(a==='phone'){PHO=PHO?null:{app:'home'}}
+  else if(a==='phone'){PHO=PHO?null:{app:'home'}}else if(a==='cevInv'){PHO=null;NGO=null;detT='';detS='';tab=v;prof=null;pstack=[];top=true}
   else if(a==='phApp'){PHO={app:v||'home'}}
   else if(a==='phTab'){if(PHO)PHO.tab=v}
   else if(a==='waAns'){const [id,i]=String(v).split(':').map(Number);waAns(id,i)}
