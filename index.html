@@ -2731,6 +2731,19 @@ details.pn>summary{color:var(--t1)}
 .mgrid .mc2.on .tag{background:var(--ac);color:var(--on-ac)}
 @media (max-width:899px){.mgrid .mc2{min-height:300px}}
 .wclosed{grid-column:1/-1;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--ac);background:rgba(var(--ac-rgb)/.08);font-size:13px;color:var(--ink)}
+/* dossiê do rival e chamadas do técnico */
+.doss{margin:0 0 10px;padding:10px 12px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--hair,rgba(255,255,255,.08));border-radius:var(--rs,8px)}
+.doss>small{display:block;font:700 10px var(--d);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.dsl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}.dsl em{font-style:normal;color:var(--muted);font-size:12px}
+.dsth{display:flex;gap:8px;margin-top:8px}
+.dsth span{flex:1;min-width:0;display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:6px;padding:4px;background:rgba(0,0,0,.2);border-radius:6px}
+.dsth img,.dsth i{width:30px;height:30px;border-radius:4px;object-fit:cover;font-style:normal}.dsth b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsth em{font:700 12px var(--d);font-style:normal;color:var(--ac)}
+.dsn{margin:8px 0 0;font-size:12px;color:var(--muted);font-style:italic}
+.lvcl{margin-top:8px;display:flex;flex-direction:column;gap:6px}.lvcl small{font:700 10px var(--d);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lvclb{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lvclb .ghost{min-height:34px;padding:4px 6px;font-size:11px}
+.lvclb .ghost.fit{box-shadow:inset 0 0 0 1px rgba(var(--ac-rgb)/.6);color:var(--ac-hi)}
+.lvcla{margin:0;font-size:12px;animation:cnin .3s ease-out both}.lvcl .up{color:var(--ok)}.lvcl .dn{color:var(--bad)}
+.cnfam{font-size:11px;color:#9fb0d6}
 /* menu: botão desativado não fica com cara de ativo (a animação de entrada sobrescrevia a opacidade) */
 .tbtn[disabled]{animation:none;opacity:.38}
 .toast.err{border-color:var(--bad);box-shadow:0 6px 24px rgba(0,0,0,.5),inset 3px 0 0 var(--bad)}
@@ -6171,7 +6184,7 @@ function cmpTxt(a,b){
   const hl=A.hl?` Falta algo na sua composição: ${A.E+A.C<1?'iniciação, ':''}${A.F+A.P<1?'luta em equipe, ':''}${A.K+A.O+A.X+A.B+A.S<1?'condição de vitória, ':''}isso pesa contra você.`:'';
   return `Sua composição: <b>${CTYN[A.ty]}</b> (${A.syn} sinergia${A.syn===1?'':'s'}). Rival: <b>${CTYN[B.ty]}</b>. ${t}.${hl}`;
 }
-function lvCm(s,kind,n){return Math.pow(lvCm0(s,kind,n),CHK)}
+function lvCm(s,kind,n){return Math.pow(lvCm0(s,kind,n),CHK)*lvCallFx(s,kind)}
 function lvCm0(s,kind,n){
   const c=LV.cmp&&LV.cmp[s];if(!c||!c.n)return 1;
   const ed=c.ed||0;/* vantagem de tipo (pedra-papel-tesoura entre estilos), de -1 a 1 */
@@ -6683,7 +6696,7 @@ function draftDelta(m,noCmp){
   draftPrep(m);
   const op=T(m.a===S.mgr.tid?m.b:m.a);
   const mine=compScore(t,pk,m.odm),opp=compScore(op,m.od,compMaj(pk));
-  const d=clamp((mine-opp)*.012+(noCmp?0:cmpFx(pk,m.od))-.01*(dmgMix(pk).skew-dmgMix(m.od).skew),-.1,.1);
+  const d=clamp((mine-opp)*.012+(noCmp?0:cmpFx(pk,m.od))-.01*(dmgMix(pk).skew-dmgMix(m.od).skew)+FAMW*famOf(cmpOf(pk).ty),-.1,.1);
   return{d:m.a===S.mgr.tid?d:-d,raw:d,me:compMaj(pk),op:m.odm};
 }
 function draftHTML(t,m){
@@ -6754,11 +6767,14 @@ function dvOpen(lv){
 function dvAI(){
   const [k,s]=SEQ[DV.i],t=dvTeam(s),opp=dvTeam(s==='b'?'r':'b');let best=null;
   if(k==='ban'){
-    CH.forEach((r,ri)=>r.forEach(([c])=>{if(dvTaken(c)||dvLk(c,s==='b'?'r':'b'))return;const v=pickScore(opp.pl[ri],c)+Math.random()*.35;if(!best||v>best.v)best={c,v}}));
+    const os=s==='b'?'r':'b',oP=DV.pk[os].filter(Boolean),oC=oP.length>=2?cmpOf(oP):null;
+    CH.forEach((r,ri)=>r.forEach(([c])=>{if(dvTaken(c)||dvLk(c,os)||DV.pk[os][ri])return;let v=pickScore(opp.pl[ri],c)+Math.random()*.35;if(oC&&CHD[c]&&CHD[c].t.some(t=>CTYT[oC.ty].includes(t)))v+=.25;if(!best||v>best.v)best={c,v}}));
+    if(!best)CH.forEach((r,ri)=>r.forEach(([c])=>{if(!best&&!dvTaken(c)&&!dvLk(c,os))best={c,v:0}}));
     DV.bans[s].push(best.c);DV.fx={s,k:'ban',i:DV.bans[s].length-1,t:Date.now()};
   }else{
     const oth=DV.pc&&s===DV.us&&t.pl.some((p,ri)=>!DV.pk[s][ri]&&ri!==DV.prole);
-    t.pl.forEach((p,ri)=>{if(DV.pk[s][ri]||(oth&&ri===DV.prole))return;CH[ri].forEach(([c])=>{if(dvTaken(c)||dvLk(c,s))return;const v=pickScore(p,c)+dvFit(s,ri,c)+Math.random()*.4;if(!best||v>best.v)best={ri,c,v}})});
+    const eP=DV.pk[s==='b'?'r':'b'],eC=eP.filter(Boolean).length>=2?cmpOf(eP):null,mP=DV.pk[s];
+    t.pl.forEach((p,ri)=>{if(DV.pk[s][ri]||(oth&&ri===DV.prole))return;CH[ri].forEach(([c])=>{if(dvTaken(c)||dvLk(c,s))return;let v=pickScore(p,c)+dvFit(s,ri,c)+Math.random()*.4;if(eC)v+=.2*cmpEdge(cmpOf(mP.map((x,i)=>i===ri?c:x)),eC);if(!best||v>best.v)best={ri,c,v}})});
     DV.pk[s][best.ri]=best.c;DV.fx={s,k:'pick',i:best.ri,t:Date.now()};
   }
   DV.i++;
@@ -6777,7 +6793,7 @@ function dvAll(){clearTimeout(DVT);while(DV.i<SEQ.length)dvAI();DV.done=true}
 function dvGo(){
   const m=DV.m,us=DV.us,op=us==='b'?'r':'b';
   if(DV.pc)S.pc.dr=DV.pk[us].slice();else S.mgr.dr=DV.pk[us].slice();
-  try{cnMark(m,DV.pk[us])}catch(e){}
+  try{cnMark(m,DV.pk[us]);if(!DV.pc)famAdd(DV.pk[us])}catch(e){}
   m.od=DV.pk[op].slice();m.odm=compMaj(m.od);m.hint=m.odm;m.dd=1;m.bans={b:DV.bans.b.slice(),r:DV.bans.r.slice()};
   clearTimeout(DVT);DV=null;
 }
@@ -6906,7 +6922,7 @@ function dvEst(ex){
   const avg=(t,pk)=>{let s=0,n=0;pk.forEach((c,i)=>{if(c&&t.pl[i]){s+=pickScore(t.pl[i],c);n++}});return n?s/n:null};
   const a=avg(dvTeam(us),P),b=avg(dvTeam(op),O);
   let d=a!=null&&b!=null?(a-b)*5*.012:0;
-  d+=cmpFx(P,O)-.01*(dmgMix(P).skew-dmgMix(O).skew);
+  d+=cmpFx(P,O)-.01*(dmgMix(P).skew-dmgMix(O).skew)+(DV.pc?0:FAMW*famOf(cmpOf(P).ty));
   return clamp(d,-.1,.1);
 }
 const pctS=x=>(x>=0?'+':'−')+(Math.abs(x)*100).toFixed(1).replace('.',',')+'%';
@@ -6937,7 +6953,7 @@ function dvAnaHTML(){
   const P=DV.pk[us],O=DV.pk[op],A=cmpOf(P),B=cmpOf(O),dA=dmgMix(P),dB=dmgMix(O),est=dvEst();
   const ed=A.n&&B.n?cmpEdge(A,B):0;
   /* tipo da comp + pureza */
-  const tyRow=(o,lab,cl)=>`<div class="cnty ${cl}"><small>${lab}</small>${o.n?`<b title="${esc(CTYD[o.ty])}">${CTYN[o.ty]}</b><span class="cnbar"><i style="width:${Math.round(o.pu*100)}%"></i></span><em>${o.n<3?'tendência':o.pu>=.45?'comp pura':o.pu>=.32?'definida':'mista'}</em>`:'<b class="dim">—</b>'}</div>`;
+  const tyRow=(o,lab,cl)=>`<div class="cnty ${cl}"><small>${lab}</small>${o.n?`<b title="${esc(CTYD[o.ty])}">${CTYN[o.ty]}</b><span class="cnbar"><i style="width:${Math.round(o.pu*100)}%"></i></span><em>${o.n<3?'tendência':o.pu>=.45?'comp pura':o.pu>=.32?'definida':'mista'}</em>${cl===us&&S.mgr?`<span class="cnfam">familiaridade ${Math.round(famOf(o.ty)*100)}%</span>`:''}`:'<b class="dim">—</b>'}</div>`;
   /* curva de força: início, meio e fim (soma de -2..2 por campeão) */
   const cv=o=>[o.e,o.m,o.l];const ca=cv(A),cb=cv(B);
   const curve=`<div class="cncv">${['Início','Meio','Fim'].map((l,i)=>{const x=ca[i],y=cb[i],h=v=>Math.round(clamp((v+6)/16,0,1)*100);return `<div><span class="cnc2"><i class="${us}" style="height:${h(x)}%"></i><i class="${op}" style="height:${h(y)}%"></i></span><small>${l}</small></div>`}).join('')}</div>`;
@@ -6999,6 +7015,37 @@ function cnMark(m,pk){const cn=cnS();cn.comps.forEach(x=>{if(cnMatch(x.pk,pk)>=4
 function cnResult(m){
   if(!m.cnc||!m.res)return;const cn=cnS(),me=myTid(),win=m.res.w===me;
   m.cnc.forEach(id=>{const x=cn.comps.find(z=>z.id===id);if(x){if(win)x.w++;else x.l++}});m.cnc=null;
+}
+
+/* ---------- familiaridade com o tipo de comp (treinador): sobe a cada mapa draftado com aquele tipo, cai devagar nos outros ----------
+   Efeito: até +2 pontos de chance no draft (draftDelta) com uma comp que o time já domina. */
+const famOf=ty=>S.mgr&&S.mgr.fam&&S.mgr.fam[ty]||0;
+function famAdd(pk){
+  if(!S.mgr)return;const ty=cmpOf(pk).ty;S.mgr.fam=S.mgr.fam||{};
+  CTY.forEach(k=>{S.mgr.fam[k]=k===ty?Math.min(1,(S.mgr.fam[k]||0)+.06):(S.mgr.fam[k]||0)*.97});
+}
+const FAMW=.02;
+/* ---------- dossiê do rival (cartão da próxima partida) ---------- */
+function dossHTML(op){
+  if(!op||!op.pl||op.pl.length<5)return '';
+  const kn=!!(S.mgr&&S.mgr.kn&&(S.mgr.kn[op.id]||0)>=.3),pf=teamCty(op),note=(cnS().team[op.id]||{}).note;
+  const th=op.pl.slice(0,5).map((p,ri)=>{const b=CH[ri].map(([c])=>({c,v:pickScore(p,c)})).sort((a,b)=>b.v-a.v)[0];return{p,c:b.c,v:b.v,m:mastOf(p.n,b.c)}}).sort((a,b)=>b.v-a.v).slice(0,3);
+  return `<div class="doss"><small>Dossiê · ${esc(op.name)}</small><div class="dsl"><span>${kn?`Estilo: <b>${CTYN[pf]}</b>`:'Estilo: <b>?</b> <em>(scrims revelam)</em>'}</span><span>Ban sugerido: <b>${esc(th[0].c)}</b></span></div>
+  <div class="dsth">${th.map(x=>`<span title="${esc(x.p.n)} · ${esc(x.c)} · domínio ${Math.round(x.m*100)}">${cnIco(x.c)}<b>${esc(x.p.n)}</b><em class="num">${Math.round(x.m*100)}</em></span>`).join('')}</div>${note?`<p class="dsn">“${esc(note.slice(0,140))}”</p>`:''}</div>`;
+}
+/* ---------- chamadas do técnico no mapa ao vivo (modo treinador) ----------
+   Três chamadas por mapa, cada uma vale 2min30 de jogo. Chamada que combina com o tipo da sua comp: +4% na situação; que não combina: −3%. */
+const LVCALL={fo:['Forçar lutas',['fight','eng'],['en','sk'],'Engage e skirmish'],ob:['Cercar objetivos',['siege','obj'],['pk'],'Poke'],sp:['Split 1-3-1',['split'],['sp'],'Split push'],pr:['Proteger o carry',['fight'],['pr'],'Proteção e escala']};
+const LVCALLN=3,LVCALLD=150;
+function lvCallFx(s,kind){
+  const c=LV&&LV.call;if(s!=='me'||!c||LV.sec>=c.until)return 1;
+  const d=LVCALL[c.k];if(!d||!d[1].includes(kind))return 1;
+  const ty=LV.cmp&&LV.cmp.me&&LV.cmp.me.ty;return d[2].includes(ty)?1.04:.97;
+}
+function lvCallHTML(){
+  if(!LV||LV.pc||LV.state!=='run')return '';
+  const c=LV.call,on=c&&LV.sec<c.until,left=LVCALLN-(LV.ncall||0),ty=LV.cmp&&LV.cmp.me&&LV.cmp.me.ty;
+  return `<div class="lvcl"><small>Chamadas do técnico · ${left} restante${left===1?'':'s'}</small>${on?`<p class="lvcla"><b>${LVCALL[c.k][0]}</b> até ${lvFmt(c.until)}${LVCALL[c.k][2].includes(ty)?' · <span class="up">combina com a comp</span>':' · <span class="dn">fora do estilo da comp</span>'}</p>`:''}<div class="lvclb">${Object.entries(LVCALL).map(([k,d])=>`<button class="ghost${d[2].includes(ty)?' fit':''}" data-act="lvCall" data-v="${k}" ${on||left<=0?'disabled':''} title="Rende mais com comp de ${d[3]}">${d[0]}</button>`).join('')}</div></div>`;
 }
 
 
@@ -7174,6 +7221,7 @@ function lvInit(){
     });
   });
   LV.pp.me.forEach(P=>{P.go={k:'base'};const q=LV.pp.op[P.r];P.mu=P.ch&&q.ch?chMu(P.ch,q.ch):0;q.mu=-P.mu});LV.pp.op.forEach(P=>{P.go={k:'base'}});
+  LV.call=null;LV.ncall=0;
   LV.cmp={me:cmpOf(LV.pp.me.map(P=>P.ch)),op:cmpOf(LV.pp.op.map(P=>P.ch))};LV.cmp.me.ed=cmpEdge(LV.cmp.me,LV.cmp.op);LV.cmp.op.ed=-LV.cmp.me.ed;
 }
 /* ---------- utilidades ---------- */
@@ -8444,6 +8492,7 @@ function vLive(){
   const [bl,rd]=lvSide(),sp=lvSpd(),run=LV.state==='run';
   const side=`<div class="bcside"><small class="k">${esc(stage)} · ${m.n===1?'jogo único':'MD'+m.n}</small><span class="bclive"><i></i>Ao vivo</span><small id="lvph">${ph||(LV.state==='pick'?'escolha de campeão':'')}${run&&!LV.pc&&LV.tac?' · '+planName(LV.tac):''}</small>
     <div class="bcspd"><small>Vel.</small>${LVSPD.map(v=>`<button class="pill" data-act="lvSpd" data-v="${v}" aria-pressed="${sp===v}">${v}×</button>`).join('')}</div>
+    <div id="lvcall">${lvCallHTML()}</div>
     ${run?`<button class="ghost" data-act="lvSkip">Pular fase</button>`:''}<button class="ghost" data-act="lvAll">Simular o resto</button><button class="ghost" data-act="lvX">Sair (simula o resto)</button></div>`;
   return `<div class="dvx lvx bcx"><div class="bcw">
   <div class="bctop" id="lvst">${lvStatsHTML()}</div>
@@ -8488,7 +8537,7 @@ function lvPaint(now){
   /* painel, placar, KDA e log: no máximo ~8 vezes por segundo e só o que mudou */
   if(now&&LV.pt&&now-LV.pt<120)return;
   LV.pt=now||Date.now();
-  set('lvst',lvStatsHTML());
+  set('lvst',lvStatsHTML());set('lvcall',lvCallHTML());
   set('lvtb',lvTabHTML());
   {const [bl,rd]=lvSide();set('lvfa',lvFeatHTML(bl));set('lvfb',lvFeatHTML(rd))}
   set('lvlg',lvLogHTML());set('lvmkb',lvMkHTML());
@@ -9762,7 +9811,7 @@ function dbNextHTML(t,m){
     :`<div class="dbvs one">${crest(t,'lg')}<b>${esc(t.name)}</b><small>${stdOf(t)?stdOf(t).pos+'º · '+stdOf(t).w+'V '+stdOf(t).l+'D · ':''}OVR ${Math.round(baseOvr(t))}</small><p class="note">${esc(nxt)}${left>0?' · em '+left+' dia'+(left>1?'s':''):''}</p></div>`;
   const btn=left<=0?`<button class="ghost" data-act="mgrView" data-v="elenco">Elenco</button><button class="play" data-act="step">${dvNeeded()?'Jogar':sp?spBtn(sp):cur?(cur.k==='s1'||cur.k==='s2')?'Iniciar '+cur.l+' jogo a jogo':cur.b:'Abrir temporada '+(S.year+1)}</button>`
     :`<button class="ghost" data-act="day" data-v="1">+1 dia</button><button class="ghost" data-act="day" data-v="7">+1 semana</button><button class="play" data-act="dayTo">Simular até o jogo</button>`;
-  return `<section class="db dbn"><div class="dbh"><h2>Próxima partida</h2><span>${esc(nxt)}<small>${left<=0?'Hoje':dTxt(ev)+' · em '+left+' dia'+(left>1?'s':'')}</small></span></div>${vs}<div class="dbb">${btn}</div></section>`;
+  return `<section class="db dbn"><div class="dbh"><h2>Próxima partida</h2><span>${esc(nxt)}<small>${left<=0?'Hoje':dTxt(ev)+' · em '+left+' dia'+(left>1?'s':'')}</small></span></div>${vs}${my?dossHTML(T(my.a===t.id?my.b:my.a)):''}<div class="dbb">${btn}</div></section>`;
 }
 /* faixa de fotos do elenco (painel Seu time e ficha dos times): cada foto abre a ficha do jogador */
 function stripHTML(t){
@@ -12687,6 +12736,7 @@ function act0(a,v){
   else if(a==='dvAuto'){if(DV&&DV.i<SEQ.length&&SEQ[DV.i][1]===DV.us){dvAI();dvAdv()}}
   else if(a==='dvAll'){if(DV)dvAll()}
   else if(a==='dvSel'){if(DV)DV.sel=DV.sel===v?null:v}
+  else if(a==='lvCall'){if(LV&&!LV.pc&&LV.state==='run'&&LVCALL[v]&&(LV.ncall||0)<LVCALLN&&!(LV.call&&LV.sec<LV.call.until)){LV.call={k:v,until:LV.sec+LVCALLD};LV.ncall=(LV.ncall||0)+1;lvSay(`${lvFmt(LV.sec)}: chamada do técnico: ${LVCALL[v][0]}.`,'sys')}}
   else if(a==='cnTab'){if(DV)DV.ct=v}
   else if(a==='cnTog'){if(DV)DV.ana=DV.ana===false}
   else if(a==='cnPlan'){if(DV)DV.plan=DV.plan===v?null:v}
