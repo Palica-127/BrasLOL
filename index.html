@@ -2753,6 +2753,7 @@ details.pn>summary{color:var(--t1)}
 .mgh.pn::after{display:block;border:0;bottom:auto;right:auto;content:'';position:absolute;left:-60px;top:-80px;width:340px;height:260px;background:radial-gradient(closest-side,color-mix(in srgb,var(--tc,var(--ac)) 30%,transparent),transparent);pointer-events:none;z-index:0}
 .mgh>*{position:relative;z-index:1}
 .scrc{color:#f3c97a}
+.fxb{display:inline-flex;flex-direction:column;align-items:center;gap:2px;height:auto!important;padding-top:6px!important;padding-bottom:6px!important}.fxb small{font:500 11px var(--b);letter-spacing:0;text-transform:none;color:var(--t3,#8692AE)}
 .pjpc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px}.pjpc>*{width:100%}
 /* acessibilidade: dias passados legíveis, alvos de toque de 40px no celular */
 .dbcg span.past,.cd.past{color:#7f89a6}
@@ -2869,6 +2870,18 @@ details.pn>summary{color:var(--t1)}
 <script src="itens.js" onerror="void 0"></script>
 <script>
 const SLOTK=['lol-bola-de-ouro-v6','lol-bola-de-ouro-v6-s2','lol-bola-de-ouro-v6-s3'];
+/* ===== BAL: números de balanceamento dos sistemas novos (revisão game-dev). Mude aqui, não espalhado pelo código. ===== */
+const BAL={
+  fam:{w:.02,ganho:.06,mantem:.97},            /* familiaridade com o tipo de comp: até +2 pontos de força; sobe 6% por mapa com o tipo, os outros caem 3% */
+  sc:{kn:.6,elenco:.2,decK:.5,decS:.75},       /* scouting: bônus de preparo por nível; cada titular novo do rival apaga 20%; virada do ano: padrões ×0,5, experiência ×0,75 */
+  draft:{ban:.25,pick:.2,semTec:.25,base:.35,tec:.85}, /* IA lendo a sua comp: força = base + tec×prestígio do técnico (sem técnico = semTec) */
+  call:{n:3,dur:150,ok:1.04,ruim:.97,adjOk:.012,adjRuim:-.008}, /* chamadas ao vivo: 3 por mapa, 2min30; chance do mapa +1,2 ponto se combina com a comp, −0,8 se não */
+  km:{fim:1680,dur:150,espera:12000,adjOk:.018,adjOutro:.004},  /* momentos decisivos: leitura certa +1,8 ponto de chance no mapa, outra decisão +0,4 */
+  hist:{cada:14,contexto:7,msg:.03},           /* histórias: uma a cada 14 dias (7 se houver sequência/clássico); mensagens genéricas 3% ao dia */
+  mor:{base:60,volta:.02},                     /* moral volta 2% por dia para 60 (sem isso as respostas travavam em 100) */
+  sy:{max:.45},                                /* teto de entrosamento (o mesmo do bootcamp) */
+  card:{dias:3}                                /* cards de pós-jogo ficam 3 dias no Início */
+};
 let SLOT=0;try{SLOT=Math.min(2,Math.max(0,+localStorage.getItem('lol-slot')||0))}catch(e){}
 try{document.documentElement.lang='pt-BR'}catch(e){}
 let KEY=SLOTK[SLOT];
@@ -5453,11 +5466,11 @@ function evFx(id,k){
 }
 function mgrEv(k){
   const m=S.mgr;if(!m||!m.ev)return;
-  const st=STEV[m.ev.id],r=st?stTxt(st.fx(k,m)||'',m.ev):evFx(m.ev.id,k);mlog(`${dTxt(S.day)}: ${r}`);msg=r;m.ev=null;
+  const st=STEV[m.ev.id],r=st?stTxt(stDo(st,k,m),m.ev):evFx(m.ev.id,k);mlog(`${dTxt(S.day)}: ${r}`);msg=r;m.ev=null;
 }
 function evHTML(m){
   if(!m.ev)return'';const e=EVS[m.ev.id]||STEV[m.ev.id];if(!e)return'';const sty=!!STEV[m.ev.id];
-  return `<section class="pn evc${sty?' story':''}"><small class="k">${sty?'História da semana':'Mensagem'}</small><h2>${esc(sty?stTxt(e.t,m.ev):e.t)}</h2><div class="pills" style="margin:0">${e.o.map(([l,k])=>`<button class="pill" data-act="mgrEv" data-v="${k}">${l}</button>`).join('')}</div></section>`;
+  return `<section class="pn evc${sty?' story':''}"><small class="k">${sty?'História da semana':'Mensagem'}</small><h2>${esc(sty?stTxt(e.t,m.ev):e.t)}</h2><div class="pills" style="margin:0">${e.o.map(([l,k,fx])=>`<button class="pill${fx?' fxb':''}" data-act="mgrEv" data-v="${k}">${l}${fx?`<small>${fxTxt(fx)}</small>`:''}</button>`).join('')}</div></section>`;
 }
 const TRN=[['','Sem foco'],['lane','Lane'],['mec','Mecânica'],['mac','Macro'],['eq','Equipe'],['men','Mental'],['pool','Pool de campeões'],['des','Descanso']];
 /* 5 atributos (Lane, Mecânica, Macro, Equipe, Mental) dos jogadores do modo Treinador. A base sai do OVR, da função (RBIAS) e de um perfil
@@ -5502,7 +5515,8 @@ function mgrDay(){
     if(k==='des'){if(S.inj&&S.inj[p.n]&&Math.random()<.04)delete S.inj[p.n];m.mor=Math.min(100,(m.mor==null?60:m.mor)+.05)}
     if(k==='men')m.mor=Math.min(100,(m.mor==null?60:m.mor)+.04);
   });
-  if(!m.ev){const t0=mgrT(),sd=S.day||0;if(sd-(m.stD==null?-99:m.stD)>=7){const e=stPick(m,t0);if(e){m.ev=e;m.stD=sd}}if(!m.ev&&Math.random()<.03)m.ev={id:pick(Object.keys(EVS))}}
+  m.mor=(m.mor==null?BAL.mor.base:m.mor);m.mor+=(BAL.mor.base-m.mor)*BAL.mor.volta;
+  if(!m.ev){const t0=mgrT(),sd=dayNow(),gap=m.stD==null||m.stY!==S.year?99:sd-m.stD;const e=gap>=BAL.hist.contexto?stPick(m,t0):null;if(e&&(gap>=BAL.hist.cada||e.ctx)){m.ev=e;m.stD=sd;m.stY=S.year}if(!m.ev&&Math.random()<BAL.hist.msg)m.ev={id:pick(Object.keys(EVS))}}
 }
 function coachPool(){
   if(!S.co)return [];
@@ -6805,18 +6819,18 @@ function dvOpen(lv){
   dvAdv();return true;
 }
 /* quanto a IA lê a sua comp no draft: depende do técnico rival (lendas leem quase tudo, time sem técnico quase nada) */
-const dvRead=t=>{const c=coOf(t);return c?.35+.85*coLvl(c.n):.25};
+const dvRead=t=>{const c=coOf(t);return c?BAL.draft.base+BAL.draft.tec*coLvl(c.n):BAL.draft.semTec};
 function dvAI(){
   const [k,s]=SEQ[DV.i],t=dvTeam(s),opp=dvTeam(s==='b'?'r':'b');let best=null;
   if(k==='ban'){
     const os=s==='b'?'r':'b',oP=DV.pk[os].filter(Boolean),oC=oP.length>=2?cmpOf(oP):null;
-    CH.forEach((r,ri)=>r.forEach(([c])=>{if(dvTaken(c)||dvLk(c,os)||DV.pk[os][ri])return;let v=pickScore(opp.pl[ri],c)+Math.random()*.35;if(oC&&CHD[c]&&CHD[c].t.some(t=>CTYT[oC.ty].includes(t)))v+=.25*dvRead(t);if(!best||v>best.v)best={c,v}}));
+    CH.forEach((r,ri)=>r.forEach(([c])=>{if(dvTaken(c)||dvLk(c,os)||DV.pk[os][ri])return;let v=pickScore(opp.pl[ri],c)+Math.random()*.35;if(oC&&CHD[c]&&CHD[c].t.some(t=>CTYT[oC.ty].includes(t)))v+=BAL.draft.ban*dvRead(t);if(!best||v>best.v)best={c,v}}));
     if(!best)CH.forEach((r,ri)=>r.forEach(([c])=>{if(!best&&!dvTaken(c)&&!dvLk(c,os))best={c,v:0}}));
     DV.bans[s].push(best.c);DV.fx={s,k:'ban',i:DV.bans[s].length-1,t:Date.now()};
   }else{
     const oth=DV.pc&&s===DV.us&&t.pl.some((p,ri)=>!DV.pk[s][ri]&&ri!==DV.prole);
     const eP=DV.pk[s==='b'?'r':'b'],eC=eP.filter(Boolean).length>=2?cmpOf(eP):null,mP=DV.pk[s];
-    t.pl.forEach((p,ri)=>{if(DV.pk[s][ri]||(oth&&ri===DV.prole))return;CH[ri].forEach(([c])=>{if(dvTaken(c)||dvLk(c,s))return;let v=pickScore(p,c)+dvFit(s,ri,c)+Math.random()*.4;if(eC)v+=.2*dvRead(t)*cmpEdge(cmpOf(mP.map((x,i)=>i===ri?c:x)),eC);if(!best||v>best.v)best={ri,c,v}})});
+    t.pl.forEach((p,ri)=>{if(DV.pk[s][ri]||(oth&&ri===DV.prole))return;CH[ri].forEach(([c])=>{if(dvTaken(c)||dvLk(c,s))return;let v=pickScore(p,c)+dvFit(s,ri,c)+Math.random()*.4;if(eC)v+=BAL.draft.pick*dvRead(t)*cmpEdge(cmpOf(mP.map((x,i)=>i===ri?c:x)),eC);if(!best||v>best.v)best={ri,c,v}})});
     DV.pk[s][best.ri]=best.c;DV.fx={s,k:'pick',i:best.ri,t:Date.now()};((DV.po=DV.po||{b:[],r:[]})[s]).push(best.c);
   }
   DV.i++;
@@ -6940,7 +6954,7 @@ function vDraft(){
    Tipo de dano principal de cada campeão: A físico, M mágico, H misto. Maiúscula = fonte principal de dano;
    minúscula = tanque/utilidade (pesa metade na conta do dano da composição). */
 const CHDMG=(()=>{const o={},add=(k,s)=>s.split(',').forEach(c=>{o[c]=k});
-  add('A',"Jax,Gnar,Renekton,Camille,Fiora,Jayce,Ambessa,Yone,Irelia,Darius,Garen,Illaoi,Kled,Nasus,Olaf,Pantheon,Quinn,Riven,Trundle,Tryndamere,Urgot,Yorick,Gangplank,Zaahen,Aatrox,Lee Sin,Viego,Xin Zhao,Jarvan IV,Wukong,Kindred,Graves,Kha'Zix,Nocturne,Bel'Veth,Hecarim,Rengar,Briar,Kayn,Master Yi,Naafiri,Rek'Sai,Shaco,Warwick,Udyr,Vi,Zed,Talon,Qiyana,Yasuo,Akshan,Locke,Jinx,Kai'Sa,Ezreal,Varus,Ashe,Zeri,Lucian,Aphelios,Caitlyn,Miss Fortune,Draven,Tristana,Xayah,Sivir,Jhin,Smolder,Twitch,Samira,Yunara,Kalista,Nilah,Vayne,Pyke,Senna");
+  add('A',"Jax,Gnar,Renekton,Camille,Fiora,Jayce,Ambessa,Yone,Irelia,Darius,Garen,Illaoi,Kled,Nasus,Olaf,Pantheon,Quinn,Riven,Trundle,Tryndamere,Urgot,Yorick,Gangplank,Zaahen,Aatrox,Lee Sin,Viego,Xin Zhao,Jarvan IV,Wukong,Kindred,Graves,Kha'Zix,Nocturne,Bel'Veth,Hecarim,Rengar,Briar,Kayn,Master Yi,Naafiri,Rek'Sai,Shaco,Warwick,Udyr,Vi,Zed,Talon,Qiyana,Yasuo,Akshan,Locke,Jinx,Ezreal,Varus,Ashe,Zeri,Lucian,Aphelios,Caitlyn,Miss Fortune,Draven,Tristana,Xayah,Sivir,Jhin,Smolder,Twitch,Samira,Yunara,Kalista,Nilah,Vayne,Pyke,Senna");
   add('M',"Gwen,Kennen,Rumble,Mordekaiser,Teemo,Kayle,Singed,Cho'Gath,Ahri,Azir,Syndra,Orianna,Viktor,Taliyah,Sylas,Hwei,Ryze,Aurora,Anivia,Cassiopeia,Akali,LeBlanc,Vex,Twisted Fate,Vladimir,Xerath,Lissandra,Aurelion Sol,Ekko,Fizz,Heimerdinger,Kassadin,Katarina,Lux,Malzahar,Mel,Neeko,Swain,Veigar,Vel'Koz,Zoe,Annie,Nidalee,Elise,Evelynn,Fiddlesticks,Lillia,Karthus,Diana,Gragas,Brand,Zyra,Seraphine,Ziggs");
   add('H',"Corki,Shyvana,Kai'Sa,Kog'Maw");
   add('a',"Sion,Volibear,Skarner,K'Sante,Sett,Poppy");
@@ -7040,7 +7054,10 @@ function dvAnaHTML(){
    Na virada do ano os padrões perdem metade do peso (elencos e meta mudam), a experiência acumulada fica. */
 const SCLV=[[0,'Desconhecido'],[1,'Primeiras impressões'],[3,'Conhecido'],[6,'Bem estudado'],[10,'Leitura completa']];
 const SCSRC={of:'oficiais',tr:'torneios',sc:'scrims'};
-function scStore(){const o=(S.mgr&&meCo())||S.mgr||S.pc;if(!o)return null;o.sc=o.sc||{};return o.sc}
+function scStore(){const co=S.mgr&&meCo(),o=co||S.mgr||S.pc;if(!o)return null;
+  /* ficha do técnico criada depois de já ter jogado: o caderno vai junto */
+  if(co&&S.mgr.sc&&S.mgr.sc!==co.sc){co.sc=Object.assign({},S.mgr.sc,co.sc||{});delete S.mgr.sc}
+  o.sc=o.sc||{};return o.sc}
 const scRec=t=>{const s=scStore();return s&&t?s[String(t.id)]||null:null};
 const scExp=r=>r?r.s.of+r.s.tr+.6*r.s.sc:0;
 const scLvl=r=>{const e=scExp(r);let l=0;SCLV.forEach(([x],i)=>{if(e>=x)l=i});return r&&r.g?Math.max(l,1):0};
@@ -7084,7 +7101,7 @@ function scScrimSim(t,p,won){
   scMap(p,{op,me,won,src:'sc'});
 }
 /* elenco do rival mudou: cada titular novo apaga parte do que o técnico sabia (comps, campeões, bans) */
-const SCRO=.2;
+const SCRO=BAL.sc.elenco;
 function scRoster(r,t){
   if(!r||!t||!t.pl)return 0;const now=t.pl.slice(0,5).map(p=>p.n);
   if(!r.ro){r.ro=now;return 0}
@@ -7095,8 +7112,8 @@ function scRoster(r,t){
 }
 function scDecay(){
   const sc=scStore();if(!sc)return;
-  const h=o=>{for(const k in o){if(Array.isArray(o[k])){o[k]=o[k].map(v=>v*.5);if(o[k][0]<.3)delete o[k]}else{o[k]*=.5;if(o[k]<.3)delete o[k]}}};
-  Object.values(sc).forEach(r=>{['ty','my','ch','bn','fp'].forEach(k=>h(r[k]));r.cv=r.cv.map(v=>v*.5);r.n*=.5;['of','tr','sc'].forEach(k=>r.s[k]*=.75)});
+  const h=o=>{for(const k in o){if(Array.isArray(o[k])){o[k]=o[k].map(v=>v*BAL.sc.decK);if(o[k][0]<.3)delete o[k]}else{o[k]*=BAL.sc.decK;if(o[k]<.3)delete o[k]}}};
+  Object.values(sc).forEach(r=>{['ty','my','ch','bn','fp'].forEach(k=>h(r[k]));r.cv=r.cv.map(v=>v*BAL.sc.decK);r.n*=BAL.sc.decK;['of','tr','sc'].forEach(k=>r.s[k]*=BAL.sc.decS)});
   Object.keys(sc).forEach(k=>{try{scRoster(sc[k],T(+k))}catch(e){}});
 }
 /* o que o técnico sabe (só o que o nível libera) */
@@ -7133,7 +7150,7 @@ function scInfo(t){
   return o;
 }
 /* bônus de preparação do conhecimento: mesmo efeito do conhecimento de scrims (prepDelta), até 2,4 de "kn" */
-const scKn=t=>scLvl(scRec(t))*.6;
+const scKn=t=>scLvl(scRec(t))*BAL.sc.kn;
 const pctI=p=>Math.round(p*100)+'%';
 const CURVN={e:'forte no início',l:'cresce no fim de jogo',b:'equilibrado no tempo de jogo'};
 /* caderno completo (aba Scouting do draft) ou resumo (dossiê) */
@@ -7167,9 +7184,9 @@ function scHTML(t,full,banTurn){
 const famOf=ty=>S.mgr&&S.mgr.fam&&S.mgr.fam[ty]||0;
 function famAdd(pk){
   if(!S.mgr)return;const ty=cmpOf(pk).ty;S.mgr.fam=S.mgr.fam||{};
-  CTY.forEach(k=>{S.mgr.fam[k]=k===ty?Math.min(1,(S.mgr.fam[k]||0)+.06):(S.mgr.fam[k]||0)*.97});
+  CTY.forEach(k=>{S.mgr.fam[k]=k===ty?Math.min(1,(S.mgr.fam[k]||0)+BAL.fam.ganho):(S.mgr.fam[k]||0)*BAL.fam.mantem});
 }
-const FAMW=.02;
+const FAMW=BAL.fam.w;
 /* ---------- dossiê do rival (cartão da próxima partida): o que o técnico já sabe dele ---------- */
 function dossHTML(op){
   if(!op||!op.pl||op.pl.length<5)return '';
@@ -7182,11 +7199,11 @@ function dossHTML(op){
 /* ---------- chamadas do técnico no mapa ao vivo (modo treinador) ----------
    Três chamadas por mapa, cada uma vale 2min30 de jogo. Chamada que combina com o tipo da sua comp: +4% na situação; que não combina: −3%. */
 const LVCALL={fo:['Forçar lutas',['fight','eng'],['en','sk'],'Engage e skirmish'],ob:['Cercar objetivos',['siege','obj'],['pk'],'Poke'],sp:['Split 1-3-1',['split'],['sp'],'Split push'],pr:['Proteger o carry',['fight'],['pr'],'Proteção e escala']};
-const LVCALLN=3,LVCALLD=150;
+const LVCALLN=BAL.call.n,LVCALLD=BAL.call.dur;
 function lvCallFx(s,kind){
   const c=LV&&LV.call;if(s!=='me'||!c||LV.sec>=c.until)return 1;
   const d=LVCALL[c.k];if(!d||!d[1].includes(kind))return 1;
-  const ty=LV.cmp&&LV.cmp.me&&LV.cmp.me.ty;return d[2].includes(ty)?1.04:.97;
+  const ty=LV.cmp&&LV.cmp.me&&LV.cmp.me.ty;return d[2].includes(ty)?BAL.call.ok:BAL.call.ruim;
 }
 function lvCallHTML(){
   if(!LV||LV.pc||LV.state!=='run')return '';
@@ -7199,14 +7216,21 @@ function lvCallHTML(){
 const fmRun=f=>{f=f||'';if(!f)return{k:'',n:0};const k=f[f.length-1];let n=0;for(let i=f.length-1;i>=0&&f[i]===k;i--)n++;return{k,n}};
 /* pós-jogo: card no Início com o resultado, o destaque, a sequência e uma pergunta da coletiva */
 const PMQ={
-  w:[['Elogiar o elenco','O elenco saiu motivado.',{mor:4}],['Pés no chão','A diretoria gostou da postura.',{sat:3,mor:1}],['Provocar o rival','A torcida adorou; o rival não.',{rep:2,mor:2,sat:-1}]],
-  l:[['Assumir a culpa','O elenco agradeceu o apoio.',{mor:4,sat:-2}],['Cobrar o time','A diretoria aprovou a cobrança; o vestiário sentiu.',{sat:3,mor:-3}],['Elogiar o rival','Resposta elegante, sem drama.',{mor:1,sat:1}]]
+  w:[['Elogiar o elenco','O elenco saiu motivado.',{mor:2,sat:-1}],['Pés no chão','A diretoria gostou da postura.',{sat:2}],['Provocar o rival','A torcida adorou; a diretoria, nem tanto.',{rep:2,mor:1,sat:-2}]],
+  l:[['Assumir a culpa','O elenco agradeceu o apoio.',{mor:2,sat:-2}],['Cobrar o time','A diretoria aprovou a cobrança; o vestiário sentiu.',{sat:2,mor:-2}],['Elogiar o rival','Resposta elegante, sem drama.',{sat:1}]]
 };
+/* aplica um efeito {mor,sat,rep,prep,fat,sy} no técnico; prep e sy em pontos (3 = +0,03) */
+function bApply(fx,M){
+  if(fx.mor)M.mor=clamp((M.mor==null?BAL.mor.base:M.mor)+fx.mor,10,100);if(fx.sat)M.sat=clamp((M.sat==null?60:M.sat)+fx.sat,0,100);if(fx.rep)M.rep=clamp((M.rep==null?50:M.rep)+fx.rep,0,100);
+  if(fx.prep)M.prep=clamp((M.prep||0)+fx.prep*.01,0,.5);if(fx.fat)M.fat=clamp((M.fat||0)+fx.fat,0,100);if(fx.sy)M.sy=clamp((M.sy||0)+fx.sy*.01,0,BAL.sy.max);
+}
 function pmRec(m){
   const M=S.mgr,t=mgrT();if(!M||!t||!mineM(m)||m.fr||!m.res)return;
   const won=m.res.w===t.id,op=T(m.a===t.id?m.b:m.a),my=t.id===m.a?m.res.wa:m.res.wb,ot=t.id===m.a?m.res.wb:m.res.wa;
   const rnd=csRng(hs(S.year+'|'+(S.day||0)+'|pm|'+op.id));
-  const mvp=t.pl.slice(0,5).map((p,i)=>({p,i,v:p.r+rnd()*8})).sort((a,b)=>b.v-a.v)[0];
+  let mvp=t.pl.slice(0,5).map((p,i)=>({p,i,v:p.r+rnd()*8})).sort((a,b)=>b.v-a.v)[0];
+  /* mapa ao vivo assistido: o destaque é o mesmo MVP do pós-mapa (pelo KDA) */
+  if(LV&&LV.m===m&&LV.kd&&LV.kd.me&&!LV.pc){const kd=LV.kd.me,i=kd.reduce((b,x,j)=>{const v=x.k*3+x.a*2-x.d*1.5;return v>b.v?{v,i:j}:b},{v:-1e9,i:0}).i,P=lvTeam('me').pl[i],ti=t.pl.findIndex(x=>P&&x.n===P.n);if(ti>=0)mvp={p:t.pl[ti],i:ti}}
   const run=fmRun(t.fm),ms=run.k==='V'&&[3,5,8,12].includes(run.n)?`${run.n} vitórias seguidas!`:run.k==='D'&&run.n===3?'Três derrotas seguidas: a pressão aumenta.':'';
   if(ms)news(run.k==='V'?`${t.name} chega a ${run.n} vitórias seguidas.`:`${t.name} perde a terceira seguida.`);
   M.pm={y:S.year,d:dayNow(),op:op.id,w:won,sc:`${my}–${ot}`,mvp:mvp.p.n,mr:mvp.i,run:run.n,rk:run.k,ms,q:won?'w':'l',a:null,big:pmBig(m,t,op,won,run)};
@@ -7214,43 +7238,44 @@ function pmRec(m){
 /* coletiva só nos jogos que importam: mata-mata (MD5), clássico (rival enfrentado muitas vezes), zebra ou sequência de 3+ */
 function pmBig(m,t,op,won,run){
   if(m.n>=5||m.po)return 'Mata-mata';
-  const r=scRec(op),h=S.rv&&S.rv[rvKey(t,op)];if((r&&r.g>=6)||(h&&h.n>=8))return 'Clássico';
+  if(isRival(t,op))return 'Clássico';
   const d=baseOvr(op)-baseOvr(t);if((won&&d>=3)||(!won&&d<=-3))return 'Zebra';
   if(run.n>=3)return run.k==='V'?'Sequência':'Fase ruim';
   return '';
 }
 function pmAns(i){
   const M=S.mgr,pm=M&&M.pm;if(!pm||pm.a!=null||pm.big==='')return;const o=PMQ[pm.q][+i];if(!o)return;
-  const fx=o[2];if(fx.mor)M.mor=clamp((M.mor==null?60:M.mor)+fx.mor,10,100);if(fx.sat)M.sat=clamp(M.sat+fx.sat,0,100);if(fx.rep)M.rep=clamp((M.rep||50)+fx.rep,0,100);
+  bApply(o[2],M);
   pm.a=+i;mlog(`${dTxt(S.day)}: coletiva: "${o[0]}". ${o[1]}`);
 }
-const fxTxt=fx=>Object.entries(fx).map(([k,v])=>`${{mor:'moral',sat:'confiança',rep:'reputação'}[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(' · ');
+const fxTxt=fx=>Object.entries(fx).map(([k,v])=>`${{mor:'moral',sat:'diretoria',rep:'reputação',prep:'preparação',fat:'cansaço',sy:'entrosamento'}[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(' · ')||'sem efeito';
 function pmHTML(m){
-  const pm=m.pm;if(!pm||pm.y!==S.year||dayNow()-pm.d>3)return '';
+  const pm=m.pm;if(!pm||pm.y!==S.year||dayNow()-pm.d>BAL.card.dias)return '';
   const op=T(pm.op),t=mgrT();if(!op||!t)return '';
   const p=t.pl.find(x=>x.n===pm.mvp)||{n:pm.mvp};
   return `<section class="db pjc ${pm.w?'win':'loss'}"><div class="pjh"><small class="k">Pós-jogo</small><button class="pjx" data-act="pmX" aria-label="Fechar">×</button></div>
   <div class="pjr"><b>${pm.w?'Vitória':'Derrota'}</b><span class="num">${esc(pm.sc)}</span><small>contra ${esc(op.name)}</small></div>
   ${pm.ms?`<p class="pjms">${pm.rk==='V'?'🔥 ':''}${esc(pm.ms)}</p>`:pm.run>=2?`<p class="pjst">${pm.run} ${pm.rk==='V'?'vitórias':'derrotas'} seguidas</p>`:''}
   <div class="pjmvp">${phHas(p.n)?phImg(p.n):`<span class="pji">${crest(t,'md')}</span>`}<span><small>${pm.w?'Destaque da partida':'Quem segurou o time'}</small><b>${esc(p.n)}</b><em>${RN[pm.mr]||''}</em></span></div>
-  ${pm.big===''?'':`<div class="pjq"><small>Coletiva de imprensa · ${esc(pm.big||'')}</small><p>${pm.w?'“O que explica a vitória de hoje?”':'“O que deu errado hoje?”'}</p>${pm.a==null?`<div class="pjo">${PMQ[pm.q].map((o,i)=>`<button class="ghost" data-act="pmAns" data-v="${i}" title="${fxTxt(o[2])}">${o[0]}</button>`).join('')}</div>`:`<p class="pjans"><b>${PMQ[pm.q][pm.a][0]}.</b> ${PMQ[pm.q][pm.a][1]} <small>${fxTxt(PMQ[pm.q][pm.a][2])}</small></p>`}</div>`}</section>`;
+  ${pm.big===''?'':`<div class="pjq"><small>Coletiva de imprensa${pm.big?' · '+esc(pm.big):''}</small><p>${pm.w?'“O que explica a vitória de hoje?”':'“O que deu errado hoje?”'}</p>${pm.a==null?`<div class="pjo">${PMQ[pm.q].map((o,i)=>`<button class="ghost fxb" data-act="pmAns" data-v="${i}">${o[0]}<small>${fxTxt(o[2])}</small></button>`).join('')}</div>`:`<p class="pjans"><b>${PMQ[pm.q][pm.a][0]}.</b> ${PMQ[pm.q][pm.a][1]} <small>${fxTxt(PMQ[pm.q][pm.a][2])}</small></p>`}</div>`}</section>`;
 }
 /* histórias da semana: a cada 7 dias, um acontecimento com nome e contexto do seu elenco (antes era 3% ao dia, genérico) */
 const STEV={
-  st_pw:{t:'{p} está voando na solo queue e pede mais protagonismo nas comps.',o:[['Montar comps em volta dele','a'],['Manter o plano do time','b']],fx:(k,M)=>k==='a'?(M.mor=clamp(M.mor+3,10,100),'{p} ganhou confiança: moral +3.'):(M.prep=Math.min(.5,(M.prep||0)+.03),'O time segue o plano: preparação +3%.')},
-  st_slump:{t:'Depois de {n} derrotas seguidas, {p} pede uma conversa com você.',o:[['Conversa individual','a'],['Treino extra para todos','b']],fx:(k,M)=>k==='a'?(M.mor=clamp(M.mor+5,10,100),'A conversa ajudou: moral +5.'):(M.prep=Math.min(.5,(M.prep||0)+.05),M.fat=Math.min(100,(M.fat||0)+6),'Treino puxado: preparação +5%, cansaço +6.')},
-  st_hype:{t:'A torcida lotou o CT depois de {n} vitórias seguidas e quer ver o elenco.',o:[['Sessão de autógrafos','a'],['Foco total no próximo jogo','b']],fx:(k,M)=>k==='a'?(M.rep=clamp((M.rep||50)+2,0,100),M.mor=clamp(M.mor+2,10,100),'Festa com a torcida: reputação +2, moral +2.'):(M.prep=Math.min(.5,(M.prep||0)+.04),'Concentração máxima: preparação +4%.')},
-  st_bench:{t:'{p}, do banco, bateu os titulares nos treinos da semana.',o:[['Elogiar em público','a'],['Manter a hierarquia','b']],fx:(k,M)=>k==='a'?(M.mor=clamp(M.mor+2,10,100),'O banco se sentiu valorizado: moral +2.'):(M.sat=clamp(M.sat+1,0,100),'A diretoria gosta de ordem: confiança +1.')},
-  st_vet:{t:'{p}, o mais experiente do elenco, se oferece para ajudar os mais novos.',o:[['Aceitar a liderança','a'],['Cada um no seu papel','b']],fx:(k,M)=>k==='a'?(M.sy=Math.min(.6,(M.sy||0)+.05),M.mor=clamp(M.mor+2,10,100),'Vestiário mais unido: entrosamento e moral sobem.'):'Tudo como estava.'},
-  st_rival:{t:'A imprensa chama o próximo jogo contra {o} de clássico. {p} já provocou nas redes.',o:[['Pedir calma','a'],['Entrar no clima','b']],fx:(k,M)=>k==='a'?(M.sat=clamp(M.sat+2,0,100),'Postura profissional: confiança +2.'):(M.mor=clamp(M.mor+4,10,100),M.rep=clamp((M.rep||50)+1,0,100),'O elenco comprou a briga: moral +4.')}
+  st_pw:{t:'{p} está voando na solo queue e pede mais protagonismo nas comps.',o:[['Montar comps em volta dele','a',{mor:2,sat:-1},'{p} ganhou confiança.'],['Manter o plano do time','b',{prep:3,mor:-1},'O time segue o plano.']]},
+  st_slump:{t:'Depois de {n} derrotas seguidas, {p} pede uma conversa com você.',o:[['Conversa individual','a',{mor:3,sat:-1},'A conversa ajudou o vestiário.'],['Treino extra para todos','b',{prep:4,fat:6},'Treino puxado.']]},
+  st_hype:{t:'A torcida lotou o CT depois de {n} vitórias seguidas e quer ver o elenco.',o:[['Sessão de autógrafos','a',{rep:2,mor:1,fat:4},'Festa com a torcida.'],['Foco total no próximo jogo','b',{prep:3,rep:-1},'Concentração máxima.']]},
+  st_bench:{t:'{p}, do banco, bateu os titulares nos treinos da semana.',o:[['Elogiar em público','a',{mor:2,sy:-2},'O banco se sentiu valorizado.'],['Manter a hierarquia','b',{sat:1,mor:-1},'A diretoria gosta de ordem.']]},
+  st_vet:{t:'{p}, o mais experiente do elenco, se oferece para ajudar os mais novos.',o:[['Aceitar a liderança','a',{sy:4,mor:1,fat:3},'Vestiário mais unido.'],['Cada um no seu papel','b',{},'Tudo como estava.']]},
+  st_rival:{t:'A imprensa chama o próximo jogo contra {o} de clássico. {p} já provocou nas redes.',o:[['Pedir calma','a',{sat:2,mor:-1},'Postura profissional.'],['Entrar no clima','b',{mor:3,rep:1,sat:-2},'O elenco comprou a briga.']]}
 };
+const stDo=(st,k,M)=>{const o=st.o.find(x=>x[1]===k);if(!o)return '';bApply(o[2],M);return `${o[3]} (${fxTxt(o[2])})`};
 function stPick(M,t){
   if(!t||!t.pl||t.pl.length<5)return null;
   const run=fmRun(t.fm),rnd=csRng(hs(S.year+'|'+(S.day||0)+'|st|'+t.id)),pk=a=>a[Math.floor(rnd()*a.length)];
   const st=t.pl.slice(0,5),best=st.slice().sort((a,b)=>b.r-a.r)[0],old=st.slice().sort((a,b)=>b.age-a.age)[0];
   const L=[];
-  if(run.k==='D'&&run.n>=2)L.push({id:'st_slump',p:pk(st).n,n:run.n},{id:'st_slump',p:best.n,n:run.n});
-  if(run.k==='V'&&run.n>=3)L.push({id:'st_hype',n:run.n},{id:'st_hype',n:run.n});
+  if(run.k==='D'&&run.n>=2)L.push({id:'st_slump',p:pk(st).n,n:run.n,ctx:1},{id:'st_slump',p:best.n,n:run.n,ctx:1});
+  if(run.k==='V'&&run.n>=3)L.push({id:'st_hype',n:run.n,ctx:1},{id:'st_hype',n:run.n,ctx:1});
   L.push({id:'st_pw',p:pk(st).n});
   if(M.bench&&M.bench.length)L.push({id:'st_bench',p:pk(M.bench).n});
   if(old&&old.age>=25)L.push({id:'st_vet',p:old.n});
@@ -7266,7 +7291,7 @@ const LVKM={
   b:{t:'O Barão nasceu',q:'Qual é a chamada para o Barão?',o:[['now','Forçar o Barão agora',{obj:1.12,fight:.97}],['vis','Controlar a visão e esperar',{obj:1.04,fight:1.04}],['spl','Pressionar as rotas laterais',{split:1.12,siege:1.05,obj:.95}]]},
   l:{t:'Momento decisivo',q:'Fim de jogo: como fechar o mapa?',o:[['tf','Forçar a luta final',{fight:1.08,eng:1.06}],['sg','Cercar e quebrar torres',{siege:1.1,obj:1.04}],['sf','Jogar seguro e esperar o erro',{fight:1.03,siege:.97}]]}
 };
-const LVKMT=1680,LVKMD=150,LVKMW=12000;
+const LVKMT=BAL.km.fim,LVKMD=BAL.km.dur,LVKMW=BAL.km.espera;
 function lvKmRec(k){
   const gd=lvGold('me')-lvGold('op'),ty=LV.cmp&&LV.cmp.me&&LV.cmp.me.ty;
   if(k==='b')return gd>1500?'now':gd<-1500?'vis':ty==='sp'?'spl':ty==='en'||ty==='sk'?'now':'vis';
@@ -7280,7 +7305,7 @@ function lvKmStart(k){
 function lvKmPick(v){
   if(!LV||!LV.km)return;const k=LV.km.k,d=LVKM[k].o.find(o=>o[0]===v)||LVKM[k].o.find(o=>o[0]===LV.km.rec);
   const fx=Object.assign({},d[2]),ok=d[0]===LV.km.rec;if(ok)for(const x in fx)if(fx[x]>1)fx[x]+=.02;
-  LV.kmc={fx,until:LV.sec+LVKMD,k:d[0]};LV.km=null;lvSay(`${lvFmt(LV.sec)}: chamada decisiva: ${d[1]}${ok?' (leitura certa)':''}.`,'sys');
+  LV.kmc={fx,until:LV.sec+LVKMD,k:d[0]};LV.adj=clamp((LV.adj||0)+(ok?BAL.km.adjOk:BAL.km.adjOutro),-.15,.15);LV.km=null;lvSay(`${lvFmt(LV.sec)}: chamada decisiva: ${d[1]}${ok?' (leitura certa)':''}.`,'sys');
 }
 const lvKmFx=(s,kind)=>{const c=LV&&LV.kmc;return s==='me'&&c&&LV.sec<c.until?c.fx[kind]||1:1};
 function lvKmHTML(){
@@ -8872,14 +8897,14 @@ const PEV={
 };
 /* modo jogador: histórias sobre você (com nomes e contexto) e entrevista pós-jogo nos jogos importantes */
 const PST={
-  pc_slump:{t:'Depois de {n} derrotas seguidas, o técnico chama você para uma conversa.',o:[['Conversa franca','a'],['Pedir treino extra','b']]},
-  pc_offer:{t:'A {o} sondou o seu empresário e a torcida já especula sobre uma transferência.',o:[['Desconversar','a'],['Deixar o boato correr','b']]},
-  pc_duel:{t:'A imprensa marcou o seu duelo de rota contra {p} ({o}) no próximo jogo.',o:[['Aceitar a provocação','a'],['Foco total no treino','b']]},
-  pc_hype:{t:'{n} vitórias seguidas e o seu nome está em alta nas redes.',o:[['Live com os fãs (cansa)','a'],['Ficar quieto e treinar','b']]}
+  pc_slump:{t:'Depois de {n} derrotas seguidas, o técnico chama você para uma conversa.',o:[['Conversa franca','a','confiança do técnico +3'],['Pedir treino extra','b','XP de Mental · energia −15']]},
+  pc_offer:{t:'A {o} sondou o seu empresário e a torcida já especula sobre uma transferência.',o:[['Desconversar','a','confiança do técnico +2'],['Deixar o boato correr','b','fama +3 · confiança do técnico −3']]},
+  pc_duel:{t:'A imprensa marcou o seu duelo de rota contra {p} ({o}) no próximo jogo.',o:[['Aceitar a provocação','a','fama +3 · Mental −1'],['Foco total no treino','b','XP de Mecânica · +40 de XP']]},
+  pc_hype:{t:'{n} vitórias seguidas e o seu nome está em alta nas redes.',o:[['Live com os fãs','a','fama +4 · energia −20'],['Ficar quieto e treinar','b','confiança do técnico +1 · +40 de XP']]}
 };
 function pcStPick(){
   const pc=S.pc,f=pcFind();if(!pc||!f)return null;
-  const t=f.t,run=fmRun(t.fm),L=[];
+  const t=f.t,run=fmRun(t.fm),L=[],rnd=csRng(hs(S.year+'|'+dayNow()+'|pcst|'+pc.n)),pick=a=>a[Math.floor(rnd()*a.length)];
   if(run.k==='D'&&run.n>=2)L.push({id:'pc_slump',n:run.n},{id:'pc_slump',n:run.n});
   if(run.k==='V'&&run.n>=3)L.push({id:'pc_hype',n:run.n},{id:'pc_hype',n:run.n});
   const nx=nextMatches().find(x=>!x.res&&(x.a===t.id||x.b===t.id)),op=nx&&T(nx.a===t.id?nx.b:nx.a),lp=op&&op.pl&&op.pl[f.p.role];
@@ -8892,7 +8917,7 @@ function pcStEv(k){
   const pc=S.pc,e=pc.evx;if(!e)return;pc.evx=null;let t='';
   if(e.id==='pc_slump'){if(k==='a'){pcTrust(3,'conversa franca');t='A conversa aproximou você do técnico.'}else{pcXp(4,30);pc.en=Math.max(0,pc.en-15);t='Treino extra: +XP de Mental, menos energia.'}}
   else if(e.id==='pc_offer'){if(k==='a'){pcTrust(2,'lealdade ao clube');t='Você desconversou e o clube gostou.'}else{pcFame(3);pcTrust(-3,'boato de saída');t='O boato correu: mais fama, menos confiança do técnico.'}}
-  else if(e.id==='pc_duel'){if(k==='a'){pcFame(3);pc.at[4]=Math.max(38,pc.at[4]-1);t=`A provocação contra ${e.p} viralizou, mas a cabeça pesou (−1 Mental).`}else{pcXp(1,30);pcGain(40);t='Foco total: +XP e +40 de XP.'}}
+  else if(e.id==='pc_duel'){if(k==='a'){pcFame(3);pc.at[4]=Math.max(38,pc.at[4]-1);t=`A provocação contra ${e.p} viralizou, mas a cabeça pesou (−1 Mental).`}else{pcXp(1,30);pcGain(40);t='Foco total no treino: XP de Mecânica e +40 de XP.'}}
   else if(e.id==='pc_hype'){if(k==='a'){pcFame(4);pc.en=Math.max(0,pc.en-20);t='Live lotada: mais fama, menos energia.'}else{pcTrust(1);pcGain(40);t='Você ficou quieto e treinou.'}}
   pcSync();pcLog(t);msg=t;
 }
@@ -8913,10 +8938,10 @@ function pcIvAns(i){
 }
 const piFx=fx=>Object.entries(fx).map(([k,v])=>`${{fame:'fama',tr:'confiança do técnico'}[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(' · ');
 function pcIvHTML(){
-  const pc=S.pc,pi=pc&&pc.pi;if(!pi||pi.y!==S.year||dayNow()-pi.d>3)return '';const op=T(pi.op);if(!op)return '';
+  const pc=S.pc,pi=pc&&pc.pi;if(!pi||pi.y!==S.year||dayNow()-pi.d>BAL.card.dias)return '';const op=T(pi.op);if(!op)return '';
   return `<section class="pn pjc pjpc ${pi.w?'win':'loss'}"><div class="pjh"><small class="k">Entrevista pós-jogo · ${esc(pi.big)}</small><button class="pjx" data-act="pcIvX" aria-label="Fechar">×</button></div>
   <div class="pjr"><b>${pi.w?'Vitória':'Derrota'}</b><span class="num">${esc(pi.sc)}</span><small>contra ${esc(op.name)}</small></div>
-  <div class="pjq"><p>${pi.w?'“O que fez a diferença hoje?”':'“O que faltou hoje?”'}</p>${pi.a==null?`<div class="pjo">${PIQ[pi.q].map((o,i)=>`<button class="ghost" data-act="pcIv" data-v="${i}" title="${piFx(o[2])}">${o[0]}</button>`).join('')}</div>`:`<p class="pjans"><b>${PIQ[pi.q][pi.a][0]}.</b> ${PIQ[pi.q][pi.a][1]} <small>${piFx(PIQ[pi.q][pi.a][2])}</small></p>`}</div></section>`;
+  <div class="pjq"><p>${pi.w?'“O que fez a diferença hoje?”':'“O que faltou hoje?”'}</p>${pi.a==null?`<div class="pjo">${PIQ[pi.q].map((o,i)=>`<button class="ghost fxb" data-act="pcIv" data-v="${i}">${o[0]}<small>${piFx(o[2])}</small></button>`).join('')}</div>`:`<p class="pjans"><b>${PIQ[pi.q][pi.a][0]}.</b> ${PIQ[pi.q][pi.a][1]} <small>${piFx(PIQ[pi.q][pi.a][2])}</small></p>`}</div></section>`;
 }
 function pcXp(i,n){
   const pc=S.pc;pc.xp[i]+=n;
@@ -9778,7 +9803,7 @@ function vPc0(){
   <div class="cab"><div><b class="num">${pc.fame}</b><small>Fama</small></div><div><b class="num" style="font-size:22px">${fmtM(pc.cash).replace('US$ ','')}</b><small>Patrimônio (US$)</small></div><div><b class="num" style="font-size:20px">${p.pot>=92?"Lendário":p.pot>=88?"Elite":p.pot>=84?"Alto":"Médio"}</b><small>Olheiros: potencial</small></div></div></section><div class="pcSide">${pcLvHTML()}${pcTrustHTML(f)}</div></div>`;
   /* evento */
   h+=pcIvHTML();
-  if(pc.evx&&PST[pc.evx.id]){const e=PST[pc.evx.id];h+=`<section class="pn evc story"><h2>História da semana</h2><p class="note" style="margin:0 0 10px">${esc(pcStTxt(pc.evx))}</p><div class="row" style="margin:0">${e.o.map(([l,k])=>`<button class="ghost" data-act="pcStEv" data-v="${k}">${l}</button>`).join('')}</div></section>`}
+  if(pc.evx&&PST[pc.evx.id]){const e=PST[pc.evx.id];h+=`<section class="pn evc story"><h2>História da semana</h2><p class="note" style="margin:0 0 10px">${esc(pcStTxt(pc.evx))}</p><div class="row" style="margin:0">${e.o.map(([l,k,d])=>`<button class="ghost fxb" data-act="pcStEv" data-v="${k}">${l}${d?`<small>${d}</small>`:''}</button>`).join('')}</div></section>`}
   if(pc.ev){const e=PEV[pc.ev];h+=`<section class="pn"><h2>Evento</h2><p class="note" style="margin:0 0 10px">${esc(e.t)}</p><div class="row" style="margin:0">${e.o.map(([l,k])=>`<button class="ghost" data-act="pcEv" data-v="${k}">${l}</button>`).join('')}</div></section>`}
   h+=ptHTML();h+=pcLoanHTML(f);h+=pcNemHTML(f);h+=pcRetHTML(f);
   /* pool */
@@ -10648,6 +10673,9 @@ function promoRel(tag){
     Object.keys(S.season.rank).forEach(k=>{S.season.rank[k]=S.season.rank[k].map(sw)});
     /* técnicos e registros de transferência seguem o clube, não o índice */
     if(S.co)Object.values(S.co).forEach(c=>{if(c&&c.t!=null)c.t=sw(c.t)});
+    /* cadernos de scouting e conhecimento de scrims são guardados pelo número do clube: trocam junto */
+    {const swK=o=>{if(!o)return;const a=o[di],b=o[ui];delete o[di];delete o[ui];if(b!==undefined)o[di]=b;if(a!==undefined)o[ui]=a};
+     [S.mgr&&S.mgr.sc,S.mgr&&S.mgr.kn,S.pc&&S.pc.sc].concat(S.co?Object.values(S.co).map(c=>c&&c.sc):[]).forEach(swK)}
     [].concat(...S.teams.map(t=>(t.pl||[]).concat(t.bn||[])),...(S.d2||[]).map(t=>t&&t.pl||[]),S.fa||[]).forEach(p=>{if(p&&p.lt!=null)p.lt=sw(p.lt)});
     [S.season.fs,S.season.mpi,S.season.msi,S.season.wpi,S.season.wc].forEach(tr=>{if(!tr)return;if(tr.de)tr.de.seeds=tr.de.seeds.map(sw);if(tr.teams)tr.teams=tr.teams.map(sw);if(tr.champ!=null)tr.champ=sw(tr.champ);if(tr.elim){const e={};Object.keys(tr.elim).forEach(k=>e[sw(+k)]=tr.elim[k]);tr.elim=e}});
     if(S.season.res)Object.keys(S.season.res).forEach(k=>(S.season.res[k]||[]).forEach(r=>{if(r.cid!=null)r.cid=sw(r.cid)}));
@@ -11006,7 +11034,7 @@ function advDay(n){
 /* avançar o tempo como no FIFA: os dias passam sozinhos até chegar um jogo, evento ou notificação nova na caixa de e-mail */
 let AUTO=null;
 const autoLbl=()=>AUTO?'Parar':(daysLeft()>0?'Avançar o tempo':'Avançar');
-function autoSig(){const m=S.mgr;return MAILSEQ+(mgrT()?mailInv().length:0)+(m&&m.offers?m.offers.length:0)+socNew()+(m&&m.ev?1:0)}
+function autoSig(){const m=S.mgr;return MAILSEQ+(mgrT()?mailInv().length:0)+(m&&m.offers?m.offers.length:0)+socNew()+(m&&m.ev&&!STEV[m.ev.id]?1:0)}
 function autoStop(){if(AUTO){clearInterval(AUTO);AUTO=null}}
 function autoToggle(){
   if(AUTO){autoStop();render();return}
@@ -13059,7 +13087,7 @@ function act0(a,v){
   else if(a==='dvAuto'){if(DV&&DV.i<SEQ.length&&SEQ[DV.i][1]===DV.us){dvAI();dvAdv()}}
   else if(a==='dvAll'){if(DV)dvAll()}
   else if(a==='dvSel'){if(DV)DV.sel=DV.sel===v?null:v}
-  else if(a==='lvCall'){if(LV&&!LV.pc&&LV.state==='run'&&LVCALL[v]&&(LV.ncall||0)<LVCALLN&&!(LV.call&&LV.sec<LV.call.until)){LV.call={k:v,until:LV.sec+LVCALLD};LV.ncall=(LV.ncall||0)+1;lvSay(`${lvFmt(LV.sec)}: chamada do técnico: ${LVCALL[v][0]}.`,'sys')}}
+  else if(a==='lvCall'){if(LV&&!LV.pc&&LV.state==='run'&&LVCALL[v]&&(LV.ncall||0)<LVCALLN&&!(LV.call&&LV.sec<LV.call.until)){LV.call={k:v,until:LV.sec+LVCALLD};LV.ncall=(LV.ncall||0)+1;{const ty=LV.cmp&&LV.cmp.me&&LV.cmp.me.ty;LV.adj=clamp(LV.adj+(LVCALL[v][2].includes(ty)?BAL.call.adjOk:BAL.call.adjRuim),-.15,.15)}lvSay(`${lvFmt(LV.sec)}: chamada do técnico: ${LVCALL[v][0]}.`,'sys')}}
   else if(a==='cnTab'){if(DV)DV.ct=v}
   else if(a==='cnTog'){if(DV)DV.ana=DV.ana===false}
   else if(a==='dvFlt'){if(DV)DV.flt=v==='all'?'all':+v}

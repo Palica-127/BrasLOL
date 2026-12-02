@@ -21,8 +21,8 @@ run(ctx,`mgrT().fm='DDD';S.mgr.ev=null;S.mgr.stD=null;var __e=stPick(S.mgr,mgrT(
 ok(run(ctx,`!!__e&&!!STEV[__e.id]`),'história da semana sorteada');
 ok(run(ctx,`(function(){var c=0;for(var d=0;d<40;d++){S.day=d;var e=stPick(S.mgr,mgrT());if(e&&e.id==='st_slump')c++}return c>=10})()`),'derrotas seguidas puxam a história da conversa');
 run(ctx,`S.mgr.ev={id:'st_slump',p:'Faker',n:3};`);ok(run(ctx,`evHTML(S.mgr).includes('Faker')&&evHTML(S.mgr).includes('3 derrotas')&&evHTML(S.mgr).includes('História da semana')`),'texto com nome do jogador e contexto');
-const mm=+run(ctx,'S.mgr.mor');run(ctx,`act('mgrEv','a')`);ok(+run(ctx,'S.mgr.mor')===Math.min(100,mm+5)&&run(ctx,'S.mgr.ev===null'),'escolha da história tem efeito');
-ok(run(ctx,`(function(){S.mgr.ev=null;S.mgr.stD=-99;S.day=50;mgrDay();return !!S.mgr.ev&&S.mgr.stD===50})()`),'uma história garantida a cada 7 dias');
+const mm=+run(ctx,'S.mgr.mor');run(ctx,`act('mgrEv','a')`);ok(+run(ctx,'S.mgr.mor')===Math.min(100,mm+3)&&run(ctx,'S.mgr.ev===null'),'escolha da história tem efeito');
+ok(run(ctx,`(function(){S.mgr.ev=null;S.mgr.stD=-99;S.day=50;mgrDay();return !!S.mgr.ev&&S.mgr.stD===50})()`),'uma história garantida a cada 14 dias');
 /* título de split */
 run(ctx,`cele=null;var __ph=S.phase;S.phase=0;S.mgr.sg=null;sgInit();S.phase=__ph;var __k=Object.keys(S.mgr.sg)[0];mgrT().cs=mgrT().cs||{};mgrT().cs[__k]=1;sgEnd(__k)`);
 ok(run(ctx,`!!cele&&/Campeão do/.test(cele.k)`),'título de split comemorado');
