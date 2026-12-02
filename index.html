@@ -2865,6 +2865,131 @@ details.pn>summary{color:var(--t1)}
 }
 @media (max-width:1180px){.dfmid.wana{flex-wrap:wrap}.dfana{flex:1 1 100%;max-height:none;min-height:0}}
 @media (prefers-reduced-motion:reduce){.dfana{animation:none}.cnbar i,.cnc2 i,.cndm .ad{transition:none}}
+/* =====================================================================
+   HOJE, MENU EM GRUPOS E GESTÃO COMPACTA
+   Uma tela inicial só no modo Treinador (o que fazer, o que mudou, próximos jogos, tabela, elenco).
+   Usa só os tokens da camada nova (--s1..s3, --t1..t3, --ac, --ok, --bad, --info, --hair).
+   ===================================================================== */
+/* menu: nomes em até duas linhas e um respiro entre os grupos */
+.nb span{text-align:center;line-height:1.15;white-space:normal}
+@media (min-width:1000px){
+  .nav .nbg{margin-top:12px}
+  .nav .nbg::after{content:'';display:block!important;position:absolute;top:-7px;left:16px;right:16px;bottom:auto;width:auto;height:1px;background:var(--hair2);transform:none}
+}
+@media (max-width:999px){.nb span{font-size:11px;letter-spacing:.03em;padding:0 2px}}
+
+/* Hoje: estrutura */
+.hub.hj .hcol{position:static}
+.hcol>.hjnext{margin:0}
+.hjf{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hjf>.pn,.hjf>.db{margin:0}
+.hjt{margin:0;color:var(--t2);font:700 13px/1.2 var(--d);letter-spacing:.16em;text-transform:uppercase}
+.hje{margin:0;padding:14px 16px;background:var(--s1);border-radius:var(--rd);box-shadow:inset 0 0 0 1px var(--hair)}
+.hjg{display:grid;grid-template-columns:1fr;gap:12px;min-width:0}
+.hjg>.db{margin:0}
+@media (min-width:1000px){
+  .hub.hj{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 22px}
+  .hub.hj>.hcol{grid-column:1;grid-row:2}
+  .hub.hj>.hjf{grid-column:2;grid-row:2}
+  .hub.hj>.hjg,.hub.hj>.recap,.hub.hj>.more2{grid-column:1/-1}
+  .hjg{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+}
+@media (min-width:700px) and (max-width:999px){.hjg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Hoje: celular e manchetes */
+.hjph{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:0;border-radius:var(--rd);background:var(--s1);box-shadow:inset 0 0 0 1px var(--hair),inset 3px 0 0 var(--info);color:var(--t1);text-align:left;cursor:pointer;font:inherit}
+.hjph:hover{background:var(--s2)}
+.hjph .hjpi{font-size:20px;line-height:1}
+.hjph b{display:block;font:700 15px/1.25 var(--b)}
+.hjph small{display:block;color:var(--t2);font-size:12.5px}
+.hjph .mbd{margin-left:auto}
+.hjnw .lines{margin:0;padding:0;list-style:none}
+.hjnw .lines li{padding:8px 0;border-top:1px solid var(--hair);color:var(--t2);font-size:13.5px;line-height:1.45}
+.hjnw .lines li:first-child{border-top:0;padding-top:0}
+
+/* Hoje: próximos jogos */
+.hjme{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;color:var(--t3);font:700 11px var(--d);letter-spacing:.14em;text-transform:uppercase}
+.hjme .fmc,.hjnx .fmc{margin:0}
+.hjnx,.hjag{list-style:none;margin:0;padding:0}
+.hjnx li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;padding:8px 0;border-top:1px solid var(--hair)}
+.hjnx li:first-child{border-top:0}
+.hjnx .crest,.hjnx .shield{width:28px;height:28px;--s:28px}
+.hjnn{min-width:0}.hjnn .lk{font:700 15px var(--d);letter-spacing:.03em}
+.hjnn small{display:block;color:var(--t3);font-size:12px;margin-top:1px}
+.hjnf{color:var(--t3);font-size:12px}
+.hjag li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--hair);font-size:14px}
+.hjag li:first-child{border-top:0}.hjag b{color:var(--t2);font:700 13px var(--d)}
+
+/* tabela: seu time em destaque (Hoje e onde mais aparecer) */
+.dbr.me{background:rgba(var(--ac-rgb)/.12);box-shadow:inset 3px 0 0 var(--ac)}
+.dbr.me .lk{color:var(--ac-hi)}
+.dbrn{min-width:0}.dbrn .lk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Hoje: seu elenco */
+.hjsq{gap:12px}
+.hjkv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hjkv div{padding:8px 10px;background:var(--s2);border-radius:var(--rs)}
+.hjkv small{display:block;color:var(--t3);font:700 11px var(--d);letter-spacing:.1em;text-transform:uppercase}
+.hjkv b{display:block;margin-top:2px;color:var(--t1);font:800 20px/1.1 var(--d);white-space:nowrap}
+.hjal{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hjal li{padding:8px 12px;border-radius:var(--rs);font-size:13.5px;color:var(--t1);background:rgba(var(--ac-rgb)/.1);box-shadow:inset 3px 0 0 var(--ac)}
+.hjal li.bad{background:rgba(240,98,110,.12);box-shadow:inset 3px 0 0 var(--bad)}
+.hjal li.info{background:rgba(110,162,255,.12);box-shadow:inset 3px 0 0 var(--info)}
+.hjok{margin:0;color:var(--ok)!important}
+.hjgo{margin:0}.hjgo b{color:var(--t1)}
+.hjbt{margin-top:auto;min-height:40px;width:100%}
+
+/* Gestão › Clube: atalho para Hoje e painéis do clube */
+.hjlk{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin:0 0 14px;padding:10px 12px 10px 16px;border:0;border-radius:var(--rd);background:var(--s1);box-shadow:inset 0 0 0 1px var(--hair),inset 3px 0 0 var(--ac);color:var(--t1);text-align:left;cursor:pointer;font:inherit}
+.hjlk:hover{background:var(--s2)}
+.hjlk small{display:block;color:var(--t3);font:700 11px var(--d);letter-spacing:.14em;text-transform:uppercase}
+.hjlk b{display:block;font:700 18px/1.2 var(--d);letter-spacing:.02em}
+.hjlg{flex:none;padding:9px 14px;border-radius:var(--rs);background:rgba(var(--ac-rgb)/.14);color:var(--ac-hi);font:700 12px var(--d);letter-spacing:.12em;text-transform:uppercase}
+.dbg.dbg2{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+@media (max-width:700px){.dbg.dbg2{grid-template-columns:1fr}}
+
+/* Gestão: abas em 5 grupos + segunda linha (Elenco e Mercado) */
+.mgr .pills.mgtabs .pill{justify-content:center;text-align:center;white-space:nowrap}
+.mgsub{display:flex;gap:4px;width:max-content;max-width:100%;margin:-4px 0 16px;padding:4px;background:var(--s1);border-radius:10px;box-shadow:inset 0 0 0 1px var(--hair)}
+.mgsub button{flex:1 1 auto;min-height:40px;padding:6px 18px;border:0;border-radius:7px;background:none;color:var(--t2);font:700 13px var(--d);letter-spacing:.06em;white-space:nowrap;cursor:pointer}
+.mgsub button:hover{color:var(--t1);background:rgba(255,255,255,.04)}
+.mgsub button[aria-selected="true"]{background:var(--s3);color:var(--t1);box-shadow:inset 0 -2px 0 var(--ac)}
+.mgphm,.mgtg{display:none}
+@media (max-width:700px){
+  .mgr .pills.mgtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible}
+  .mgr .pills.mgtabs .pill{min-width:0;padding:6px 2px;font-size:12px;letter-spacing:.03em}
+  .mgsub{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:auto}
+  .mgsub button{padding:6px 4px;font-size:12.5px}
+  /* cabeçalho do clube vira uma faixa: escudo, nome, caixa, confiança e celular; metas e cheats abrem num toque */
+  .mgr .mgh{display:flex;flex-direction:column;gap:8px;padding:10px 12px!important;margin-bottom:8px}
+  .mgh .mh1 .ph{display:flex;align-items:center;gap:10px;margin:0}
+  .mgh .mh1 .crest.lg,.mgh .mh1 .shield{--s:40px;width:40px;height:40px}
+  .mgh .mh1 h3{font-size:20px;line-height:1.1;margin:0}
+  .mgh .mh1 small{font-size:12px}
+  .mgco,.mgphd{display:none}
+  .mgphm{display:block;flex:none}
+  .mgphm .mailb{min-height:40px;min-width:40px;padding:6px 10px}
+  .mgphm .mgphl{display:none}
+  .mgh .mh2{display:flex;align-items:center;gap:6px;padding:0;border:0}
+  .mgh .mh2 .cab{flex:1;display:flex;gap:6px;margin:0}
+  .mgh .mh2 .cab div{flex:1;padding:5px 10px}
+  .mgh .mh2 .cab b{font-size:18px!important}
+  .mgh .mh2 .cab small{font-size:10.5px;letter-spacing:.08em}
+  .mgh .ovb{display:none}
+  .mgtg{display:inline-flex;align-items:center;flex:none;min-height:40px;padding:6px 10px;font-size:12px;letter-spacing:.04em}
+  .mgh:not(.open) .mh3{display:none}
+  .mgh .mh3 .note{margin:0 0 6px}
+  /* alvos de toque de pelo menos 40px nas telas tocadas aqui */
+  .mgr .ghost,.mgr .mini,.mgr .buy,.mgr .pill,.hub .ghost,.hub .pill,.hub .hact .ghost{min-height:40px}
+}
+/* Elencos no celular: o botão vira só a seta, o nome do time ganha o espaço */
+@media (max-width:760px){
+  .trh{grid-template-columns:22px 32px minmax(0,1fr) 44px 40px}
+  .pn.tl.d2 .trh{grid-template-columns:32px minmax(0,1fr) 44px 40px}
+  .trh .tbtn{width:40px;min-height:40px;padding:0;font-size:0;letter-spacing:0}
+  .trh .tbtn::after{content:'▾';font-size:16px;line-height:1}
+  .trh .tbtn[aria-expanded="true"]::after{content:'▴'}
+}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -3112,6 +3237,7 @@ let S=load();
 let STARTED=null;try{STARTED=JSON.parse(localStorage.getItem('lol-started'))}catch(e){}
 if(!Array.isArray(STARTED)){STARTED=[0,1,2].map(i=>{try{return !!localStorage.getItem(SLOTK[i])}catch(e){return false}});try{localStorage.setItem('lol-started',JSON.stringify(STARTED))}catch(e){}}
 const startMark=i=>{STARTED[i]=true;try{localStorage.setItem('lol-started',JSON.stringify(STARTED))}catch(e){}};
+let mghOpen=false;
 let cele=null,mgrQ='',mgrView='inicio',mgrRole=0,mgrPick=0,askEnd=false,animNext=true,tab='season',selYear=null,selLg='LCK',msg='',askReset=false,dHof=null,dBackup='',lastPlayed=null,detOpen=false,detT='',brkO={},evM=null,evSel=null,detS='',detL='';
 let tvw='el';
 let prof=null,pstack=[],prevTab='season',hofView='rank',pf='all',qStr='';
@@ -10163,7 +10289,7 @@ function dbTeamHTML(t,m){
 function dbCashHTML(t,m){
   const pay=payroll(t);
   return `<section class="db dbc"><div class="dbh"><h2>Dinheiro disponível</h2></div><p class="dbcash">${BCI.gd}<b class="num">${m.cheat?'∞':esc(fmtM(m.cash))}</b></p>
-  <div class="dbkv"><span>Folha salarial</span><b class="num">${esc(fmtM(pay))}</b></div><div class="dbkv"><span>Confiança da diretoria</span><b class="num">${m.sat}%</b></div><div class="dbkv"><span>Moral do elenco</span><b class="num">${Math.round(m.mor==null?60:m.mor)}</b></div>
+  <div class="dbkv"><span>Folha salarial</span><b class="num">${esc(fmtM(pay))}</b></div><div class="dbkv"><span>Reservas e base</span><b class="num">${m.bench.length+(m.acad||[]).length}</b></div>
   <button class="ghost dbw" data-act="mgrView" data-v="fin">Ver finanças</button></section>`;
 }
 function dbCalHTML(){
@@ -10202,7 +10328,10 @@ function inicioHTML(t,m){
   const my=sp&&sp.cur?sp.cur.find(x=>x.a===mid||x.b===mid):null;
   const nxt=!cur?'Virada de ano':sp?spLabel(sp):cur.l;
   h+=(draftOn()?'':planHTML(m));
-  const dash=`${celeHTML()}<div class="dbtop">${pmHTML(m)}${evHTML(m)}${cevHTML(m)}${dbHTML(t,m)}</div>`;
+  /* Clube: resumo do clube. O dia a dia (próximo jogo, pós-jogo, histórias, tabela, manchetes) fica em Hoje */
+  const opp=my?T(my.a===mid?my.b:my.a):null;
+  const hjl=`<button class="hjlk" data-act="tab" data-v="season"><span><small>${left<=0?'Hoje':esc(dTxt(ev))+' · em '+left+' dia'+(left>1?'s':'')}</small><b>${opp?'Contra '+esc(opp.name):esc(nxt)}</b></span><span class="hjlg">Ir para Hoje</span></button>`;
+  const dash=`${celeHTML()}<div class="dbtop">${hjl}${cevHTML(m)}<div class="dbg dbg2">${dbTeamHTML(t,m)}${dbCashHTML(t,m)}</div></div>`;
   h+=staffHTML(m);
   let h2='';
   h2+=`<section class="pn"><h2>Clima do clube</h2><div class="kv"><div><small>Moral do elenco</small><b class="num">${Math.round(m.mor)}</b></div><div><small>Reputação</small><b class="num">${Math.round(m.rep)}</b></div><div><small>Confiança</small><b class="num">${m.sat}%</b></div><div title="Jogadores do mesmo país e do mesmo continente se entendem melhor"><small>Entrosamento</small><b class="num">${chem(t)}</b></div><div><small>Preparação</small><b class="num">${Math.round((m.prep||0)*100)}</b></div><div><small>Fadiga</small><b class="num">${Math.round(m.fat||0)}</b></div></div><p class="note" style="margin:6px 0 0">Moral sobe com vitórias e treino mental e cai com derrotas; ela mexe um pouco nas chances. A reputação define que clubes aceitam você se for demitido.</p></section>`;
@@ -10221,12 +10350,18 @@ function vMgr(){
   }
   mEnsure();const pay=payroll(t),open=winOpen()||!!m.cheat;
   const lastH=m.hist[m.hist.length-1];
-  h+=`<div class="mgr"><section class="pn mgh" style="--tc:${teamTint(t)}"><div class="mh1"><div class="ph">${crest(t,'lg')}<div style="flex:1;min-width:0"><h3>${esc(t.name)}</h3><small>${t.lg} · OVR ${Math.round(baseOvr(t))} · ${rankOfTeam(t)}º do jogo<br>${meCo()?`Técnico: ${colk(meCo().n)}`:`<button class="lk" data-act="meNew">Criar a ficha do seu técnico</button>`}</small></div></div></div>
+  const phB=`<button class="ghost mailb" data-act="phone" aria-label="Celular${phN()?', '+phN()+' novas':''}">📱<span class="mgphl"> Celular</span>${phN()?` <span class="mbd">${phN()}</span>`:''}</button>`;
+  h+=`<div class="mgr"><section class="pn mgh${mghOpen?' open':''}" style="--tc:${teamTint(t)}"><div class="mh1"><div class="ph">${crest(t,'lg')}<div style="flex:1;min-width:0"><h3>${esc(t.name)}</h3><small>${t.lg} · OVR ${Math.round(baseOvr(t))} · ${rankOfTeam(t)}º do jogo<span class="mgco"><br>${meCo()?`Técnico: ${colk(meCo().n)}`:`<button class="lk" data-act="meNew">Criar a ficha do seu técnico</button>`}</span></small></div><span class="mgphm">${phB}</span></div></div>
   <div class="mh2"><div class="cab"><div><b class="num" style="font-size:22px">${m.cheat?'∞':fmtM(m.cash).replace('US$ ','')}</b><small>Caixa (US$)</small></div><div><b class="num" style="font-size:22px">${m.sat}%</b><small>Confiança</small></div></div>
-  <div class="ovb" style="height:7px;margin-top:8px"><i style="width:${m.sat}%"></i></div></div>
+  <div class="ovb" style="height:7px;margin-top:8px" role="img" aria-label="Confiança da diretoria: ${m.sat}%"><i style="width:${m.sat}%"></i></div><button class="ghost mgtg" data-act="mghT" aria-expanded="${mghOpen}">${mghOpen?'Fechar metas':'Metas e janela'}</button></div>
   <div class="mh3"><p class="note"><b>Meta da diretoria:</b> ${goalTxt(m,t)}.</p>${sgTxt(m)?`<p class="note"><b>Metas por split:</b> ${sgTxt(m)}.</p>`:''}${m.ult?`<p class="note ult"><b>Ultimato:</b> top ${m.ult.t} no ${splitNm(m.ult.k)} ou demissão imediata.</p>`:''}
-  <p class="note" style="margin-top:4px">${m.cheat?'<b style="color:var(--gold)">Cheats ligados</b>: verba infinita e janela sempre aberta.':open?'Janela de transferências <b style="color:var(--ok)">aberta</b>. Fecha quando você iniciar o próximo split.':'Janela fechada. Ela abre na virada de ano e de novo entre o MSI e o Split 2.'}</p><div class="row" style="margin:10px 0 0"><button class="ghost mailb" data-act="phone">📱 Celular${phN()?` <span class="mbd">${phN()}</span>`:''}</button><button class="ghost" data-act="cheat">${m.cheat?'Desligar cheats':'Ligar cheats'}</button></div></div></section>`;
-  h+=`<div class="pills stk">${[['inicio','Início'],['elenco','Elenco'],['base','Base'],['mercado','Mercado'],['livres','Livres'],['soloq','Solo Queue'],['fin','Finanças'],['ach','Troféus']].map(([k,l])=>`<button class="pill" aria-pressed="${mgrView===k}" data-act="mgrView" data-v="${k}">${l}</button>`).join('')}</div>`;
+  <p class="note" style="margin-top:4px">${m.cheat?'<b style="color:var(--ac)">Cheats ligados</b>: verba infinita e janela sempre aberta.':open?'Janela de transferências <b style="color:var(--ok)">aberta</b>. Fecha quando você iniciar o próximo split.':'Janela fechada. Ela abre na virada de ano e de novo entre o MSI e o Split 2.'}</p><div class="row" style="margin:10px 0 0"><span class="mgphd">${phB}</span><button class="ghost" data-act="cheat">${m.cheat?'Desligar cheats':'Ligar cheats'}</button></div></div></section>`;
+  /* abas da Gestão em 5 grupos (cabem em 390px); Elenco e Mercado abrem uma segunda linha */
+  const MGG=[['inicio','Clube',['inicio']],['elenco','Elenco',['elenco','base','soloq']],['mercado','Mercado',['mercado','livres']],['fin','Finanças',['fin']],['ach','Troféus',['ach']]];
+  const MGS={elenco:'Titulares',base:'Base',soloq:'Solo Queue',mercado:'Transferências',livres:'Agentes livres'};
+  const gc=MGG.find(g=>g[2].includes(mgrView))||MGG[0];
+  h+=`<div class="pills stk mgtabs" role="tablist" aria-label="Gestão">${MGG.map(([k,l])=>`<button class="pill" role="tab" aria-selected="${gc[0]===k}" aria-pressed="${gc[0]===k}" data-act="mgrView" data-v="${k}">${l}</button>`).join('')}</div>`;
+  if(gc[2].length>1)h+=`<div class="mgsub" role="tablist" aria-label="${gc[1]}">${gc[2].map(k=>`<button role="tab" aria-selected="${mgrView===k}" data-act="mgrView" data-v="${k}">${MGS[k]}</button>`).join('')}</div>`;
   mEnsure();
   h+=`<div class="mgv v-${mgrView}">`;
   if(mgrView==='inicio'){
@@ -10244,8 +10379,8 @@ function vMgr(){
   }else if(mgrView==='mercado'){
     const old=t.pl[mgrRole];
     h+=`<div class="mtool"><input id="mgr-q" class="search" type="search" placeholder="Buscar qualquer jogador" value="${esc(mgrQ)}" aria-label="Buscar jogador"><div class="pills">${RN.map((r,i)=>`<button class="pill" aria-pressed="${mgrRole===i}" data-act="mgrRole" data-v="${i}">${r}</button>`).join('')}</div>${mfHTML()}</div>`;
-    if(S.tf&&S.tf.length)h+=`<section class="pn msid"><h2>Movimentação do mercado</h2><ul class="lines">${S.tf.slice(0,6).map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul></section>`;
     h+=`<section class="pn"><h2>Mercado</h2><p class="note" style="margin:0 0 6px">${m.cheat?'Cheats ligados: contratar não custa nada. O jogador vai para as suas reservas e o time vendedor contrata outro no lugar.':`O jogador comprado vai para as suas reservas, sem trocar com ninguém. O time vendedor é obrigado a contratar outro no lugar. Depois é só promovê-lo a titular.`}</p><div id="mlist">${mlistHTML()}</div></section>`;
+    if(S.tf&&S.tf.length)h+=`<section class="pn msid"><h2>Movimentação do mercado</h2><ul class="lines">${S.tf.slice(0,6).map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul></section>`;
   }else{
     const L=FA().filter(p=>mgrRole===5||p.role===mgrRole).sort((x,y)=>y.r-x.r||y.pot-x.pot);
     const fan=p=>{const fr=p.lt!=null?T(p.lt):null,yy=p.fy!=null?S.year-p.fy:0;return (fr?`saiu do ${esc(fr.name)}`:'sem clube')+(yy>0?` · livre há ${yy} ano${yy>1?'s':''}`:'')};
@@ -11642,10 +11777,12 @@ function vEvents(){
 
 function nav(){
   const cur=tab==='prof'?prevTab:tab==='events'?'season':tab;
-  const L=[['season','Jogar','play'],['meta','Meta','eye'],['bola','Prêmio','trophy'],['hof','Lendas','star'],['teams','Elencos','users'],['set','Ajustes','gear']];
-  if(S.mgr)L.splice(5,0,['mgr','Gestão','brief']);
-  else if(pcAct())L.splice(5,0,['pc','Jogador','user']);
-  return `<nav class="nav" role="tablist" style="grid-template-columns:repeat(${L.length},1fr)">${L.map(([k,l,i])=>`<button class="nb" role="tab" aria-selected="${cur===k}" data-act="tab" data-v="${k}">${ico(i)}<span>${l}</span></button>`).join('')}</nav>`;
+  /* grupos: jogar (Hoje + seu modo) · mundo (Elencos, Meta) · história (Melhor do Ano, Hall da Fama) · Ajustes */
+  const L=[['season',hjOn()?'Hoje':'Jogar','play']];
+  if(S.mgr)L.push(['mgr','Gestão','brief']);
+  else if(pcAct())L.push(['pc','Jogador','user']);
+  L.push(['teams','Elencos','users',1],['meta','Meta','eye'],['bola','Melhor do Ano','trophy',1],['hof','Hall da Fama','star'],['set','Ajustes','gear']);
+  return `<nav class="nav" role="tablist" aria-label="Seções do jogo" style="grid-template-columns:repeat(${L.length},1fr)">${L.map(([k,l,i,g])=>`<button class="nb${g?' nbg':''}" role="tab" aria-selected="${cur===k}" data-act="tab" data-v="${k}">${ico(i)}<span>${l}</span></button>`).join('')}</nav>`;
 }
 
 /* ---------- jogar ---------- */
@@ -12185,15 +12322,58 @@ function evHeroHTML(e,side){
   <div class="evb"><button class="play hbtn" data-act="cevPlay" data-v="ex|${e.id}|0">Jogar ${ph.toLowerCase()}</button><button class="ghost" data-act="cevGo" data-v="${e.id}">Simular</button>${e.pl?'':`<button class="ghost" data-act="cevSkip" data-v="${e.id}">Dispensar</button>`}</div></section>`;
 }
 
+/* ---------- Hoje (modo Treinador): tela inicial única ---------- */
+const hjOn=()=>!!(S.mgr&&mgrT()&&!pcAct());
+function hjFeedHTML(underH){
+  const m=S.mgr;
+  const pn=phN(),hl=(S.hl||[]).slice(0,3);
+  const cards=pmHTML(m)+evHTML(m)+(underH||'');
+  const phone=pn?`<button class="hjph" data-act="phone"><span class="hjpi" aria-hidden="true">📱</span><span><b>${pn} mensage${pn>1?'ns':'m'} no celular</b><small>Propostas, imprensa e diretoria</small></span><span class="mbd">${pn}</span></button>`:'';
+  const news=hl.length?`<section class="pn hjnw"><h2>Manchetes</h2><ul class="lines">${hl.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul></section>`:'';
+  return `<div class="hjf"><h2 class="hjt">O que mudou</h2>${phone}${cards}${news}${cards||phone||news?'':'<p class="note hje">Nada de novo desde ontem. Avance o calendário até o próximo compromisso.</p>'}</div>`;
+}
+function hjNextHTML(sp,mid){
+  const L=[];
+  if(sp&&sp.stage==='rr'&&sp.rounds&&sp.rec&&sp.rec[mid]){
+    /* a rodada atual já aparece no destaque; aqui só as seguintes */
+    for(let r=sp.ri;r<sp.rounds.length&&L.length<3;r++){if(r===sp.ri&&sp.cur)continue;const g=sp.rounds[r].find(x=>x[0]===mid||x[1]===mid);if(g)L.push({l:`Rodada ${r+1}`,o:T(g[0]===mid?g[1]:g[0])})}
+  }
+  let body;
+  if(L.length)body=`<ul class="hjnx">${L.map(x=>{const st=stdOf(x.o);return `<li>${crest(x.o,'sm')}<span class="hjnn">${tlk(x.o)}<small>${x.l}${st?` · ${st.pos}º, ${st.w}V ${st.l}D`:''}</small></span>${fmChips(x.o)||'<small class="hjnf">sem jogos</small>'}</li>`}).join('')}</ul>`;
+  else{
+    const ag=[];for(let i=S.phase;i<PHASES.length&&ag.length<3;i++){const p=PHASES[i];if(p)ag.push({d:phDay(i,i===S.phase),l:(i===S.phase&&sp)?spLabel(sp):p.l})}
+    body=`<ul class="hjag">${ag.map(a=>`<li><b class="num">${dTxt(a.d)}</b><span>${esc(a.l.replace('Worlds · ','').replace('Copa do Mundo · ',''))}</span></li>`).join('')}</ul>`;
+  }
+  const me=T(mid),f=fmChips(me);
+  return `<section class="db hjnext"><div class="dbh"><h2>${L.length?'Próximos jogos':'Próximos compromissos'}</h2></div>${f?`<p class="hjme"><small>Sua forma</small>${f}</p>`:''}${body}</section>`;
+}
+function hjSquadHTML(){
+  const m=S.mgr,t=mgrT();mEnsure();
+  const inj=t.pl.filter(p=>S.inj&&S.inj[p.n]),exp=t.pl.concat(m.bench).filter(p=>p.exp),offs=m.offers.filter(o=>mFind(o.n)).length;
+  const mor=Math.round(m.mor==null?60:m.mor),fat=Math.round(m.fat||0);
+  const al=[];
+  if(m.ult)al.push(['bad',`Ultimato: top ${m.ult.t} no ${splitNm(m.ult.k)}`]);
+  if(inj.length)al.push(['bad',`${inj.map(p=>p.n).join(', ')} lesionado${inj.length>1?'s':''}`]);
+  if(m.sat<40)al.push(['bad','Diretoria impaciente']);
+  if(mor<45)al.push(['warn','Moral do elenco baixa']);
+  if(fat>=60)al.push(['warn','Elenco cansado']);
+  if(exp.length&&winOpen())al.push(['warn',`${exp.length} contrato${exp.length>1?'s':''} vencendo`]);
+  if(offs&&winOpen())al.push(['info',`${offs} proposta${offs>1?'s':''} por jogadores`]);
+  return `<section class="db hjsq"><div class="dbh"><h2>Seu elenco</h2></div>
+  <div class="hjkv"><div><small>Moral</small><b class="num">${mor}</b></div><div><small>Fadiga</small><b class="num">${fat}</b></div><div><small>Diretoria</small><b class="num">${m.sat}%</b></div><div><small>Caixa</small><b class="num">${m.cheat?'∞':esc(fmtM(m.cash).replace('US$ ',''))}</b></div></div>
+  ${al.length?`<ul class="hjal">${al.map(([k,x])=>`<li class="${k}">${esc(x)}</li>`).join('')}</ul>`:'<p class="note hjok">Nenhum alerta no elenco.</p>'}
+  <p class="note hjgo"><b>Meta:</b> ${goalTxt(m,t)}.</p>
+  <button class="ghost hjbt" data-act="tab" data-v="mgr">Abrir Gestão</button></section>`;
+}
 function hubHTML(cur,sideH,underH){
-  const ev=evDay(),td=dayNow(),left=ev-td,x=dmy(td),sp=S.season.sp,mid=myTid();
+  const hj=hjOn(),ev=evDay(),td=dayNow(),left=ev-td,x=dmy(td),sp=S.season.sp,mid=myTid();
   const nm=!cur?'Virada de ano':sp?spLabel(sp):cur.l;
   const when=left<=0?'Hoje':`${dTxt(ev)} · em ${left} dia${left>1?'s':''}`;
   const playLbl=cur?(dvNeeded()?'Jogar':sp?spBtn(sp):(cur.k==='s1'||cur.k==='s2')?'Iniciar '+cur.l+' jogo a jogo':cur.b):`Abrir temporada ${S.year+1}`;
   const m=heroMatch();
   const rec=PHASES[S.phase]&&PHASES[S.phase].k==='sw'&&S.season.wc&&S.season.wc.rec;
   const side=t=>`<div class="tm"><span class="crw">${crest(t,'lg')}${stdPos(t)}</span>${liveSeed(t)}<b${grAd(t)?' class="grn"':''}>${esc(t.name)}</b>${t.fm?`<span class="fm">${[...t.fm].map(c=>`<i class="${c==='V'?'w':'l'}"></i>`).join('')}</span>`:''}<small>${stdRec(t)?stdRec(t)+' · ':''}OVR ${Math.round(baseOvr(t))}</small></div>`;
-  let h=`<div class="hub"><div class="hh"><div><small class="k">${dWk(td)} · temporada ${S.year}</small><b class="num">${x.d} ${MESF[x.m]}</b><small class="k hdt">${dFull(td)} · dia ${td} de 365</small></div><div class="hact">${cur?`<button class="ghost" data-act="all">${cur.g===5?'Simular o resto da Copa':'Pular para o Melhor Jogador do Ano'}</button>`:''}${(mgrT()||pcAct())?`<button class="ghost mailb" data-act="phone">📱 Celular${phN()?` <span class="mbd">${phN()}</span>`:''}</button>`:''}</div></div>`;
+  let h=`<div class="hub${hj?' hj':''}"><div class="hh"><div><small class="k">${dWk(td)} · temporada ${S.year}</small><b class="num">${x.d} ${MESF[x.m]}</b><small class="k hdt">${dFull(td)} · dia ${td} de 365</small></div><div class="hact">${cur?`<button class="ghost" data-act="all">${cur.g===5?'Simular o resto da Copa':'Pular para o Melhor Jogador do Ano'}</button>`:''}${(mgrT()||pcAct())?`<button class="ghost mailb" data-act="phone">📱 Celular${phN()?` <span class="mbd">${phN()}</span>`:''}</button>`:''}</div></div>`;
   const evx=evNow();
   if(evx)h+='<div class="hcol">'+evHeroHTML(evx,side);else{
   h+=`<div class="hcol"><section class="hero2"><small class="k">${left<=0?'Hoje':'Próximo'} · ${esc(nm)}</small>`;
@@ -12202,6 +12382,14 @@ function hubHTML(cur,sideH,underH){
     h+=`<div class="vs">${side(A)}<div class="vsm"><b>VS</b><small>${m.n===1?'Jogo único':'MD'+m.n}</small>${isRival(A,B)?'<em class="cls">Clássico</em>':''}${rvTxt(A,B)?`<small>${rvTxt(A,B)}</small>`:''}</div>${side(B)}</div><div class="odds"><div><span>${pa}%</span><span>chance de vitória</span><span>${100-pa}%</span></div><div class="ob"><i style="width:${pa}%"></i></div></div>`;
   }else h+=`<h3 class="hn">${esc(nm)}</h3>`;
   h+=`<p class="hw">${when}</p><button class="play hbtn" data-act="${left<=0?'step':'auto'}">${left<=0?playLbl:autoLbl()}</button></section>`;
+  }
+  /* modo Treinador: a aba vira "Hoje" (o que fazer, o que mudou, próximos jogos, tabela e elenco) */
+  if(hjOn()){
+    const rc=mailRecap();
+    const recH=rc?`<section class="pn recap"><h2>Resumo de ${rc.y}</h2>${rc.L.map(([i,k,t],n)=>`<div class="rc" style="--i:${n}"><span>${i}</span><div><small>${esc(k)}</small><b>${esc(t)}</b></div></div>`).join('')}</section>`:'';
+    h+=`${hjNextHTML(sp,mid)}</div>${hjFeedHTML(underH)}<div class="hjg">${dbTableHTML(mgrT())}${hjSquadHTML()}</div>${recH}`;
+    h+=`<div class="bar2">${evx?`<button class="play" data-act="cevPlay" data-v="ex|${evx.id}|0">Jogar ${evx.pl&&evx.pl.st==='fin'?'final':'semifinal'}</button>`:`<button class="play" data-act="${left<=0?'step':'auto'}">${left<=0?playLbl:autoLbl()}</button>`}</div>${sideH||''}</div>`;
+    return h;
   }
   /* blocos */
   const ag=[];for(let i=S.phase;i<PHASES.length&&ag.length<3;i++){const p=PHASES[i];if(p)ag.push({d:phDay(i,i===S.phase),l:(i===S.phase&&sp)?spLabel(sp):p.l})}
@@ -12279,11 +12467,11 @@ function vSeason(){
   const det=mkDet(SEC,sk,'Calendário, jogos e resultados','dside','dtab2');
   const detTop=topBracketHTML(cur,defT,opn);
   let un='';
-  if(mgrT())un+=sqHTML()+mgrSummary();
+  if(mgrT())un+=sqHTML()+(hjOn()?'':mgrSummary());
   if(pcAct()&&pcFind())un+=pcSummary();
   if(S.season.sp&&S.season.sp.po&&S.season.sp.stage!=='rr'){plRelink(S.season.sp);h+=`<section class="pn pbs"><h2>Playoffs · ${S.season.sp.lg} ${spName(S.season.sp)}</h2>${poBracketHTML(S.season.sp.po,true,S.season.sp.lg)}</section>`}
   h+=`<div class="evtop">${detTop}</div>`+hubHTML(cur,det,un);
-  if(!cur){const t=S.hist[S.hist.length-1];h+=`<section class="pn"><h2>Melhor Jogador do Ano ${S.year}</h2><div class="crown"><small>Vencedor</small><b>${esc(t.top[0].n)}</b><span>${esc(t.top[0].team)} · nota ${t.top[0].sc}</span></div><div class="row"><button class="ghost" data-act="tab" data-v="bola">Ver top 10 do ano</button><button class="ghost" data-act="tab" data-v="hof">Ver lendas</button></div></section>`}
+  if(!cur){const t=S.hist[S.hist.length-1];h+=`<section class="pn"><h2>Melhor Jogador do Ano ${S.year}</h2><div class="crown"><small>Vencedor</small><b>${esc(t.top[0].n)}</b><span>${esc(t.top[0].team)} · nota ${t.top[0].sc}</span></div><div class="row"><button class="ghost" data-act="tab" data-v="bola">Ver top 10 do ano</button><button class="ghost" data-act="tab" data-v="hof">Ver o Hall da Fama</button></div></section>`}
   if((S.phase===0||S.phase===PHI('s3'))&&!S.season.sp)h+=flHTML();
   if(S.phase===0&&!S.hist.length)h+=`<p class="empty">Cada temporada tem três splits, o First Stand, o MSI e o Worlds com Play-In e fase suíça. Você joga fase por fase e vê as chances de cada partida antes de simular. Toque em qualquer nome para abrir a ficha.</p>`;
   return h;
@@ -13203,6 +13391,7 @@ function act0(a,v){
   else if(a==='spRR'){while(S.season.sp&&S.season.sp.stage==='rr')spStep();save();top=true}
   else if(a==='spAll'){const ph=S.phase;let g2=0;CUPSIM=1;try{while(S.phase===ph&&g2++<400)step()}finally{CUPSIM=0}save();top=true}
   else if(a==='mgrView'){mgrView=v}
+  else if(a==='mghT'){mghOpen=!mghOpen}
   else if(a==='phone'){PHO=PHO?null:{app:'home'}}
   else if(a==='phApp'){PHO={app:v||'home'}}
   else if(a==='phTab'){if(PHO)PHO.tab=v}
