@@ -10,6 +10,8 @@ console.log(run(ctx,`(function(){
   var k=advDay(400);
   if(cevBlock()){var e=cevL().find(function(x){return x.st===0&&S.day>=CEVT[x.id].d0&&S.day<=CEVT[x.id].d1});if(e){ev.push(e.id+'@'+S.day);if(cevChamp())bad.push('evento em campeonato '+e.id+'@'+S.day);if(CEVT[e.id].k==='sc'){e.cfg=e.cfg||{foc:'comp',int:1,lu:1,ps:[],tr:''};cevGo(e.id)}else cevSkip(e.id)}continue}
   if(S.season.sp&&cevL().some(function(x){return x.st===1&&CEVT[x.id].k==='sc'}))bad.push('scrim ativa durante split @'+S.day);
+  if(S.season.sp&&S.season.sp.ask&&S.season.sp.ask.length){plPick(S.season.sp.ask[0]);continue}/* 1º colocado escolhe o adversário da semi */
   step();
  }
- return 'ano '+y0+'->'+S.year+' passos '+g+' | eventos '+ev.join(' ')+' | problemas '+(bad.length?bad.join('; '):'nenhum')})()`));
+ if(S.year!==y0+1)bad.push('a temporada não terminou ('+S.year+')');
+ var out='ano '+y0+'->'+S.year+' passos '+g+' | eventos '+ev.join(' ')+' | problemas '+(bad.length?bad.join('; '):'nenhum');if(bad.length)throw new Error(out);return out})()`));

@@ -1,0 +1,20 @@
+/* Análise de comp no draft: painel de análise, sugestões, efeito estimado, dano físico/mágico e aba Scouting (caderno automático do técnico). */
+const {load,run}=require('./harness.js');
+const path=require('path');
+let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'ok   ':'FALHA ')+m)};
+const ctx=load(path.join(__dirname,'..','..','index.html'));
+run(ctx,`S.opt=S.opt||{};S.opt.draft=1;S.opt.live=1;var __M=null;mgrMatch=function(){return __M};S.mgr={tid:3,dr:null,bench:[],acad:[],cash:30,mor:60,rep:50,sat:60,fa:[],offers:[],log:[],focus:'eq'};mEnsure();`);
+ok(run(ctx,`CH.flat().every(([c])=>CHDMG[c])`),'todo campeão tem tipo de dano');
+ok(run(ctx,`dmgMix(['Jinx','Draven','Zed','Lee Sin','Renekton']).skew===1&&dmgMix(['Ahri','Jinx','Leona','Lee Sin','Gnar']).skew===0`),'comp toda física é "torta"; comp mista não');
+run(ctx,`__M={a:3,b:40,n:1,res:null};dvOpen();`);
+let h=run(ctx,'vDraft()');
+ok(h.includes('dfana')&&h.includes('Efeito estimado do draft'),'painel de análise aparece no draft');
+ok(run(ctx,`dvSug(SEQ[DV.i][0]==='ban').length===3`),'três sugestões na vez atual');
+run(ctx,`DV.ct='n'`);h=run(ctx,'vDraft()');
+ok(h.includes('Caderno do técnico')&&!h.includes('textarea'),'aba Scouting automática, sem anotação manual');
+run(ctx,`DV.ct='a';dvAll();`);
+h=run(ctx,'vDraft()');
+ok(/Sua composição<\/small><b>(Engage|Poke|Split push|Proteção e escala|Skirmish)</.test(h),'resumo do draft usa o mesmo vocabulário de comp (5 tipos)');
+const e=+run(ctx,'dvEst()');ok(Math.abs(e)<=.1,'efeito estimado dentro de ±10% ('+(e*100).toFixed(1)+'%)');
+run(ctx,`dvGo();`);ok(run(ctx,`!!(__M.scd&&__M.scd.a.length===5&&__M.scd.ob.length===5&&__M.scd.fp)`),'draft guarda picks, bans e first pick do rival para o scouting');
+console.log(`\n${pass} ok, ${fail} falha(s)`);process.exit(fail?1:0);
