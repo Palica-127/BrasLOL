@@ -25,7 +25,7 @@ console.log(run(ctx,`(function(){
  ok(mom===S.teams.map(function(x){return x.mom+'|'+x.fm+'|'+x.hot}).join(),'sem efeito em forma e moral dos clubes');
  ok(!cevPlayStart('sc','pre',pid),'só uma scrim por dia');
  /* exibição jogável */
- S.day=20;var x=cevById('ami');ok(cevBlock()===true,'evento aguarda decisão');
+ S.day=CEVT.ami.d0;var x=cevById('ami');ok(cevBlock()===true,'evento aguarda decisão');
  ok(cevPlayStart('ex','ami',0),'semifinal aberta');
  g=0;while(LV&&g++<20){lvAll();if(LV&&LV.state==='done')break}
  lvDone();cevFmEnd();
