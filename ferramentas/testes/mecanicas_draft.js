@@ -5,7 +5,8 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'ok   
 const setup=`S.opt=S.opt||{};S.opt.draft=1;S.opt.live=1;var __M=null;mgrMatch=function(){return __M};S.mgr={tid:3,dr:null,bench:[],acad:[],cash:30,mor:60,rep:50,sat:60,fa:[],offers:[],log:[],focus:'eq'};mEnsure();`;
 /* 1. IA contra a comp: vantagem média de estilo da IA sobre o seu time, com e sem a regra */
 const edge=ctx=>{run(ctx,setup);return +run(ctx,`(function(){var s=0,N=60;for(var k=0;k<N;k++){__M={a:3,b:40,n:1,res:null};dvOpen();dvAll();var us=DV.us,op=us==='b'?'r':'b';s+=cmpEdge(cmpOf(DV.pk[op]),cmpOf(DV.pk[us]));DV=null}return s/N})()`)};
-const on=edge(load(F)),off=edge(load(F,h=>h.replace('v+=.2*cmpEdge(','v+=0*cmpEdge(').replace('CTYT[oC.ty].includes(t)))v+=.25','CTYT[oC.ty].includes(t)))v+=0')));
+/* a força da leitura depende do técnico rival (dvRead): compara um leitor forte com nenhum */
+const on=edge(load(F,h=>h.replace('const dvRead=t=>','const dvRead=t=>1.2,dvRead0=t=>'))),off=edge(load(F,h=>h.replace('const dvRead=t=>','const dvRead=t=>0,dvRead0=t=>')));
 ok(on>off,`IA ganha mais o duelo de estilos quando drafta contra a comp (${on.toFixed(3)} vs ${off.toFixed(3)} sem a regra)`);
 const ctx=load(F);run(ctx,setup);
 /* 2. familiaridade */

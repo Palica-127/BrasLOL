@@ -5,7 +5,10 @@ let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'ok   
 const ctx=load(path.join(__dirname,'..','..','index.html'));
 run(ctx,`S.opt=S.opt||{};S.opt.draft=1;S.opt.live=0;var __M=null;mgrMatch=function(){return __M};S.mgr={tid:3,dr:null,bench:[],acad:[],cash:30,mor:60,rep:50,sat:60,fa:[],offers:[],log:[],focus:'eq'};mEnsure();`);
 /* pós-jogo */
-run(ctx,`__M={a:3,b:40,n:3,res:null};dvOpen();dvAll();dvGo();play(__M);`);
+run(ctx,`mgrT().fm='';__M={a:3,b:40,n:3,res:null};dvOpen();dvAll();dvGo();play(__M);`);
+ok(run(ctx,`(S.mgr.pm.big===''&&!pmHTML(S.mgr).includes('Coletiva'))||S.mgr.pm.big!==''`),'jogo comum: card sem coletiva (a não ser clássico/zebra)');
+run(ctx,`__M={a:3,b:40,n:5,res:null};dvOpen();dvAll();dvGo();play(__M);`);
+ok(run(ctx,`S.mgr.pm.big==='Mata-mata'`),'MD5 conta como jogo importante');
 ok(run(ctx,`!!S.mgr.pm&&S.mgr.pm.op===40&&/^[0-3]–[0-3]$/.test(S.mgr.pm.sc)`),'série oficial gera o card de pós-jogo');
 ok(run(ctx,`pmHTML(S.mgr).includes('Coletiva de imprensa')&&pmHTML(S.mgr).includes(S.mgr.pm.mvp)`),'card mostra destaque e pergunta da coletiva');
 const m0=+run(ctx,'S.mgr.mor'),s0=+run(ctx,'S.mgr.sat');run(ctx,`act('pmAns','0')`);

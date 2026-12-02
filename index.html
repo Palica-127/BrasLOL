@@ -2752,6 +2752,8 @@ details.pn>summary{color:var(--t1)}
 .mgh.pn::before{display:block;width:auto;border:0;top:0;left:0;content:'';position:absolute;inset:0 0 auto;height:3px;background:var(--tc,var(--ac));pointer-events:none}
 .mgh.pn::after{display:block;border:0;bottom:auto;right:auto;content:'';position:absolute;left:-60px;top:-80px;width:340px;height:260px;background:radial-gradient(closest-side,color-mix(in srgb,var(--tc,var(--ac)) 30%,transparent),transparent);pointer-events:none;z-index:0}
 .mgh>*{position:relative;z-index:1}
+.scrc{color:#f3c97a}
+.pjpc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px}.pjpc>*{width:100%}
 /* acessibilidade: dias passados legíveis, alvos de toque de 40px no celular */
 .dbcg span.past,.cd.past{color:#7f89a6}
 @media (max-width:700px){.pill,.mini,.evb{min-height:40px}.lk{display:inline-block;padding:4px 0}}
@@ -3751,6 +3753,7 @@ function play(m){
   W.hot=Math.min(1.2,W.hot+.3);L.hot=Math.max(-1.2,L.hot-.3);
   W.fm=((W.fm||'')+'V').slice(-5);L.fm=((L.fm||'')+'D').slice(-5);
   try{pmRec(m)}catch(e){}
+  try{pcIvRec(m)}catch(e){}
   if(mineM(m)){const M=S.mgr;M.mor=clamp((M.mor==null?60:M.mor)+(w===M.tid?3:-3),10,100)}
   try{socMatch(m,w,wa,wb)}catch(e){}
   T(m.a).pl.forEach(p=>{const o=psOf(p.n);o.gw+=wa;o.gl+=wb});
@@ -6801,17 +6804,19 @@ function dvOpen(lv){
   DV={m,pc:pcm,prole:pf?pf.p.role:0,ba,ia,us:ba===ia?'b':'r',i:0,bans:{b:[],r:[]},pk:{b:[null,null,null,null,null],r:[null,null,null,null,null]},role:0,done:false,lv:!!lv,fl:{b:flSet(m,ba?'a':'b'),r:flSet(m,ba?'b':'a')}};
   dvAdv();return true;
 }
+/* quanto a IA lê a sua comp no draft: depende do técnico rival (lendas leem quase tudo, time sem técnico quase nada) */
+const dvRead=t=>{const c=coOf(t);return c?.35+.85*coLvl(c.n):.25};
 function dvAI(){
   const [k,s]=SEQ[DV.i],t=dvTeam(s),opp=dvTeam(s==='b'?'r':'b');let best=null;
   if(k==='ban'){
     const os=s==='b'?'r':'b',oP=DV.pk[os].filter(Boolean),oC=oP.length>=2?cmpOf(oP):null;
-    CH.forEach((r,ri)=>r.forEach(([c])=>{if(dvTaken(c)||dvLk(c,os)||DV.pk[os][ri])return;let v=pickScore(opp.pl[ri],c)+Math.random()*.35;if(oC&&CHD[c]&&CHD[c].t.some(t=>CTYT[oC.ty].includes(t)))v+=.25;if(!best||v>best.v)best={c,v}}));
+    CH.forEach((r,ri)=>r.forEach(([c])=>{if(dvTaken(c)||dvLk(c,os)||DV.pk[os][ri])return;let v=pickScore(opp.pl[ri],c)+Math.random()*.35;if(oC&&CHD[c]&&CHD[c].t.some(t=>CTYT[oC.ty].includes(t)))v+=.25*dvRead(t);if(!best||v>best.v)best={c,v}}));
     if(!best)CH.forEach((r,ri)=>r.forEach(([c])=>{if(!best&&!dvTaken(c)&&!dvLk(c,os))best={c,v:0}}));
     DV.bans[s].push(best.c);DV.fx={s,k:'ban',i:DV.bans[s].length-1,t:Date.now()};
   }else{
     const oth=DV.pc&&s===DV.us&&t.pl.some((p,ri)=>!DV.pk[s][ri]&&ri!==DV.prole);
     const eP=DV.pk[s==='b'?'r':'b'],eC=eP.filter(Boolean).length>=2?cmpOf(eP):null,mP=DV.pk[s];
-    t.pl.forEach((p,ri)=>{if(DV.pk[s][ri]||(oth&&ri===DV.prole))return;CH[ri].forEach(([c])=>{if(dvTaken(c)||dvLk(c,s))return;let v=pickScore(p,c)+dvFit(s,ri,c)+Math.random()*.4;if(eC)v+=.2*cmpEdge(cmpOf(mP.map((x,i)=>i===ri?c:x)),eC);if(!best||v>best.v)best={ri,c,v}})});
+    t.pl.forEach((p,ri)=>{if(DV.pk[s][ri]||(oth&&ri===DV.prole))return;CH[ri].forEach(([c])=>{if(dvTaken(c)||dvLk(c,s))return;let v=pickScore(p,c)+dvFit(s,ri,c)+Math.random()*.4;if(eC)v+=.2*dvRead(t)*cmpEdge(cmpOf(mP.map((x,i)=>i===ri?c:x)),eC);if(!best||v>best.v)best={ri,c,v}})});
     DV.pk[s][best.ri]=best.c;DV.fx={s,k:'pick',i:best.ri,t:Date.now()};((DV.po=DV.po||{b:[],r:[]})[s]).push(best.c);
   }
   DV.i++;
@@ -7045,7 +7050,7 @@ const scInc=(o,k,w)=>{const v=o[k]||(o[k]=[0,0]);v[0]++;if(w)v[1]++};
 function scMap(op,d){
   const sc=scStore();if(!sc||!op||!d||!d.op||!d.me)return;
   const k=String(op.id),r=sc[k]||(sc[k]={nm:op.name,g:0,w:0,s:{of:0,tr:0,sc:0},ty:{},my:{},ch:{},bn:{},fp:{},cv:[0,0,0],n:0,y:S.year});
-  const l0=scLvl(r);
+  scRoster(r,op);const l0=scLvl(r);
   r.nm=op.name;r.g++;if(d.won)r.w++;r.s[d.src||'of']=(r.s[d.src||'of']||0)+1;r.y=S.year;
   const oc=cmpOf(d.op),mc=cmpOf(d.me);
   scInc(r.ty,oc.ty,!d.won);scInc(r.my,mc.ty,d.won);
@@ -7078,16 +7083,27 @@ function scScrimSim(t,p,won){
   const rnd=csRng(hs(S.year+'|'+(S.day||0)+'|scs|'+p.id)),tk=new Set(),me=csPick(t,tk,rnd),op=csPick(p,tk,rnd);
   scMap(p,{op,me,won,src:'sc'});
 }
+/* elenco do rival mudou: cada titular novo apaga parte do que o técnico sabia (comps, campeões, bans) */
+const SCRO=.2;
+function scRoster(r,t){
+  if(!r||!t||!t.pl)return 0;const now=t.pl.slice(0,5).map(p=>p.n);
+  if(!r.ro){r.ro=now;return 0}
+  const n=now.filter(x=>!r.ro.includes(x)).length;r.ro=now;if(!n)return 0;
+  const f=Math.max(.1,1-SCRO*n),h=o=>{for(const k in o){if(Array.isArray(o[k])){o[k]=o[k].map(v=>v*f);if(o[k][0]<.3)delete o[k]}else{o[k]*=f;if(o[k]<.3)delete o[k]}}};
+  ['ty','ch','bn','fp'].forEach(k=>h(r[k]));r.cv=r.cv.map(v=>v*f);r.n*=f;['of','tr','sc'].forEach(k=>r.s[k]*=f);
+  r.rc={n,y:S.year,d:S.day||0};return n;
+}
 function scDecay(){
   const sc=scStore();if(!sc)return;
   const h=o=>{for(const k in o){if(Array.isArray(o[k])){o[k]=o[k].map(v=>v*.5);if(o[k][0]<.3)delete o[k]}else{o[k]*=.5;if(o[k]<.3)delete o[k]}}};
   Object.values(sc).forEach(r=>{['ty','my','ch','bn','fp'].forEach(k=>h(r[k]));r.cv=r.cv.map(v=>v*.5);r.n*=.5;['of','tr','sc'].forEach(k=>r.s[k]*=.75)});
+  Object.keys(sc).forEach(k=>{try{scRoster(sc[k],T(+k))}catch(e){}});
 }
 /* o que o técnico sabe (só o que o nível libera) */
 function scInfo(t){
-  const r=scRec(t),lv=scLvl(r),e=scExp(r);
+  scRoster(scRec(t),t);const r=scRec(t),lv=scLvl(r),e=scExp(r);
   const nx=SCLV[lv+1],need=nx?Math.max(1,Math.ceil((nx[0]-e)/1)):0;
-  const o={r,lv,name:SCLV[lv][1],need,next:nx?nx[1]:null};
+  const o={r,lv,name:SCLV[lv][1],need,next:nx?nx[1]:null,rc:r&&r.rc&&r.rc.y===S.year?r.rc.n:0};
   if(!r||!lv)return o;
   const top=(obj,n,f)=>Object.entries(obj).filter(f||(()=>true)).sort((a,b)=>(b[1][0]||b[1])-(a[1][0]||a[1])).slice(0,n);
   o.rec=[r.w,r.g-r.w];o.se=r.se||[0,0];
@@ -7126,6 +7142,7 @@ function scHTML(t,full,banTurn){
   const bar=`<div class="sclv"><div class="sclvh"><b>${o.name}</b><span>${o.lv}/4</span></div><span class="sclvb">${[1,2,3,4].map(i=>`<i class="${i<=o.lv?'on':''}"></i>`).join('')}</span>${o.next?`<small class="scnx">Mais ${o.need} mapa${o.need===1?'':'s'} contra eles para chegar a <b>${o.next}</b>.</small>`:''}</div>`;
   if(!o.lv)return `${bar}<p class="dim">O técnico ainda não enfrentou ${esc(t.name)}. Partidas oficiais, torneios e scrims contra eles enchem este caderno sozinhos.</p>`;
   const r=o.r,L=[];
+  if(o.rc)L.push(`<p class="scl scrc">⚠ Elenco renovado: ${o.rc} titular${o.rc>1?'es novos':' novo'}. Parte do que o técnico sabia ficou para trás.</p>`);
   L.push(`<p class="scl">Confrontos: <b>${r.g} mapa${r.g===1?'':'s'}</b> (${o.rec[0]}V ${o.rec[1]}D)${o.se[0]+o.se[1]?` · séries ${o.se[0]}–${o.se[1]}`:''}${full?` · ${['of','tr','sc'].filter(k=>r.s[k]>=1).map(k=>Math.round(r.s[k])+' '+SCSRC[k]).join(', ')}`:''}</p>`);
   if(o.style)L.push(`<p class="scl">Estilo${o.lv<2?' (primeira impressão)':''}: <b>${CTYN[o.style]}</b>${o.style2?` ou <b>${CTYN[o.style2]}</b>`:''}${o.curve?` · ${CURVN[o.curve]}`:''}</p>`);
   if(o.lv>=3){
@@ -7192,23 +7209,31 @@ function pmRec(m){
   const mvp=t.pl.slice(0,5).map((p,i)=>({p,i,v:p.r+rnd()*8})).sort((a,b)=>b.v-a.v)[0];
   const run=fmRun(t.fm),ms=run.k==='V'&&[3,5,8,12].includes(run.n)?`${run.n} vitórias seguidas!`:run.k==='D'&&run.n===3?'Três derrotas seguidas: a pressão aumenta.':'';
   if(ms)news(run.k==='V'?`${t.name} chega a ${run.n} vitórias seguidas.`:`${t.name} perde a terceira seguida.`);
-  M.pm={y:S.year,d:S.day||0,op:op.id,w:won,sc:`${my}–${ot}`,mvp:mvp.p.n,mr:mvp.i,run:run.n,rk:run.k,ms,q:won?'w':'l',a:null};
+  M.pm={y:S.year,d:dayNow(),op:op.id,w:won,sc:`${my}–${ot}`,mvp:mvp.p.n,mr:mvp.i,run:run.n,rk:run.k,ms,q:won?'w':'l',a:null,big:pmBig(m,t,op,won,run)};
+}
+/* coletiva só nos jogos que importam: mata-mata (MD5), clássico (rival enfrentado muitas vezes), zebra ou sequência de 3+ */
+function pmBig(m,t,op,won,run){
+  if(m.n>=5||m.po)return 'Mata-mata';
+  const r=scRec(op),h=S.rv&&S.rv[rvKey(t,op)];if((r&&r.g>=6)||(h&&h.n>=8))return 'Clássico';
+  const d=baseOvr(op)-baseOvr(t);if((won&&d>=3)||(!won&&d<=-3))return 'Zebra';
+  if(run.n>=3)return run.k==='V'?'Sequência':'Fase ruim';
+  return '';
 }
 function pmAns(i){
-  const M=S.mgr,pm=M&&M.pm;if(!pm||pm.a!=null)return;const o=PMQ[pm.q][+i];if(!o)return;
+  const M=S.mgr,pm=M&&M.pm;if(!pm||pm.a!=null||pm.big==='')return;const o=PMQ[pm.q][+i];if(!o)return;
   const fx=o[2];if(fx.mor)M.mor=clamp((M.mor==null?60:M.mor)+fx.mor,10,100);if(fx.sat)M.sat=clamp(M.sat+fx.sat,0,100);if(fx.rep)M.rep=clamp((M.rep||50)+fx.rep,0,100);
   pm.a=+i;mlog(`${dTxt(S.day)}: coletiva: "${o[0]}". ${o[1]}`);
 }
 const fxTxt=fx=>Object.entries(fx).map(([k,v])=>`${{mor:'moral',sat:'confiança',rep:'reputação'}[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(' · ');
 function pmHTML(m){
-  const pm=m.pm;if(!pm||pm.y!==S.year||(S.day||0)-pm.d>3)return '';
+  const pm=m.pm;if(!pm||pm.y!==S.year||dayNow()-pm.d>3)return '';
   const op=T(pm.op),t=mgrT();if(!op||!t)return '';
   const p=t.pl.find(x=>x.n===pm.mvp)||{n:pm.mvp};
   return `<section class="db pjc ${pm.w?'win':'loss'}"><div class="pjh"><small class="k">Pós-jogo</small><button class="pjx" data-act="pmX" aria-label="Fechar">×</button></div>
   <div class="pjr"><b>${pm.w?'Vitória':'Derrota'}</b><span class="num">${esc(pm.sc)}</span><small>contra ${esc(op.name)}</small></div>
   ${pm.ms?`<p class="pjms">${pm.rk==='V'?'🔥 ':''}${esc(pm.ms)}</p>`:pm.run>=2?`<p class="pjst">${pm.run} ${pm.rk==='V'?'vitórias':'derrotas'} seguidas</p>`:''}
   <div class="pjmvp">${phHas(p.n)?phImg(p.n):`<span class="pji">${crest(t,'md')}</span>`}<span><small>${pm.w?'Destaque da partida':'Quem segurou o time'}</small><b>${esc(p.n)}</b><em>${RN[pm.mr]||''}</em></span></div>
-  <div class="pjq"><small>Coletiva de imprensa</small><p>${pm.w?'“O que explica a vitória de hoje?”':'“O que deu errado hoje?”'}</p>${pm.a==null?`<div class="pjo">${PMQ[pm.q].map((o,i)=>`<button class="ghost" data-act="pmAns" data-v="${i}" title="${fxTxt(o[2])}">${o[0]}</button>`).join('')}</div>`:`<p class="pjans"><b>${PMQ[pm.q][pm.a][0]}.</b> ${PMQ[pm.q][pm.a][1]} <small>${fxTxt(PMQ[pm.q][pm.a][2])}</small></p>`}</div></section>`;
+  ${pm.big===''?'':`<div class="pjq"><small>Coletiva de imprensa · ${esc(pm.big||'')}</small><p>${pm.w?'“O que explica a vitória de hoje?”':'“O que deu errado hoje?”'}</p>${pm.a==null?`<div class="pjo">${PMQ[pm.q].map((o,i)=>`<button class="ghost" data-act="pmAns" data-v="${i}" title="${fxTxt(o[2])}">${o[0]}</button>`).join('')}</div>`:`<p class="pjans"><b>${PMQ[pm.q][pm.a][0]}.</b> ${PMQ[pm.q][pm.a][1]} <small>${fxTxt(PMQ[pm.q][pm.a][2])}</small></p>`}</div>`}</section>`;
 }
 /* histórias da semana: a cada 7 dias, um acontecimento com nome e contexto do seu elenco (antes era 3% ao dia, genérico) */
 const STEV={
@@ -7249,7 +7274,8 @@ function lvKmRec(k){
 }
 function lvKmStart(k){
   if(!LV||LV.pc||!LV.watch||LV.state!=='run')return;LV.kmd=LV.kmd||{};if(LV.kmd[k])return;
-  LV.kmd[k]=1;LV.km={k,rt:Date.now(),rec:lvKmRec(k)};lvSay(`${lvFmt(LV.sec)}: ${LVKM[k].t}. Pausa para a chamada do técnico.`,'sys');
+  LV.kmd[k]=1;if(!kmOn()){LV.km={k,rt:Date.now(),rec:lvKmRec(k)};lvKmPick(LV.km.rec);return}
+  LV.km={k,rt:Date.now(),rec:lvKmRec(k)};lvSay(`${lvFmt(LV.sec)}: ${LVKM[k].t}. Pausa para a chamada do técnico.`,'sys');
 }
 function lvKmPick(v){
   if(!LV||!LV.km)return;const k=LV.km.k,d=LVKM[k].o.find(o=>o[0]===v)||LVKM[k].o.find(o=>o[0]===LV.km.rec);
@@ -7267,6 +7293,7 @@ function lvKmHTML(){
 let LV=null,LVT=null,LVF=null;
 function lvStop(){clearTimeout(LVT);if(LVF!=null&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(LVF);LVF=null}
 const liveOn=()=>!(S&&S.opt&&S.opt.live===0);
+const kmOn=()=>!(S&&S.opt&&S.opt.km===0);
 function pcMatch(){if(!pcAct()||S.mgr)return null;const f=pcFind();if(!f||f.bn)return null;return nextMatches().find(m=>!m.res&&(m.a===f.t.id||m.b===f.t.id))||null}
 const lvNeeded=()=>{const m=mgrMatch()||pcMatch();return !!(m&&liveOn()&&!m.fx)};
 const LVPH=['Início de jogo','Meio de jogo','Final de jogo'];
@@ -8843,6 +8870,54 @@ const PEV={
  scrim:{t:'Um time top chama você para um scrim puxado.',o:[['Participar (cansa)','a'],['Pular','b']]},
  vod:{t:'O analista do time oferece uma revisão de VOD só com você.',o:[['Aceitar','a'],['Dispensar','b']]}
 };
+/* modo jogador: histórias sobre você (com nomes e contexto) e entrevista pós-jogo nos jogos importantes */
+const PST={
+  pc_slump:{t:'Depois de {n} derrotas seguidas, o técnico chama você para uma conversa.',o:[['Conversa franca','a'],['Pedir treino extra','b']]},
+  pc_offer:{t:'A {o} sondou o seu empresário e a torcida já especula sobre uma transferência.',o:[['Desconversar','a'],['Deixar o boato correr','b']]},
+  pc_duel:{t:'A imprensa marcou o seu duelo de rota contra {p} ({o}) no próximo jogo.',o:[['Aceitar a provocação','a'],['Foco total no treino','b']]},
+  pc_hype:{t:'{n} vitórias seguidas e o seu nome está em alta nas redes.',o:[['Live com os fãs (cansa)','a'],['Ficar quieto e treinar','b']]}
+};
+function pcStPick(){
+  const pc=S.pc,f=pcFind();if(!pc||!f)return null;
+  const t=f.t,run=fmRun(t.fm),L=[];
+  if(run.k==='D'&&run.n>=2)L.push({id:'pc_slump',n:run.n},{id:'pc_slump',n:run.n});
+  if(run.k==='V'&&run.n>=3)L.push({id:'pc_hype',n:run.n},{id:'pc_hype',n:run.n});
+  const nx=nextMatches().find(x=>!x.res&&(x.a===t.id||x.b===t.id)),op=nx&&T(nx.a===t.id?nx.b:nx.a),lp=op&&op.pl&&op.pl[f.p.role];
+  if(lp)L.push({id:'pc_duel',p:lp.n,o:op.name});
+  if(pc.fame>=35){const cl=S.teams.filter(x=>x.id!==t.id&&x.lg===t.lg);if(cl.length)L.push({id:'pc_offer',o:pick(cl).name})}
+  return L.length?pick(L):null;
+}
+const pcStTxt=e=>(PST[e.id]||{t:''}).t.replace('{n}',e.n||'').replace('{p}',e.p||'').replace('{o}',e.o||'');
+function pcStEv(k){
+  const pc=S.pc,e=pc.evx;if(!e)return;pc.evx=null;let t='';
+  if(e.id==='pc_slump'){if(k==='a'){pcTrust(3,'conversa franca');t='A conversa aproximou você do técnico.'}else{pcXp(4,30);pc.en=Math.max(0,pc.en-15);t='Treino extra: +XP de Mental, menos energia.'}}
+  else if(e.id==='pc_offer'){if(k==='a'){pcTrust(2,'lealdade ao clube');t='Você desconversou e o clube gostou.'}else{pcFame(3);pcTrust(-3,'boato de saída');t='O boato correu: mais fama, menos confiança do técnico.'}}
+  else if(e.id==='pc_duel'){if(k==='a'){pcFame(3);pc.at[4]=Math.max(38,pc.at[4]-1);t=`A provocação contra ${e.p} viralizou, mas a cabeça pesou (−1 Mental).`}else{pcXp(1,30);pcGain(40);t='Foco total: +XP e +40 de XP.'}}
+  else if(e.id==='pc_hype'){if(k==='a'){pcFame(4);pc.en=Math.max(0,pc.en-20);t='Live lotada: mais fama, menos energia.'}else{pcTrust(1);pcGain(40);t='Você ficou quieto e treinou.'}}
+  pcSync();pcLog(t);msg=t;
+}
+const PIQ={
+  w:[['Dividir o mérito com o time','O vestiário gostou.',{tr:2}],['Falar do próprio jogo','Os fãs adoraram; o técnico, nem tanto.',{fame:3,tr:-1}],['Provocar o rival','Viralizou, mas pegou mal no clube.',{fame:4,tr:-2}]],
+  l:[['Assumir o erro','O técnico valorizou a postura.',{tr:2,fame:-1}],['Defender o time','Resposta segura.',{tr:1}],['Culpar o draft','Os fãs concordaram; o técnico não.',{fame:1,tr:-3}]]
+};
+function pcIvRec(m){
+  const pc=S.pc;if(!pc||pc.ended||!m||m.fr||!m.res)return;const f=pcFind();if(!f||(m.a!==f.t.id&&m.b!==f.t.id))return;
+  const t=f.t,won=m.res.w===t.id,op=T(m.a===t.id?m.b:m.a),big=pmBig(m,t,op,won,fmRun(t.fm));if(!big)return;
+  const my=t.id===m.a?m.res.wa:m.res.wb,ot=t.id===m.a?m.res.wb:m.res.wa;
+  pc.pi={y:S.year,d:dayNow(),op:op.id,w:won,sc:`${my}–${ot}`,big,q:won?'w':'l',a:null};
+}
+function pcIvAns(i){
+  const pc=S.pc,pi=pc&&pc.pi;if(!pi||pi.a!=null)return;const o=PIQ[pi.q][+i];if(!o)return;
+  const fx=o[2];if(fx.fame)pcFame(fx.fame);if(fx.tr)pcTrust(fx.tr,'entrevista');
+  pi.a=+i;pcLog(`entrevista: "${o[0]}". ${o[1]}`);pcSync();
+}
+const piFx=fx=>Object.entries(fx).map(([k,v])=>`${{fame:'fama',tr:'confiança do técnico'}[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(' · ');
+function pcIvHTML(){
+  const pc=S.pc,pi=pc&&pc.pi;if(!pi||pi.y!==S.year||dayNow()-pi.d>3)return '';const op=T(pi.op);if(!op)return '';
+  return `<section class="pn pjc pjpc ${pi.w?'win':'loss'}"><div class="pjh"><small class="k">Entrevista pós-jogo · ${esc(pi.big)}</small><button class="pjx" data-act="pcIvX" aria-label="Fechar">×</button></div>
+  <div class="pjr"><b>${pi.w?'Vitória':'Derrota'}</b><span class="num">${esc(pi.sc)}</span><small>contra ${esc(op.name)}</small></div>
+  <div class="pjq"><p>${pi.w?'“O que fez a diferença hoje?”':'“O que faltou hoje?”'}</p>${pi.a==null?`<div class="pjo">${PIQ[pi.q].map((o,i)=>`<button class="ghost" data-act="pcIv" data-v="${i}" title="${piFx(o[2])}">${o[0]}</button>`).join('')}</div>`:`<p class="pjans"><b>${PIQ[pi.q][pi.a][0]}.</b> ${PIQ[pi.q][pi.a][1]} <small>${piFx(PIQ[pi.q][pi.a][2])}</small></p>`}</div></section>`;
+}
 function pcXp(i,n){
   const pc=S.pc;pc.xp[i]+=n;
   while(pc.xp[i]>=70&&pc.at[i]<pcCap()){pc.xp[i]-=70;pc.at[i]++;pcLog(`${ATL[i]} sobe para ${pc.at[i]}.`)}
@@ -8866,7 +8941,7 @@ function pcTick(){
   pc.en=Math.min(100,pc.en+10);
   const f=pcFind();pcDaily();
   if(f){const pb=pcPoolB();f.p.f=clamp(f.p.f*.6+(pc.en>=70?.25:pc.en<35?-.5:0)+pb*.3,-3,3)}
-  if(!pc.ev&&Math.random()<.14)pc.ev=pick(Object.keys(PEV));
+  if(!pc.ev&&!pc.evx&&Math.random()<.14){const e=Math.random()<.55?pcStPick():null;if(e)pc.evx=e;else pc.ev=pick(Object.keys(PEV))}
 }
 function pcPoolB(){
   const f=pcFind();if(!f||!CH[f.p.role])return 0;
@@ -9510,6 +9585,7 @@ function titleHTML(){
     <div class="os"><h3>Sons</h3><p>Efeitos curtos ao jogar, vencer e conquistar títulos.</p>${pl('snd',sndOn()?1:0,[[1,'Ligados'],[0,'Desligados']])}</div>
     <div class="os"><h3>Bandeiras</h3><p>Em alguns aparelhos (como Windows) a bandeira aparece só como letras.</p>${pl('flags',flagOn()?'1':'0',[['1','Ligadas'],['0','Desligadas']])}</div>
     <div class="os"><h3>Jogo ao vivo</h3><p>Partida minuto a minuto no mapa (modo treinador).</p>${pl('liveOpt',liveOn()?1:0,[[1,'Ligado'],[0,'Desligado']])}</div>
+    <div class="os"><h3>Momentos decisivos</h3><p>No Barão e no fim de jogo o mapa ao vivo pausa para a sua chamada. Desligado: o analista decide sozinho.</p>${pl('kmOpt',kmOn()?1:0,[[1,'Ligados'],[0,'Desligados']])}</div>
     <div class="os"><h3>Draft de campeões</h3><p>Bans e picks no dia do jogo.</p>${pl('draftOpt',draftOn()?1:0,[[1,'Ligado'],[0,'Desligado']])}</div>
     <div class="os"><h3>Aleatoriedade</h3><p>Quanto o favorito se impõe.</p>${pl('rnd',o.rnd||'normal',[['baixa','Menor'],['normal','Normal'],['alta','Maior']])}</div>
     <div class="os"><h3>Dificuldade do treinador</h3><p>Receita, mercado e paciência da diretoria.</p>${pl('dif',o.dif||'normal',[['facil','Fácil'],['normal','Normal'],['dificil','Difícil']])}</div></div>
@@ -9701,6 +9777,8 @@ function vPc0(){
   h+=sub+`<div class="pcTop"><section class="pn pcPl"><div class="ph phf">${fut({n:p.n,r:p.r,role:p.role,age:p.age,f:p.f,team:t},'big')}<div><h3>${esc(p.n)}</h3><small>${RN[p.role]} · ${p.age} anos · ${esc(t.name)}${t.d===2?' (D2)':''}</small><small>${f.bn?'<b style="color:#FF9AA8">Reserva</b>':'<b style="color:#00F5A0">Titular</b>'} · contrato ${pc.ctr} ano${pc.ctr===1?'':'s'} · ${fmtM(pc.sal)}/ano</small><label class="ghost cobtn">${uPh(p.n)?'Trocar foto':'Enviar foto'}<input type="file" id="pc-photo-me" accept="image/*" hidden></label></div></div>
   <div class="cab"><div><b class="num">${pc.fame}</b><small>Fama</small></div><div><b class="num" style="font-size:22px">${fmtM(pc.cash).replace('US$ ','')}</b><small>Patrimônio (US$)</small></div><div><b class="num" style="font-size:20px">${p.pot>=92?"Lendário":p.pot>=88?"Elite":p.pot>=84?"Alto":"Médio"}</b><small>Olheiros: potencial</small></div></div></section><div class="pcSide">${pcLvHTML()}${pcTrustHTML(f)}</div></div>`;
   /* evento */
+  h+=pcIvHTML();
+  if(pc.evx&&PST[pc.evx.id]){const e=PST[pc.evx.id];h+=`<section class="pn evc story"><h2>História da semana</h2><p class="note" style="margin:0 0 10px">${esc(pcStTxt(pc.evx))}</p><div class="row" style="margin:0">${e.o.map(([l,k])=>`<button class="ghost" data-act="pcStEv" data-v="${k}">${l}</button>`).join('')}</div></section>`}
   if(pc.ev){const e=PEV[pc.ev];h+=`<section class="pn"><h2>Evento</h2><p class="note" style="margin:0 0 10px">${esc(e.t)}</p><div class="row" style="margin:0">${e.o.map(([l,k])=>`<button class="ghost" data-act="pcEv" data-v="${k}">${l}</button>`).join('')}</div></section>`}
   h+=ptHTML();h+=pcLoanHTML(f);h+=pcNemHTML(f);h+=pcRetHTML(f);
   /* pool */
@@ -12863,6 +12941,7 @@ function vSet(){
   </div><div class="scol scol2">
   <section class="pn cmp"><button class="sgb" data-act="setg" data-v="jog" aria-expanded="${!!setOpen.jog}">Jogabilidade<span>▾</span></button>${setOpen.jog?`<div class="sset"><h3>Draft de campeões</h3><p class="note" style="margin:0 0 10px">Bans e picks automáticos no dia do jogo. No modo jogador, você escolhe o campeão a partir do 2º mapa; domínio e força do campeão mudam as chances (até 7% por mapa). Desligado: começa direto.</p><div class="pills" style="margin:0">${[[1,'Ligado'],[0,'Desligado']].map(([k,l])=>`<button class="pill" aria-pressed="${(draftOn()?1:0)===k}" data-act="draftOpt" data-v="${k}">${l}</button>`).join('')}</div></div>
   <div class="sset"><h3>Jogo ao vivo</h3><p class="note" style="margin:0 0 10px">Só no modo treinador. A partida roda minuto a minuto, com instruções no início, meio e fim e uma substituição por mapa. Desligado: simulação direta.</p><div class="pills" style="margin:0">${[[1,'Ligado'],[0,'Desligado']].map(([k,l])=>`<button class="pill" aria-pressed="${(liveOn()?1:0)===k}" data-act="liveOpt" data-v="${k}">${l}</button>`).join('')}</div></div>
+  <div class="sset"><h3>Momentos decisivos</h3><p class="note" style="margin:0 0 10px">No Barão e no fim de jogo o mapa ao vivo pausa para a sua chamada, com a sugestão do analista. Desligado: o analista decide sozinho, sem pausa.</p><div class="pills" style="margin:0">${[[1,'Ligados'],[0,'Desligados']].map(([k,l])=>`<button class="pill" aria-pressed="${(kmOn()?1:0)===k}" data-act="kmOpt" data-v="${k}">${l}</button>`).join('')}</div></div>
   <div class="sset"><h3>Folha salarial</h3><p class="note" style="margin:0 0 10px">Só no modo treinador. Ligada: salários saem do caixa a cada temporada e os custos fixos são menores.</p><div class="pills" style="margin:0">${[[1,'Ligada'],[0,'Desligada']].map(([k,l])=>`<button class="pill" aria-pressed="${(payOn()?1:0)===k}" data-act="payOpt" data-v="${k}">${l}</button>`).join('')}</div></div>
   <div class="sset"><h3>Aleatoriedade</h3><p class="note" style="margin:0 0 10px">Menor: a vantagem de OVR pesa mais e zebras ficam raras. Maior: qualquer time surpreende. Vale para os próximos jogos.</p><div class="pills" style="margin:0">${[['baixa','Menor'],['normal','Normal'],['alta','Maior']].map(([k,l])=>`<button class="pill" aria-pressed="${((S.opt&&S.opt.rnd)||'normal')===k}" data-act="rnd" data-v="${k}">${l}</button>`).join('')}</div></div>
   <div class="sset"><h3>Dificuldade do treinador</h3><p class="note" style="margin:0 0 10px">Fácil: receita +20% e mercado 15% mais barato. Difícil: receita −15% e mercado 20% mais caro.</p><div class="pills" style="margin:0">${[['facil','Fácil'],['normal','Normal'],['dificil','Difícil']].map(([k,l])=>`<button class="pill" aria-pressed="${((S.opt&&S.opt.dif)||'normal')===k}" data-act="dif" data-v="${k}">${l}</button>`).join('')}</div></div>
@@ -12995,6 +13074,7 @@ function act0(a,v){
   else if(a==='lvTac'){if(LV&&LV.pc)lvPosture(v);else lvTac(v)}else if(a==='lvPick'){lvPick(v)}else if(a==='lvSub'){lvSub(v);save()}else if(a==='lvNext'){lvNext();top=true}else if(a==='lvSide'){if(LV&&LV.state==='between'&&sdNeed(LV.m,LV.gi,LV.ia)){LV.m.sd=LV.m.sd||[];LV.m.sd[LV.gi]=(v==='b')===LV.ia;save()}top=true}else if(a==='lvSkip'){lvSkipPhase()}else if(a==='cevCfg'){cevCfg(v)}else if(a==='cevPs'){cevPs(v)}else if(a==='cevGo'){cevGo(v);save()}else if(a==='cevPlay'){const [k,i,q]=String(v).split('|');if(cevPlayStart(k,i,q))top=true;save()}else if(a==='cevSkip'){cevSkip(v);save()}else if(a==='cevEnd'){cevEnd(v);save()}else if(a==='cevDest'){cevDest(v)}else if(a==='lvAll'){lvAll()}else if(a==='lvX'){if(LV&&LV.state!=='done'&&(LV.gi>0||LV.state==='run'||LV.state==='ckpt'||LV.state==='between')){lvAll();msg='Você saiu no meio da série: o resto foi simulado, sem refazer.'}else lvDone()}else if(a==='lvSpd'){S.opt=S.opt||{};S.opt.lvs=LVSPD.includes(+v)?+v:30;save();render()}
   else if(a==='lvDone'){if(LV&&LV.state==='done'){const fr=!!LV.m.fr||!!LV.m.cup;if(LV.pc)pcMatchEnd();lvDone();if(fr)fmEnd();else step();sndAfter();save();top=true}}
   else if(a==='liveOpt'){S.opt=S.opt||{};S.opt.live=+v;save()}
+  else if(a==='kmOpt'){S.opt=S.opt||{};S.opt.km=+v;save()}
   else if(a==='day'){advDay(+v);save()}
   else if(a==='dayTo'){advDay(999);save()}
   else if(a==='auto'){autoToggle()}
@@ -13071,6 +13151,9 @@ function act0(a,v){
   else if(a==='pcOffer'){pcAccept(+v);save()}
   else if(a==='pcNo'){pcDecline(+v);save()}
   else if(a==='pcEv'){pcEv(v);save()}
+  else if(a==='pcStEv'){pcStEv(v);save()}
+  else if(a==='pcIv'){pcIvAns(v);save()}
+  else if(a==='pcIvX'){if(S.pc)S.pc.pi=null;save()}
   else if(a==='setg'){setOpen[v]=!setOpen[v]}
   else if(a==='mgrEndOk'){S.mgr=null;askEnd=false;tab='set';msg='Modo carreira encerrado.';save()}
   else if(a==='cheat'){if(S.mgr){S.mgr.cheat=!S.mgr.cheat;msg=S.mgr.cheat?'Cheats ligados.':'Cheats desligados.';save()}else msg='Ative o modo carreira para usar cheats.'}
