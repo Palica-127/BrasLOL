@@ -2710,6 +2710,72 @@ details.pn>summary{color:var(--t1)}
 .lnb{display:block;margin-top:2px;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#FFE27A}
 .lnh{margin:8px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#9aa6c2}
 .lnt{color:#FFE27A;font-weight:700}
+/* ---------- draft: painel de análise e anotações de comp ---------- */
+.dfmid.wana{gap:14px;align-items:stretch}
+.dfmid.wana .dfp{flex:1 1 640px;min-width:0;width:auto;max-width:1080px}
+.dfana{flex:0 0 330px;display:flex;flex-direction:column;gap:12px;padding:12px 14px 14px;max-height:calc(100vh - 360px);min-height:420px;overflow:auto;background:linear-gradient(180deg,rgba(24,32,66,.86),rgba(12,18,44,.9));border:1px solid rgba(200,170,110,.35);box-shadow:0 18px 50px rgba(0,0,0,.45);color:#e6ebf7;font:500 13px/1.35 var(--b);animation:cnin .35s var(--ease,ease-out) both}
+@keyframes cnin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.dfana small{display:block;font:600 10px var(--d);letter-spacing:.14em;text-transform:uppercase;color:#9fb0d6;margin-bottom:5px}
+.dfana .dim{color:#7d8bb0;font-size:12px}
+.cnt{display:flex;gap:4px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:8px}
+.cnt button{flex:1;min-height:32px;padding:4px 8px;background:none;border:1px solid transparent;color:#aab6d6;font:700 11px var(--d);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.cnt button.on{color:var(--gold);border-color:rgba(200,170,110,.45);background:rgba(200,170,110,.08)}
+.cnt .cnx{flex:0 0 32px;font-size:16px}
+.cnt button:hover{color:#fff}
+.dfanab{align-self:flex-start;min-height:40px;padding:6px 12px;background:rgba(12,18,44,.9);border:1px solid rgba(200,170,110,.45);color:var(--gold);font:700 11px var(--d);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.cnest{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:10px 12px;background:rgba(255,255,255,.04);border-left:3px solid #7d8bb0}
+.cnest small{margin:0}.cnest b{grid-row:span 2;font:700 26px var(--d);color:#e6ebf7}.cnest span{font-size:12px;color:#c4cde6}
+.cnest.up{border-left-color:var(--ok)}.cnest.up b{color:var(--ok)}.cnest.dn{border-left-color:var(--bad)}.cnest.dn b{color:var(--bad)}
+.cnvs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cnty b{display:block;font:700 17px var(--d);letter-spacing:.02em}.cnty em{font-style:normal;font-size:11px;color:#9fb0d6}
+.cnbar{display:block;height:4px;margin:5px 0 3px;background:rgba(255,255,255,.1)}.cnbar i{display:block;height:100%;transition:width .4s}
+.cnty.b .cnbar i{background:#3d7bff}.cnty.r .cnbar i{background:#e0364f}
+.cnty.b b{color:#9cc0ff}.cnty.r b{color:#ff9aa8}
+.cnrow{display:grid;grid-template-columns:auto 1fr;gap:14px}
+.cncv{display:flex;gap:8px;align-items:flex-end}
+.cncv>div{display:flex;flex-direction:column;align-items:center;gap:3px}.cncv small{margin:0;font-size:9px;letter-spacing:.08em}
+.cnc2{display:flex;gap:2px;align-items:flex-end;height:42px}.cnc2 i{width:9px;min-height:2px;transition:height .4s}.cnc2 .b{background:#3d7bff}.cnc2 .r{background:#e0364f}
+.cndm{display:flex;height:9px;margin:4px 0 6px;background:#7a5cff;overflow:hidden}.cndm .ad{background:#e8973a;transition:width .4s}.cndm .ap{flex:1;background:#7a5cff}
+.cndw .cndm:nth-of-type(2){opacity:.6}
+.cnsy{margin:2px 0 0;font-size:11px;color:#9fb0d6}
+.cnnd{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.cnnd li{position:relative;padding-left:18px;font-size:12px;color:#c4cde6}
+.cnnd li::before{content:'';position:absolute;left:2px;top:4px;width:9px;height:9px;border:1.5px solid #7d8bb0;border-radius:50%}
+.cnnd li.ok{color:#e6ebf7}.cnnd li.ok::before{background:var(--ok);border-color:var(--ok)}
+.cnnd li.bad{color:#ffb3aa}.cnnd li.bad::before{border-color:var(--bad);background:rgba(239,112,100,.35)}
+.cnsg>div{display:flex;gap:6px}
+.cnch{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#e6ebf7;cursor:pointer;transition:transform .15s,border-color .15s}
+.cnch:hover{transform:translateY(-2px);border-color:rgba(200,170,110,.6)}.cnch.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.cnch img,.cnch i{width:42px;height:42px;object-fit:cover;display:grid;place-items:center;font-style:normal}.cnch span{font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnsel{padding:9px 11px;background:rgba(200,170,110,.08);border:1px solid rgba(200,170,110,.3)}
+.cnsel b{font:700 15px var(--d);color:var(--gold)}.cnsel p{margin:4px 0 0;font-size:12px;color:#d4dbef}
+.dfana .up{color:var(--ok)}.dfana .dn{color:var(--bad)}
+.cnsc p{margin:0;font-size:12px;color:#c4cde6}
+.cnn{display:flex;flex-direction:column;gap:8px}
+.cnn textarea,.cnsave input{width:100%;box-sizing:border-box;padding:8px 10px;background:rgba(5,8,26,.6);border:1px solid rgba(255,255,255,.16);color:#e6ebf7;font:500 13px/1.4 var(--b);resize:vertical}
+.cnn textarea:focus,.cnsave input:focus{outline:none;border-color:var(--gold)}
+.cnl{margin-top:4px}
+.cnsl{display:flex;flex-direction:column;gap:6px}
+.cnsv{display:flex;align-items:stretch;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);transition:border-color .15s}
+.cnsv.on{border-color:var(--gold);background:rgba(200,170,110,.08)}
+.cnsvb{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:7px 9px;background:none;border:0;color:inherit;text-align:left;cursor:pointer}
+.cnsvn b{font:700 14px var(--d)}.cnsvn small{display:inline;margin-left:6px;letter-spacing:.06em}
+.cnsvi{display:flex;gap:3px}.cnsvi i{display:block;width:30px;height:30px;font-style:normal;overflow:hidden;border:1px solid transparent}.cnsvi img{width:100%;height:100%;object-fit:cover}
+.cnsvi i.off{opacity:.35;filter:grayscale(1)}.cnsvi i.tk{border-color:var(--ok)}
+.cndel{width:30px;background:none;border:0;border-left:1px solid rgba(255,255,255,.1);color:#9fb0d6;font-size:16px;cursor:pointer}.cndel:hover{color:var(--bad)}
+.cnsave{display:flex;gap:6px}.cnsave input{flex:1;min-width:0}.cnsave .ghost{white-space:nowrap}
+.dft.pln{box-shadow:0 0 0 2px var(--gold);position:relative}.dft.pln::after{content:'★';position:absolute;top:2px;right:6px;color:var(--gold);font-size:12px;text-shadow:0 1px 2px #000}
+@media (min-width:900px) and (min-height:640px){
+  .dfx{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  .dfmid{min-height:0;overflow:hidden}
+  .dfp{display:flex;flex-direction:column;min-height:0;max-height:100%}
+  .dfp.dfw{overflow:auto}
+  .dfp .dfg{flex:1 1 auto;min-height:120px;max-height:none}
+  .dfana{max-height:100%;min-height:0}
+  .dfpl{height:clamp(140px,24vh,300px)}
+}
+@media (max-width:1180px){.dfmid.wana{flex-wrap:wrap}.dfana{flex:1 1 100%;max-height:none;min-height:0}}
+@media (prefers-reduced-motion:reduce){.dfana{animation:none}.cnbar i,.cnc2 i,.cndm .ad{transition:none}}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -3592,6 +3658,7 @@ function play(m){
   }
   const w=wa>wb?m.a:m.b,l=wa>wb?m.b:m.a;
   m.res={wa,wb,w};
+  try{if(m.cnc)cnResult(m)}catch(e){}
   const W=T(w),L=T(l);
   if(S.pc&&!S.pc.ended){const hp=t=>t.pl.some(x=>x.pc)||(t.bn||[]).some(x=>x.pc),ph=PHASES[S.phase],wt=ph&&(ph.g===1||ph.g===3||ph.g===3.5||ph.g===5)?3:ph&&ph.g===7?2:1;
     if(hp(W)||hp(L)){const o=hp(W)?L:W;S.pc.fc=S.pc.fc||{};S.pc.fc[o.name]=(S.pc.fc[o.name]||0)+wt}}
@@ -6579,7 +6646,7 @@ function draftDelta(m,noCmp){
   draftPrep(m);
   const op=T(m.a===S.mgr.tid?m.b:m.a);
   const mine=compScore(t,pk,m.odm),opp=compScore(op,m.od,compMaj(pk));
-  const d=clamp((mine-opp)*.012+(noCmp?0:cmpFx(pk,m.od)),-.1,.1);
+  const d=clamp((mine-opp)*.012+(noCmp?0:cmpFx(pk,m.od))-.01*(dmgMix(pk).skew-dmgMix(m.od).skew),-.1,.1);
   return{d:m.a===S.mgr.tid?d:-d,raw:d,me:compMaj(pk),op:m.odm};
 }
 function draftHTML(t,m){
@@ -6591,7 +6658,7 @@ function draftHTML(t,m){
 }
 
 /* ---------- tela de draft: bans e picks no dia do jogo ---------- */
-let DV=null,DVT=null;
+let DV=null,DVT=null,cnT=null;
 const SEQ=[['ban','b'],['ban','r'],['ban','b'],['ban','r'],['ban','b'],['ban','r'],['pick','b'],['pick','r'],['pick','r'],['pick','b'],['pick','b'],['pick','r'],['ban','r'],['ban','b'],['ban','r'],['ban','b'],['pick','r'],['pick','b'],['pick','b'],['pick','r']];
 function stdOf(t){
   const sp=S.season.sp,wc=S.season.wc,p=PHASES[S.phase];
@@ -6672,6 +6739,7 @@ function dvAll(){clearTimeout(DVT);while(DV.i<SEQ.length)dvAI();DV.done=true}
 function dvGo(){
   const m=DV.m,us=DV.us,op=us==='b'?'r':'b';
   if(DV.pc)S.pc.dr=DV.pk[us].slice();else S.mgr.dr=DV.pk[us].slice();
+  try{cnMark(m,DV.pk[us])}catch(e){}
   m.od=DV.pk[op].slice();m.odm=compMaj(m.od);m.hint=m.odm;m.dd=1;m.bans={b:DV.bans.b.slice(),r:DV.bans.r.slice()};
   clearTimeout(DVT);DV=null;
 }
@@ -6730,7 +6798,8 @@ function dfList(){
 function dfGridHTML(){
   const L=dfList();
   if(!L.length)return '<p class="note dfnone">Nenhum campeão encontrado.</p>';
-  return L.map(x=>`<button class="dft${x.dis?' off':''}${x.lk?' fl':''}${DV.sel===x.c?' sel':''}" ${x.dis?'disabled':''} data-act="dvSel" data-v="${esc(x.c)}" title="${esc(x.c)}${x.lk?' · bloqueado (Fearless)':x.tk?' · indisponível':''}">${CHIMG[x.c]?`<img src="${CHIMG[x.c]}" alt="" loading="lazy" draggable="false">`:`<i>${esc(chIni(x.c))}</i>`}<small>${esc(x.c)}</small></button>`).join('');
+  const pl=DV.plan&&(cnS().comps.find(z=>z.id===DV.plan)||{}).pk||[];
+  return L.map(x=>`<button class="dft${x.dis?' off':''}${x.lk?' fl':''}${DV.sel===x.c?' sel':''}${pl.includes(x.c)?' pln':''}" ${x.dis?'disabled':''} data-act="dvSel" data-v="${esc(x.c)}" title="${esc(x.c)}${x.lk?' · bloqueado (Fearless)':x.tk?' · indisponível':''}">${CHIMG[x.c]?`<img src="${CHIMG[x.c]}" alt="" loading="lazy" draggable="false">`:`<i>${esc(chIni(x.c))}</i>`}<small>${esc(x.c)}</small></button>`).join('');
 }
 function vDraft(){
   const m=DV.m,us=DV.us,op=us==='b'?'r':'b',A=dvTeam('b'),B=dvTeam('r'),turn=DV.i<SEQ.length?SEQ[DV.i]:null,mine=!!turn&&turn[1]===us,myT=dvTeam(us),opT=dvTeam(op);
@@ -6762,14 +6831,136 @@ function vDraft(){
     main=`<section class="dfp dfw"><div class="dfwv"><span class="dfwt b">${crest(myT,'lg')}<b>${esc(myT.name)}</b><small>Seu time</small></span><i>VS</i><span class="dfwt r">${crest(opT,'lg')}<b>${esc(opT.name)}</b><small>Rival</small></span></div><div class="dvw"><i></i><i></i><i></i></div><p class="dfwp">${esc(opT.name)} está ${isBan?'banindo':'escolhendo'}…</p><small class="dfwn">${isBan?'Fase de bans':'Fase de picks'} · ${m.n===1?'MD1':'MD'+m.n} · Jogo ${gnum}</small></section>`;
   }else{
     const maj=cs=>planName(compMaj(cs.filter(Boolean)));
-    main=`<section class="dfp dfw"><div class="dfwv"><span class="dfwt b">${crest(myT,'lg')}<b>${esc(myT.name)}</b><small>Seu time</small></span><i>VS</i><span class="dfwt r">${crest(opT,'lg')}<b>${esc(opT.name)}</b><small>Rival</small></span></div><h2>Draft concluído</h2><div class="dvs"><div><small>Sua composição</small><b>${esc(maj(DV.pk[us]))}</b></div><div><small>Rival</small><b>${esc(maj(DV.pk[op]))}</b></div></div><p class="note">${cmpTxt(DV.pk[us],DV.pk[op])}</p><button class="dfok" data-act="dvGo">Jogar partida</button></section>`;
+    main=`<section class="dfp dfw"><div class="dfwv"><span class="dfwt b">${crest(myT,'lg')}<b>${esc(myT.name)}</b><small>Seu time</small></span><i>VS</i><span class="dfwt r">${crest(opT,'lg')}<b>${esc(opT.name)}</b><small>Rival</small></span></div><h2>Draft concluído</h2><div class="dvs"><div><small>Sua composição</small><b>${CTYN[cmpOf(DV.pk[us]).ty]}</b></div><div><small>Rival</small><b>${CTYN[cmpOf(DV.pk[op]).ty]}</b></div></div><p class="note">${cmpTxt(DV.pk[us],DV.pk[op])}</p><button class="dfok" data-act="dvGo">Jogar partida</button></section>`;
   }
   return `<div class="dvx dfx"><div class="dftop"><button class="dfback" data-act="dvX">‹ Sair do draft</button><b>${esc(stage)}</b><span class="dfmeta">${DV.done?'':'<button class="ghost dfauto" data-act="dvAll" title="Completa todo o draft automaticamente">Autodraft</button>'}<span class="dfmt">Meta ${esc(metaName())}</span></span></div>
-  <div class="dfmid">${main}</div>
+  <div class="dfmid${DV.ana===false?'':' wana'}">${main}${DV.ana===false?'<button class="dfanab" data-act="cnTog" title="Abrir análise da comp">‹ Análise</button>':dvAnaHTML()}</div>
   <div class="dfbans"><div class="b"><small class="dfcoach">Bans · ${esc(A.name)}</small>${bans('b')}</div>${sbHTML}<div class="r"><small class="dfcoach">Bans · ${esc(B.name)}</small>${bans('r')}</div></div>
   <div class="dfbot"><div class="dfcols b">${[0,1,2,3,4].map(i=>col('b',i)).join('')}</div>
   <div class="dfc"><small>${esc(stage)} · ${m.n===1?'MD1':'MD'+m.n} · Jogo ${gnum}</small><span class="dffp">First pick · ${esc(A.name)}</span><div class="dfcr">${crest(A,'md')}<i>VS</i>${crest(B,'md')}</div><p class="${mine?'me':''}">${lab}</p></div>
   <div class="dfcols r">${[0,1,2,3,4].map(i=>col('r',i)).join('')}</div></div></div>`;
+}
+
+/* ---------- anotações de comp no draft: análise ao vivo da composição, sugestões e comps salvas ----------
+   Tipo de dano principal de cada campeão: A físico, M mágico, H misto. Maiúscula = fonte principal de dano;
+   minúscula = tanque/utilidade (pesa metade na conta do dano da composição). */
+const CHDMG=(()=>{const o={},add=(k,s)=>s.split(',').forEach(c=>{o[c]=k});
+  add('A',"Jax,Gnar,Renekton,Camille,Fiora,Jayce,Ambessa,Yone,Irelia,Darius,Garen,Illaoi,Kled,Nasus,Olaf,Pantheon,Quinn,Riven,Trundle,Tryndamere,Urgot,Yorick,Gangplank,Zaahen,Aatrox,Lee Sin,Viego,Xin Zhao,Jarvan IV,Wukong,Kindred,Graves,Kha'Zix,Nocturne,Bel'Veth,Hecarim,Rengar,Briar,Kayn,Master Yi,Naafiri,Rek'Sai,Shaco,Warwick,Udyr,Vi,Zed,Talon,Qiyana,Yasuo,Akshan,Locke,Jinx,Kai'Sa,Ezreal,Varus,Ashe,Zeri,Lucian,Aphelios,Caitlyn,Miss Fortune,Draven,Tristana,Xayah,Sivir,Jhin,Smolder,Twitch,Samira,Yunara,Kalista,Nilah,Vayne,Pyke,Senna");
+  add('M',"Gwen,Kennen,Rumble,Mordekaiser,Teemo,Kayle,Singed,Cho'Gath,Ahri,Azir,Syndra,Orianna,Viktor,Taliyah,Sylas,Hwei,Ryze,Aurora,Anivia,Cassiopeia,Akali,LeBlanc,Vex,Twisted Fate,Vladimir,Xerath,Lissandra,Aurelion Sol,Ekko,Fizz,Heimerdinger,Kassadin,Katarina,Lux,Malzahar,Mel,Neeko,Swain,Veigar,Vel'Koz,Zoe,Annie,Nidalee,Elise,Evelynn,Fiddlesticks,Lillia,Karthus,Diana,Gragas,Brand,Zyra,Seraphine,Ziggs");
+  add('H',"Corki,Shyvana,Kai'Sa,Kog'Maw");
+  add('a',"Sion,Volibear,Skarner,K'Sante,Sett,Poppy");
+  add('m',"Ornn,Malphite,Shen,Dr. Mundo,Sejuani,Maokai,Zac,Ivern,Nunu,Amumu,Galio,Rammus,Blitzcrank,Nautilus,Rakan,Lulu,Alistar,Karma,Renata,Thresh,Leona,Braum,Janna,Nami,Soraka,Sona,Bard,Rell,Milio,Taric,Morgana,Yuumi,Tahm Kench,Zilean");
+  return o})();
+const dmgOf=c=>CHDMG[c]||'h';
+/* mistura de dano: pa = fração física (0..1); torto = 4+ campeões e mais de 80% de um tipo (o rival compra uma resistência só) */
+function dmgMix(pk){
+  let a=0,m=0,n=0;(pk||[]).filter(Boolean).forEach(c=>{const d=dmgOf(c),w=d===d.toUpperCase()?1:.5,k=d.toLowerCase();n++;if(k==='a')a+=w;else if(k==='m')m+=w;else{a+=w/2;m+=w/2}});
+  const t=a+m,pa=t?a/t:.5;return{a,m,pa,n,skew:n>=4&&(pa>.8||pa<.2)?1:0};
+}
+/* identidade de comp preferida de cada time (a mesma que a IA usa no draft, dvFit) */
+const teamCty=t=>CTY[hs(t.name+'cmp')%5];
+/* anotações: S.mgr.cn (treinador) ou S.pc.cn (jogador). comps: [{id,nm,pk,ty,w,l,y}], team: {[id]:{note}} */
+function cnS(){const o=S.mgr||S.pc;if(!o)return{comps:[],team:{}};o.cn=o.cn||{comps:[],team:{}};o.cn.comps=o.cn.comps||[];o.cn.team=o.cn.team||{};return o.cn}
+const cnMatch=(a,b)=>a.filter(c=>c&&b.includes(c)).length;
+/* estimativa do efeito do draft (mesma escala do draftDelta: domínio + meta, estilo, sinergias, buracos, curva, rotas e dano) */
+function dvEst(ex){
+  const us=DV.us,op=us==='b'?'r':'b',P=DV.pk[us].slice(),O=DV.pk[op];if(ex)P[ex.r]=ex.c;
+  const avg=(t,pk)=>{let s=0,n=0;pk.forEach((c,i)=>{if(c&&t.pl[i]){s+=pickScore(t.pl[i],c);n++}});return n?s/n:null};
+  const a=avg(dvTeam(us),P),b=avg(dvTeam(op),O);
+  let d=a!=null&&b!=null?(a-b)*5*.012:0;
+  d+=cmpFx(P,O)-.01*(dmgMix(P).skew-dmgMix(O).skew);
+  return clamp(d,-.1,.1);
+}
+const pctS=x=>(x>=0?'+':'−')+(Math.abs(x)*100).toFixed(1).replace('.',',')+'%';
+/* o que falta na composição (funciona com a comp incompleta) */
+function cmpNeeds(o,dm){
+  return [
+    ['Iniciação',o.E+o.C>=1,'Ninguém começa a luta (engage ou pick).'],
+    ['Luta em equipe / proteção',o.F+o.P>=1,'Sem team fight nem proteção para o carry.'],
+    ['Condição de vitória',o.K+o.O+o.X+o.B+o.S>=1,'Sem poke, split, objetivos, snowball ou escala.'],
+    ['Dano misto',!dm.skew,dm.pa>.5?'Quase tudo físico: o rival fecha com armadura.':'Quase tudo mágico: o rival fecha com resistência mágica.']
+  ];
+}
+/* sugestões: melhores campeões para a vez atual (pick: seu jogador + encaixe; ban: o que o rival mais domina) */
+function dvSug(isBan){
+  const us=DV.us,op=us==='b'?'r':'b',out=[];
+  if(isBan){
+    const t=dvTeam(op);CH.forEach((r,ri)=>{if(DV.pk[op][ri])return;r.forEach(([c])=>{if(dvTaken(c)||dvLk(c,op))return;out.push({c,ri,v:pickScore(t.pl[ri],c)+.5*dvFit(op,ri,c)})})});
+  }else{
+    const t=dvTeam(us);t.pl.forEach((p,ri)=>{if(DV.pk[us][ri]||(DV.pc&&ri!==DV.prole))return;CH[ri].forEach(([c])=>{if(dvTaken(c)||dvLk(c,us))return;out.push({c,ri,v:pickScore(p,c)+dvFit(us,ri,c)})})});
+  }
+  return out.sort((a,b)=>b.v-a.v).slice(0,3);
+}
+const cnIco=c=>CHIMG[c]?`<img src="${CHIMG[c]}" alt="" draggable="false">`:`<i>${esc(chIni(c))}</i>`;
+function dvAnaHTML(){
+  const us=DV.us,op=us==='b'?'r':'b',myT=dvTeam(us),opT=dvTeam(op),turn=DV.i<SEQ.length?SEQ[DV.i]:null,isBan=!!turn&&turn[0]==='ban',mine=!!turn&&turn[1]===us;
+  const tabs=`<div class="cnt" role="tablist"><button role="tab" aria-selected="${DV.ct!=='n'}" class="${DV.ct!=='n'?'on':''}" data-act="cnTab" data-v="a">Análise</button><button role="tab" aria-selected="${DV.ct==='n'}" class="${DV.ct==='n'?'on':''}" data-act="cnTab" data-v="n">Anotações</button><button class="cnx" data-act="cnTog" title="Recolher painel" aria-label="Recolher painel">›</button></div>`;
+  if(DV.ct==='n')return `<aside class="dfana" aria-label="Anotações de comp">${tabs}${cnNotesHTML(myT,opT)}</aside>`;
+  const P=DV.pk[us],O=DV.pk[op],A=cmpOf(P),B=cmpOf(O),dA=dmgMix(P),dB=dmgMix(O),est=dvEst();
+  const ed=A.n&&B.n?cmpEdge(A,B):0;
+  /* tipo da comp + pureza */
+  const tyRow=(o,lab,cl)=>`<div class="cnty ${cl}"><small>${lab}</small>${o.n?`<b title="${esc(CTYD[o.ty])}">${CTYN[o.ty]}</b><span class="cnbar"><i style="width:${Math.round(o.pu*100)}%"></i></span><em>${o.n<3?'tendência':o.pu>=.45?'comp pura':o.pu>=.32?'definida':'mista'}</em>`:'<b class="dim">—</b>'}</div>`;
+  /* curva de força: início, meio e fim (soma de -2..2 por campeão) */
+  const cv=o=>[o.e,o.m,o.l];const ca=cv(A),cb=cv(B);
+  const curve=`<div class="cncv">${['Início','Meio','Fim'].map((l,i)=>{const x=ca[i],y=cb[i],h=v=>Math.round(clamp((v+6)/16,0,1)*100);return `<div><span class="cnc2"><i class="${us}" style="height:${h(x)}%"></i><i class="${op}" style="height:${h(y)}%"></i></span><small>${l}</small></div>`}).join('')}</div>`;
+  /* dano */
+  const dmg=o=>`<div class="cndm" title="Físico ${Math.round(o.pa*100)}% · Mágico ${Math.round((1-o.pa)*100)}%"><i class="ad" style="width:${Math.round(o.pa*100)}%"></i><i class="ap"></i></div>`;
+  const needs=cmpNeeds(A,dA).map(([l,ok,why])=>`<li class="${ok?'ok':A.n>=3?'bad':'wait'}" title="${esc(why)}">${l}</li>`).join('');
+  /* vez atual: selecionado e sugestões */
+  let sel='';
+  if(mine&&turn){
+    const sg=dvSug(isBan);
+    sel+=`<div class="cnsg"><small>${isBan?'Ameaças do rival':'Sugestões para você'}</small><div>${sg.map(x=>`<button class="cnch${DV.sel===x.c?' on':''}" data-act="dvSel" data-v="${esc(x.c)}" title="${esc(x.c)} · ${RN[x.ri]}">${cnIco(x.c)}<span>${esc(x.c)}</span></button>`).join('')||'<em class="dim">nada disponível</em>'}</div></div>`;
+    const c=DV.sel,d=c&&CHD[c];
+    if(d){
+      const r=d.r,tips=[];
+      if(isBan){
+        const p=opT.pl[r];tips.push(`${esc(p.n)} tem domínio <b>${Math.round(mastOf(p.n,c)*100)}</b>`);
+        const syn=(CHSY[c]||[]).filter(x=>O.includes(x));if(syn.length)tips.push(`combina com ${syn.map(esc).join(', ')} do rival`);
+        if(d.t.some(t=>CTYT[teamCty(opT)].includes(t))&&(cnKn(opT)))tips.push(`encaixa na identidade do rival (${CTYN[teamCty(opT)]})`);
+      }else if(!DV.pk[us][r]){
+        const nx=cmpOf(P.map((x,i)=>i===r?c:x)),delta=dvEst({c,r})-est;
+        const syn=(CHSY[c]||[]).filter(x=>P.includes(x));if(syn.length)tips.push(`<span class="up">sinergia com ${syn.map(esc).join(', ')}</span>`);
+        if(O[r]){const mu=chMu(c,O[r]);if(mu>.25)tips.push(`<span class="up">bom contra ${esc(O[r])} na rota</span>`);else if(mu<-.25)tips.push(`<span class="dn">sofre contra ${esc(O[r])} na rota</span>`)}
+        const ctr=O.filter(x=>x&&(CHCT[x]||[]).includes(c));if(ctr.length)tips.push(`<span class="dn">${ctr.map(esc).join(', ')} é counter</span>`);
+        const was=cmpNeeds(A,dA),now=cmpNeeds(nx,dmgMix(P.map((x,i)=>i===r?c:x)));now.forEach(([l,ok],i)=>{if(ok&&!was[i][1])tips.push(`<span class="up">completa: ${l.toLowerCase()}</span>`);if(!ok&&was[i][1]&&P.filter(Boolean).length>=3)tips.push(`<span class="dn">tira: ${l.toLowerCase()}</span>`)});
+        if(nx.ty!==A.ty&&A.n>=2)tips.push(`muda a comp para <b>${CTYN[nx.ty]}</b>`);
+        tips.unshift(`efeito estimado <b class="${delta>=0?'up':'dn'}">${pctS(delta)}</b>`);
+      }
+      if(tips.length)sel=`<div class="cnsel"><b>${esc(c)}</b><p>${tips.join(' · ')}</p></div>`+sel;
+    }
+  }
+  /* scouting: identidade do rival (com conhecimento de scrims/treinos) */
+  const kn=cnKn(opT),pf=teamCty(opT);
+  const scout=`<div class="cnsc"><small>Scouting · ${esc(opT.name)}</small><p>${kn?`Costuma montar <b>${CTYN[pf]}</b>. ${esc(CTYD[pf])}`:'Identidade de comp desconhecida. Scrims e treinos contra este rival revelam o estilo preferido dele.'}</p></div>`;
+  const edT=!A.n||!B.n?'Escolha campeões para comparar os estilos.':ed>.25?'Vantagem de estilo para você.':ed<-.25?'Desvantagem de estilo para você.':'Estilos equilibrados.';
+  return `<aside class="dfana" aria-label="Análise da composição">${tabs}
+  <div class="cnest ${est>.004?'up':est<-.004?'dn':''}"><small>Efeito estimado do draft</small><b class="num">${A.n&&B.n?pctS(est):'—'}</b><span>${edT}</span></div>
+  ${sel}
+  <div class="cnvs">${tyRow(A,'Sua comp',us)}${tyRow(B,'Rival',op)}</div>
+  <div class="cnrow"><div><small>Curva de força</small>${curve}</div><div class="cndw"><small>Dano (físico · mágico)</small>${dmg(dA)}${dmg(dB)}<p class="cnsy">${A.syn} sinergia${A.syn===1?'':'s'} · rival ${B.syn}</p></div></div>
+  <div><small>Checklist da comp</small><ul class="cnnd">${needs}</ul></div>
+  ${scout}</aside>`;
+}
+const cnKn=t=>!!(DV&&DV.pc)||!!(S.mgr&&S.mgr.kn&&(S.mgr.kn[t.id]||0)>=.3)||(DV&&DV.pk[DV.us==='b'?'r':'b'].filter(Boolean).length>=3);
+function cnNotesHTML(myT,opT){
+  const cn=cnS(),tn=cn.team[opT.id]||{},us=DV.us,P=DV.pk[us];
+  const list=cn.comps.map(x=>{
+    const st=x.pk.map(c=>c?(DV.pk[us].includes(c)?'tk':dvTaken(c)||dvLk(c,us)?'off':''):'');
+    return `<div class="cnsv${DV.plan===x.id?' on':''}"><button class="cnsvb" data-act="cnPlan" data-v="${x.id}" title="Destacar estes campeões na grade"><span class="cnsvn"><b>${esc(x.nm)}</b><small>${CTYN[x.ty]||''}${x.w+x.l?` · ${x.w}V ${x.l}D`:''}</small></span><span class="cnsvi">${x.pk.map((c,i)=>c?`<i class="${st[i]}" title="${esc(c)}${st[i]==='off'?' · indisponível':''}">${cnIco(c)}</i>`:'').join('')}</span></button><button class="cndel" data-act="cnDel" data-v="${x.id}" aria-label="Apagar comp ${esc(x.nm)}" title="Apagar">×</button></div>`;
+  }).join('');
+  const can=P.filter(Boolean).length>=3;
+  return `<div class="cnn"><label class="cnl" for="cn-note"><small>Anotações sobre ${esc(opT.name)}</small></label>
+  <textarea id="cn-note" data-tid="${opT.id}" rows="4" maxlength="600" placeholder="Ex.: banir o Azir do mid deles; eles jogam pelo late, punir cedo.">${esc(tn.note||'')}</textarea>
+  <small class="cnl">Comps salvas${cn.comps.length?` (${cn.comps.length})`:''}</small>
+  <div class="cnsl">${list||'<p class="dim">Nenhuma ainda. Salve uma composição para planejar os próximos drafts: os campeões dela ficam destacados na grade.</p>'}</div>
+  <div class="cnsave"><input id="cn-name" maxlength="28" placeholder="Nome da comp" value="${esc(DV.cnm||'')}" aria-label="Nome da comp"><button class="ghost" data-act="cnSave" ${can?'':'disabled title="Escolha pelo menos 3 campeões"'}>Salvar comp atual</button></div></div>`;
+}
+/* depois do draft: guarda quais comps salvas foram usadas na série (4+ campeões iguais) para contar vitórias e derrotas */
+function cnMark(m,pk){const cn=cnS();cn.comps.forEach(x=>{if(cnMatch(x.pk,pk)>=4){m.cnc=m.cnc||[];if(!m.cnc.includes(x.id))m.cnc.push(x.id)}})}
+function cnResult(m){
+  if(!m.cnc||!m.res)return;const cn=cnS(),me=myTid(),win=m.res.w===me;
+  m.cnc.forEach(id=>{const x=cn.comps.find(z=>z.id===id);if(x){if(win)x.w++;else x.l++}});m.cnc=null;
 }
 
 
@@ -12416,8 +12607,10 @@ function render(){
   const v={season:vSeason,bola:vBola,hof:vHof,teams:vTeams,set:vSet,prof:vProf,mgr:vMgr,menu:vMenu,pc:vPc,meta:vMeta,events:()=>`<div class="evx">${vEvents()}</div>`}[tab]();
   const ap=document.querySelector('#app');ap.className='wrap'+(animNext?' enter':'');animNext=false;
   if(LOAD&&Date.now()-LOAD.t0>LDMS+1500){setTimeout(ldEnd,0)}
+  let fz=null;try{const f=document.activeElement;if(f&&f.id&&/^(cn-note|cn-name|dv-q)$/.test(f.id))fz={id:f.id,a:f.selectionStart,b:f.selectionEnd,st:f.scrollTop}}catch(e){}
   ap.innerHTML=DEFS+header()+v+nav()+(msg&&tab!=='mgr'&&tab!=='set'?`<div class="toast" role="status">${esc(msg)}</div>`:'')+(DV?vDraft():'')+(LV&&!(DV&&DV.lv)?vLive():'')+(LOAD?vLoad():'')+(NGO?negoHTML():PHO?phoneHTML():'');
   fitBrackets();
+  if(fz)try{const f=document.getElementById(fz.id);if(f){f.focus();f.setSelectionRange(fz.a,fz.b);f.scrollTop=fz.st}}catch(e){}
   try{const c=document.querySelector('.ngchat');if(c)c.scrollTop=c.scrollHeight}catch(e){}
   /* abas roláveis da Gestão (celular): mantém a aba ativa à vista depois de redesenhar */
   try{const pa=document.querySelector('.mgr .pills.stk .pill[aria-pressed="true"]'),bar=pa&&pa.parentNode;if(bar&&bar.scrollWidth>bar.clientWidth)bar.scrollLeft=Math.max(0,pa.offsetLeft-(bar.clientWidth-pa.offsetWidth)/2)}catch(e){}
@@ -12452,6 +12645,11 @@ function act0(a,v){
   else if(a==='dvAuto'){if(DV&&DV.i<SEQ.length&&SEQ[DV.i][1]===DV.us){dvAI();dvAdv()}}
   else if(a==='dvAll'){if(DV)dvAll()}
   else if(a==='dvSel'){if(DV)DV.sel=DV.sel===v?null:v}
+  else if(a==='cnTab'){if(DV)DV.ct=v}
+  else if(a==='cnTog'){if(DV)DV.ana=DV.ana===false}
+  else if(a==='cnPlan'){if(DV)DV.plan=DV.plan===v?null:v}
+  else if(a==='cnDel'){const cn=cnS();cn.comps=cn.comps.filter(x=>x.id!==v);if(DV&&DV.plan===v)DV.plan=null;save()}
+  else if(a==='cnSave'){if(DV){const P=DV.pk[DV.us].slice(),cn=cnS();if(P.filter(Boolean).length>=3){const o=cmpOf(P),nm=(DV.cnm||'').trim()||CTYN[o.ty]+' '+(cn.comps.length+1);cn.comps.unshift({id:'c'+Date.now().toString(36),nm:nm.slice(0,28),pk:P,ty:o.ty,w:0,l:0,y:S.year});cn.comps=cn.comps.slice(0,12);DV.cnm='';save();msg='Comp salva nas anotações.'}}}
   else if(a==='dvFlt'){if(DV)DV.flt=v==='all'?'all':+v}
   else if(a==='dvOk'){if(DV&&DV.sel&&DV.i<SEQ.length&&SEQ[DV.i][1]===DV.us&&!dvTaken(DV.sel)){const c=DV.sel,r=CHD[c]?CHD[c].r:0,t=SEQ[DV.i];if(t[0]==='ban'){DV.bans[DV.us].push(c);DV.i++;DV.sel=null;dvAdv()}else if(!DV.pk[DV.us][r]&&!dvLk(c,DV.us)&&(!DV.pc||r===DV.prole)){DV.pk[DV.us][r]=c;DV.i++;DV.sel=null;dvAdv()}}}
   else if(a==='metaV'){metaV=v}else if(a==='itSel'){itSel=+v}else if(a==='itC'){itC=v}else if(a==='itSort'){itSort=v}
@@ -12642,6 +12840,8 @@ document.addEventListener('input',e=>{
   else if(e.target.id==='it-q'){itQ=e.target.value;const l=document.querySelector('#it-list');if(l)l.innerHTML=itListHTML()}
   else if(e.target.id==='pc-q'){pcQ=e.target.value;const l=document.querySelector('#pc-list');if(l)l.innerHTML=pcListHTML()}
   else if(e.target.id==='mgr-q'){mgrQ=e.target.value;const l=document.querySelector('#mlist');if(l)l.innerHTML=mlistHTML()}
+  else if(e.target.id==='cn-note'){const cn=cnS(),id=e.target.dataset.tid;(cn.team[id]=cn.team[id]||{}).note=e.target.value.slice(0,600);clearTimeout(cnT);cnT=setTimeout(save,600)}
+  else if(e.target.id==='cn-name'){if(DV)DV.cnm=e.target.value}
   else if(e.target.id==='dv-q'){if(DV){DV.q=e.target.value;const g=document.querySelector('#dfgrid');if(g)g.innerHTML=dfGridHTML()}}
   else if(e.target.id==='psq'){psQ=e.target.value;const l=document.querySelector('#psr');if(l)l.innerHTML=psHTML()}
   else if(e.target.id==='q'){qStr=e.target.value;const l=document.querySelector('#plist');if(l)l.innerHTML=plistHTML()}
