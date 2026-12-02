@@ -1,4 +1,4 @@
-/* Anotações de comp no draft: painel de análise, sugestões, efeito estimado, dano físico/mágico, comps salvas e vitórias/derrotas. */
+/* Análise de comp no draft: painel de análise, sugestões, efeito estimado, dano físico/mágico e aba Scouting (caderno automático do técnico). */
 const {load,run}=require('./harness.js');
 const path=require('path');
 let pass=0,fail=0;const ok=(c,m)=>{if(c)pass++;else fail++;console.log((c?'ok   ':'FALHA ')+m)};
@@ -11,18 +11,10 @@ let h=run(ctx,'vDraft()');
 ok(h.includes('dfana')&&h.includes('Efeito estimado do draft'),'painel de análise aparece no draft');
 ok(run(ctx,`dvSug(SEQ[DV.i][0]==='ban').length===3`),'três sugestões na vez atual');
 run(ctx,`DV.ct='n'`);h=run(ctx,'vDraft()');
-ok(h.includes('cn-note')&&h.includes('Comps salvas'),'aba Anotações com nota do rival e comps salvas');
+ok(h.includes('Caderno do técnico')&&!h.includes('textarea'),'aba Scouting automática, sem anotação manual');
 run(ctx,`DV.ct='a';dvAll();`);
 h=run(ctx,'vDraft()');
 ok(/Sua composição<\/small><b>(Engage|Poke|Split push|Proteção e escala|Skirmish)</.test(h),'resumo do draft usa o mesmo vocabulário de comp (5 tipos)');
 const e=+run(ctx,'dvEst()');ok(Math.abs(e)<=.1,'efeito estimado dentro de ±10% ('+(e*100).toFixed(1)+'%)');
-run(ctx,`act('cnSave')`);
-ok(run(ctx,`cnS().comps.length===1&&cnS().comps[0].pk.filter(Boolean).length===5`),'salvar comp atual');
-run(ctx,`act('cnPlan',cnS().comps[0].id);DV.i=0;`);ok(run(ctx,`dfGridHTML().includes(' pln')`),'comp planejada fica destacada na grade');
-run(ctx,`DV.i=SEQ.length;var __pk=DV.pk[DV.us].slice();dvGo();`);
-ok(run(ctx,`(__M.cnc||[]).length===1`),'série marca a comp salva usada');
-run(ctx,`__M.res={wa:1,wb:0,w:3};cnResult(__M)`);
-ok(run(ctx,`cnS().comps[0].w===1&&cnS().comps[0].l===0`),'vitória conta para a comp salva');
-run(ctx,`cnS().team[40]={note:'banir Azir'};save();`);
-ok(run(ctx,`JSON.parse(localStorage.getItem(KEY)).mgr.cn.team[40].note==='banir Azir'`),'anotações persistem no save');
+run(ctx,`dvGo();`);ok(run(ctx,`!!(__M.scd&&__M.scd.a.length===5&&__M.scd.ob.length===5&&__M.scd.fp)`),'draft guarda picks, bans e first pick do rival para o scouting');
 console.log(`\n${pass} ok, ${fail} falha(s)`);process.exit(fail?1:0);

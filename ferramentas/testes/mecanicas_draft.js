@@ -18,8 +18,7 @@ const dd=JSON.parse(run(ctx,`(function(){var m={a:3,b:40,n:1,res:null};S.mgr.dr=
 ok(dd[0]>dd[1]&&dd[0]-dd[1]<=.0201,`familiaridade pesa no draft (até +2 pontos): ${(dd[0]*100).toFixed(2)}% vs ${(dd[1]*100).toFixed(2)}%`);
 /* 3. dossiê */
 const ds=run(ctx,`dossHTML(T(40))`);
-ok(ds.includes('Ban sugerido')&&ds.includes('Dossiê'),'dossiê do rival com ameaças e ban sugerido');
-ok(run(ctx,`S.mgr.kn={};!dossHTML(T(40)).includes('Estilo: <b>'+CTYN[teamCty(T(40))])&&(S.mgr.kn[40]=1,dossHTML(T(40)).includes('Estilo: <b>'+CTYN[teamCty(T(40))]))`),'estilo do rival só aparece com conhecimento de scrims');
+ok(ds.includes('Dossiê')&&ds.includes('Desconhecido'),'dossiê do rival mostra o nível de conhecimento do técnico');
 /* 4. chamadas do técnico */
 run(ctx,`__M={a:3,b:40,n:1,res:null};S.mgr.dr=null;dvOpen();dvAll();dvGo();lvOpen();lvTacApply('auto');for(var i=0;i<60&&LV.state!=='run';i++)lvTick(5);`);
 ok(run(ctx,`LV.state==='run'&&lvCallHTML().includes('Chamadas do técnico')`),'barra de chamadas aparece no mapa ao vivo');
