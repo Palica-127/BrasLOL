@@ -1,13 +1,30 @@
-# Minhas instruções para todos os projetos
+# BrasLOL
 
-## Sobre mim
-- Eu não programo. Explique sempre em português, em linguagem simples, sem jargão (se usar um termo técnico, explique em uma frase).
+Simulador de carreira de League of Legends (modos jogador e treinador, Mundial, MSI, Copa do Mundo, Melhor do Ano). O jogo inteiro está em `index.html`.
 
-## Uso dos subagentes (eu autorizo usar sem perguntar)
-- **designer**: sempre que a tarefa for criar, redesenhar ou melhorar o visual de um site, página ou jogo, passe o trabalho para o subagente `designer`.
-- **programador**: sempre que for criar uma funcionalidade nova (algo que o site, app ou jogo ainda não faz), use o subagente `programador` para planejar e escrever o código.
-- **testador**: depois de qualquer mudança em um site, página ou jogo, e antes de me dizer que está pronto, chame o subagente `testador` para abrir no navegador e testar. Também use o testador quando eu disser que algo não está funcionando.
-- Pequenas correções (trocar um texto, uma cor, um erro de digitação) podem ser feitas direto, sem subagente — mas ainda passam pelo testador se mexerem em um site.
+## Como trabalhar comigo
+- Eu não programo. Fale em português simples; termo técnico, só explicado em uma frase. As decisões técnicas são suas: diga em uma linha o que escolheu.
+- Pedido grande: diga em uma ou duas frases o que vai fazer e siga até o fim. Pare para perguntar só se faltar uma regra que só eu sei, se algo puder apagar dados ou custar dinheiro.
+- Testes: teste o que mudou, uma vez. Rode a bateria completa uma vez só, no fim. Não repita teste que já passou nem faça comparações de desempenho sem eu pedir.
+- Visual: não entregue o básico. Capriche no acabamento e confira a tela pronta em uma captura.
+- Ajuste pequeno (texto, cor, número): faça direto e confira você mesmo, sem subagente. Subagentes (designer, programador, game-dev, testador, notas) são para trabalho grande.
+- GitHub: commit e push só depois que eu aprovar.
+- Ao terminar: o que mudou, o que foi testado e o que ficou faltando, em poucas frases.
 
-## Ao terminar
-- Diga o que foi feito, o que foi testado e o que ficou faltando, em poucas frases simples.
+## Como o projeto funciona
+- `index.html` passa de 3 MB: nunca leia inteiro. Procure a função, o id ou o texto e leia só o trecho.
+- Antes de criar função, variável ou classe CSS, procure se o nome já existe.
+- Partida ao vivo: motor clássico (funções `lv*`), explicado em `docs/CLASSICO_KITS_E_CALIBRACAO.md`. O motor realista foi removido; não traga de volta.
+- Itens em `itens.js`; dados dos campeões em `data/`.
+- O eSports CEO reaproveita dados daqui: avise se mudar o formato de times ou jogadores.
+
+## Cuidados
+- Preserve os saves: mudou o que é salvo, crie a conversão do antigo.
+- Dado real de jogador, time ou título só com fonte.
+
+## Testar
+- `ferramentas/testes/LEIA-ME.txt` lista os testes. Rode só os ligados ao que mudou; `composicoes.js` e os de calibração demoram.
+- Mudou tela: confira em 1440×900 e 390×844.
+
+## Memória no Obsidian
+Decisão, regra ou ideia que valha lembrar daqui a um mês: ao terminar a tarefa, chame o agente **notas** uma vez para registrar em `D:\Claude\Sélebru`, na pasta deste projeto em `Projetos/` (BrasLOL). Sem acesso à pasta, avise em uma linha e siga.
