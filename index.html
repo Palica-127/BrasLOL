@@ -4665,7 +4665,7 @@ function awards(){
   });
   grCheck();
   D2L().forEach(t=>{
-    t.yh.push({y:S.year,s1:(t.cs&&t.cs.s1)||0,s2:(t.cs&&t.cs.s2)||0,s3:(t.cs&&t.cs.s3)||0,fs:'-',msi:'-',ewc:'-',wc:'-',gw:0,gl:0,d:2});t.cs0=t.cs;t.cs={};
+    t.yh.push({y:S.year,s1:(t.cs&&t.cs.s1)||0,s2:(t.cs&&t.cs.s2)||0,s3:(t.cs&&t.cs.s3)||0,fs:code(fst,t.id),msi:code(msi,t.id),ewc:code(ewc,t.id),wc:code(wc,t.id),gw:0,gl:0,d:2});t.cs0=t.cs;t.cs={};
     {const r=podItems(t.yh[t.yh.length-1]);if(r.it.length)t.pl.forEach(p=>{const d=pd(p.n);(d.pod=d.pod||[]).push({y:S.year,tm:t.name,it:r.it,v:r.v,q:r.q})})}
   });
   S.pwCur={};pwRank().forEach((x,i)=>S.pwCur[x.t.id]=i+1);
@@ -9988,7 +9988,7 @@ function vPc0(){
   let h=msg?`<div class="msg">${esc(msg)}</div>`:'';
   const f=pcFind();
   if(pc.ended||!f){
-    return h+`<section class="pn"><h2>Carreira encerrada</h2><p class="note" style="margin:0 0 10px">${esc(pc.n)} se aposentou em ${pc.ended||S.year}. Fama final: ${pc.fame}. Patrimônio: ${fmtM(pc.cash)}.</p>${pc.leg?`<p class="note" style="margin:0 0 10px"><b>Legado: ${esc(pc.leg.r)}</b> (${pc.leg.v}) · ${pc.leg.seasons} temporada${pc.leg.seasons===1?'':'s'} · ${pc.leg.ti} título${pc.leg.ti===1?'':'s'} · ${pc.leg.tp} no top 10 · ${pc.leg.gl} meta${pc.leg.gl===1?'':'s'} · melhor OVR ${pc.leg.best}${pc.tourDone?' · turnê de despedida':''}</p>`:''}<div class="row" style="margin:0"><button class="play" data-act="foPl" data-v="${esc(pc.n)}">Baixar folder da carreira (PDF)</button><button class="ghost" data-act="tab" data-v="menu">Voltar ao Menu</button></div></section>`+pcCoOffersHTML()+pcHistHTML(pc)+pcLogHTML(pc);
+    return h+`<section class="pn"><h2>Carreira encerrada</h2><p class="note" style="margin:0 0 10px">${esc(pc.n)} se aposentou em ${pc.ended||S.year}. Fama final: ${pc.fame}. Patrimônio: ${fmtM(pc.cash)}.</p>${pc.leg?`<p class="note" style="margin:0 0 10px"><b>Legado: ${esc(pc.leg.r)}</b> (${pc.leg.v}) · ${pc.leg.seasons} temporada${pc.leg.seasons===1?'':'s'} · ${pc.leg.ti} título${pc.leg.ti===1?'':'s'} · ${pc.leg.tp} no top 10 · melhor OVR ${pc.leg.best}${pc.tourDone?' · turnê de despedida':''}</p>`:''}<div class="row" style="margin:0"><button class="play" data-act="foPl" data-v="${esc(pc.n)}">Baixar folder da carreira (PDF)</button><button class="ghost" data-act="tab" data-v="menu">Voltar ao Menu</button></div></section>`+pcCoOffersHTML()+pcHistHTML(pc)+pcLogHTML(pc);
   }
   const p=f.p,t=f.t;
   const tp0=pc.tp||0,pt0=pc.pts||0;
@@ -10404,6 +10404,7 @@ function vMgr(){
   const m=S.mgr,t=mgrT();
   if(!m)return `<p class="empty">Escolha o modo Treinador no Menu.</p><div class="row"><button class="ghost" data-act="tab" data-v="menu">Abrir Menu</button></div>`;
   let h=msg?`<div class="msg">${esc(msg)}</div>`:'';
+  if(m.cupT)return h+`<section class="pn"><h2>Você está com a seleção</h2><p class="note" style="margin:0">Durante esta partida da Copa do Mundo você comanda ${t?esc(t.name):'a seleção'}. A gestão do clube volta quando a partida terminar.</p></section>`;
   if(!t){
     return h+`<section class="pn"><h2>Sem time</h2><p class="note" style="margin:0 0 10px">${m.fired?'A diretoria te demitiu. Escolha outro clube para recomeçar a carreira.':'Escolha um clube.'}</p>${pickerHTML()}</section>`+logHTML(m);
   }
@@ -10882,6 +10883,12 @@ function promoRel(tag){
      [S.mgr&&S.mgr.sc,S.mgr&&S.mgr.kn,S.pc&&S.pc.sc].concat(S.co?Object.values(S.co).map(c=>c&&c.sc):[]).forEach(swK)}
     [].concat(...S.teams.map(t=>(t.pl||[]).concat(t.bn||[])),...(S.d2||[]).map(t=>t&&t.pl||[]),S.fa||[]).forEach(p=>{if(p&&p.lt!=null)p.lt=sw(p.lt)});
     [S.season.fs,S.season.mpi,S.season.msi,S.season.wpi,S.season.wc].forEach(tr=>{if(!tr)return;if(tr.de)tr.de.seeds=tr.de.seeds.map(sw);if(tr.teams)tr.teams=tr.teams.map(sw);if(tr.champ!=null)tr.champ=sw(tr.champ);if(tr.elim){const e={};Object.keys(tr.elim).forEach(k=>e[sw(+k)]=tr.elim[k]);tr.elim=e}});
+    /* EWC (entre os splits 2 e 3): grupos, jogos e campeão também seguem o clube */
+    {const E=S.season.ewc;if(E){
+      E.teams=E.teams.map(sw);if(E.champ!=null)E.champ=sw(E.champ);{const el={};Object.keys(E.elim||{}).forEach(k=>el[sw(+k)]=E.elim[k]);E.elim=el}
+      (E.groups||[]).forEach(g=>{g.ids=g.ids.map(sw);if(g.q1!=null)g.q1=sw(g.q1);if(g.q2!=null)g.q2=sw(g.q2)});
+      new Set((E.stages||[]).flatMap(s=>s.ms||[])).forEach(x=>{x.a=sw(x.a);x.b=sw(x.b);if(x.res&&x.res.w!=null)x.res.w=sw(x.res.w)});
+    }(S.season.eQ||[]).forEach(x=>{x.id=sw(x.id)})}
     if(S.season.res)Object.keys(S.season.res).forEach(k=>(S.season.res[k]||[]).forEach(r=>{if(r.cid!=null)r.cid=sw(r.cid)}));
     [S.season.fsQ,S.season.mQ&&S.season.mQ.all,S.season.mQ&&S.season.mQ.direct,S.season.mQ&&S.season.mQ.playin].forEach(l=>{if(l)l.forEach(x=>{x.id=sw(x.id)})});
     out.push({lg,up:up.name,down:down.name,held:false,sc,tag});
