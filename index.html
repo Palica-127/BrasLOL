@@ -4775,9 +4775,9 @@ function faAIDay(){
   if(!winOpen()||Math.random()>.22)return;
   const mid=S.mgr&&S.mgr.tid!=null?S.mgr.tid:-1;
   const c=FA().filter(p=>p.r>=78&&!p.pc).sort((a,b)=>b.r-a.r).slice(0,3);if(!c.length)return;
-  const p=pick(c),w=S.teams.filter(t=>t.id!==mid&&!t.pl[p.role].pc&&t.pl[p.role].r<p.r-1&&!(p.lt===t.id&&p.fy===S.year));if(!w.length)return;
+  const p=pick(c),w=S.teams.filter(t=>t.id!==mid&&!t.pl[p.role].pc&&ngDone(t.pl[p.role])!==1&&t.pl[p.role].r<p.r-1&&!(p.lt===t.id&&p.fy===S.year));if(!w.length)return;
   const t=pick(w),out=t.pl[p.role];
-  FA().splice(FA().indexOf(p),1);delete p.fy;delete p.lt;p.ctr=1+Math.floor(Math.random()*3);t.pl[p.role]=p;pd(p.n).role=p.role;t.bn=t.bn||[];t.bn.push(out);
+  FA().splice(FA().indexOf(p),1);delete p.fy;delete p.lt;p.ctr=1+Math.floor(Math.random()*3);t.pl[p.role]=p;pd(p.n).role=p.role;t.bn=t.bn||[];t.bn.push(out);ngMark(p,1);
   const line=`${dTxt(S.day)}: ${t.name} contrata ${p.n}, que estava livre, para a vaga de ${RN[p.role]}; ${out.n} vai para o banco.`;
   S.tf=S.tf||[];S.tf.unshift({y:S.year,t:line});S.tf=S.tf.slice(0,40);
   if(p.r>=84)news(`${t.name} contrata ${p.n}, que estava sem clube.`);
@@ -4982,7 +4982,7 @@ function mgrBuy(name,price){
   /* o time vendedor é obrigado a contratar alguém no lugar */
   const nr=fillSlot(src.t,i).p;
   src.t.pl[i]=nr;const d=pd(nr.n);d.role=i;d.debut=S.year+1;
-  m.bench.push(p);pd(p.n).role=i;mCtr(p,3);
+  m.bench.push(p);pd(p.n).role=i;mCtr(p,3);ngMark(p,1);
   const pay=price!=null?price:c.net;m.cash=r1(m.cash-pay);
   mlog(m.cheat?`${S.year}: cheat: ${p.n} (${src.t.name}) para as reservas.`:`${S.year}: comprou ${p.n} (${src.t.name}) por ${fmtM(pay)}; ele foi para as reservas e o ${src.t.name} contratou ${nr.n}.`);
   msg=`${p.n} está nas suas reservas. Promova-o a titular quando quiser.`;
@@ -5015,7 +5015,7 @@ function mgrList(name){
   const m=S.mgr,f=mFind(name);if(!m||!f)return;
   m.listed=m.listed||{};
   if(m.listed[name]){delete m.listed[name];msg=`${name} saiu da lista de transferências.`}
-  else{m.listed[name]=r1(mvOf(f.p)*1.25);msg=`${name} está à venda por ${fmtM(m.listed[name])}. Os clubes farão ofertas durante a janela.`}
+  else{m.listed[name]=capP(f.p,r1(mvOf(f.p)*1.25));msg=`${name} está à venda por ${fmtM(m.listed[name])}. Os clubes farão ofertas durante a janela.`}
 }
 const faFee=p=>r1(mvOf(p)*.6*PM());
 function mgrSign(name,price){
@@ -5024,7 +5024,7 @@ function mgrSign(name,price){
   const k=FA().findIndex(p=>p.n===name);if(k<0){msg=`${name} não está mais livre.`;return}
   const p=FA()[k],fee=m.cheat?0:price!=null?price:faFee(p),from=p.lt!=null?T(p.lt):null;
   if(m.cash-fee<0){msg='Sem caixa';return}
-  FA().splice(k,1);delete p.fy;delete p.lt;p.f=0;p.d=0;p.bought=S.year;p.paid=fee;m.bench.push(p);mCtr(p,3);
+  FA().splice(k,1);delete p.fy;delete p.lt;p.f=0;p.d=0;p.bought=S.year;p.paid=fee;m.bench.push(p);mCtr(p,3);ngMark(p,1);
   const d=pd(p.n);d.role=p.role;d.ret=null;if(p.nat)d.nat=p.nat;
   m.cash=r1(m.cash-fee);
   mlog(`${S.year}: contratou ${p.n} (OVR ${p.r}), livre${from?` desde que saiu do ${from.name}`:''}; foi para as reservas.`);
@@ -5048,7 +5048,7 @@ function prospect(){
 }
 function mEnsure(){
   const m=S.mgr;if(!m)return;
-  m.acLv=m.acLv||1;m.ct=m.ct||0;m.bench=m.bench||[];m.loan=m.loan||[];m.offers=m.offers||[];lnMigrate(m);
+  m.acLv=m.acLv||1;m.ct=m.ct||0;m.bench=m.bench||[];m.loan=m.loan||[];m.offers=m.offers||[];lnMigrate(m);m.offers.forEach(o=>{const f=mFind(o.n);if(f)o.price=capP(f.p,o.price)});
   if(!m.acad){m.acad=[];for(let i=0;i<3;i++)m.acad.push(prospect())}
   /* saves antigos: a lista de livres tinha nomes inventados; troca pelos jogadores reais das academias e reservas */
   if(m.fa)delete m.fa;faSeed();
@@ -5073,7 +5073,9 @@ function mFind(n){
   i=m.acad.findIndex(p=>p.n===n);if(i>=0)return{k:'acad',i,p:m.acad[i]};
   return null;
 }
-const sellPrice=f=>{const v=r1(mvOf(f.p)*(f.k==='acad'?.6:f.k==='bench'?.85:.9));return f.p.bought===S.year&&f.p.paid!=null?Math.min(v,f.p.paid):v};
+/* agente livre contratado neste ano não é revendido por mais do que custou (senão seria dinheiro de graça): a proposta já aparece com esse teto */
+const capP=(p,v)=>p&&p.bought===S.year&&p.paid!=null?Math.min(v,p.paid):v;
+const sellPrice=f=>{const v=r1(mvOf(f.p)*(f.k==='acad'?.6:f.k==='bench'?.85:.9));return capP(f.p,v)};
 function mExtra(n){
   const m=S.mgr,t=mgrT();if(!m||!t)return null;
   const p=(m.bench||[]).concat(m.acad||[]).find(x=>x.n===n);
@@ -5122,12 +5124,12 @@ function mgrSell(name,price,buyerId){
   if(f.k==='pl'){rp=bestRep(f.p.role);if(!rp){msg='Sem reserva na posição';return false}}
   const p=f.p;
   if(price==null)price=sellPrice(f);
-  else if(p.bought===S.year&&p.paid!=null)price=Math.min(price,p.paid);
+  else price=capP(p,price);
   let buyer=buyerId!=null?S.teams[buyerId]:null;
   if(!buyer||buyer===t){const w=S.teams.filter(x=>x!==t&&x.pl[p.role].r<p.r);buyer=pick(w.length?w:S.teams.filter(x=>x!==t))}
   if(f.k==='pl'){dropFrom(rp);t.pl[f.i]=rp;pd(rp.n).role=rp.role}else dropFrom(p);
   const out=buyer.pl[p.role];
-  buyer.pl[p.role]=p;pd(p.n).role=p.role;
+  buyer.pl[p.role]=p;pd(p.n).role=p.role;ngMark(p,1);
   faRelease(out,buyer);
   m.cash=r1(m.cash+price);if(p.home&&price>=10)m.homeSale=true;
   m.offers=m.offers.filter(o=>o.n!==name);if(m.listed)delete m.listed[name];if(m.tp)delete m.tp[name];if(m.ta)delete m.ta[name];
@@ -5343,7 +5345,9 @@ function ngOffAct(k){
   if(k==='acc'){ngMe(`Aceitamos ${fmtM(o.price)}. Pode mandar o contrato.`);if(mgrSell(o.n,o.price,o.to)){ngThem('Perfeito, obrigado pela parceria!');ngEnd('done',`✔ ${o.n} vendido ao ${S.teams[o.to].name} por ${fmtM(o.price)}.`)}else{ngSys(msg||'Não foi possível concluir a venda.');ngOffOpts()}return}
   if(k==='rej'){ngMe(ngP(`Obrigado, mas o ${o.n} não está à venda.`,'Vamos recusar. Ele fica com a gente.'));m.offers.splice(i,1);ngThem('Entendido. Fica o contato.');ngEnd('fail');return}
   if(k==='up'){
-    N.up=1;const np=r1(o.price*1.15);ngMe(`Por menos de ${fmtM(np)} não liberamos o ${o.n}.`);
+    N.up=1;const fp=mFind(o.n).p;
+    if(capP(fp,Infinity)<=o.price){ngMe(`Queremos mais pelo ${o.n}.`);ngThem(`Você contratou o ${o.n} neste ano por ${fmtM(fp.paid)}; não pagamos mais do que isso. A oferta segue em ${fmtM(o.price)}.`);ngOffOpts();return}
+    const np=capP(fp,r1(o.price*1.15));ngMe(`Por menos de ${fmtM(np)} não liberamos o ${o.n}.`);
     const r=Math.random(),pr=o.price<mvOf(mFind(o.n).p)*1.25?.6:.4;
     if(r<pr){o.price=np;N.ask=np;ngThem(ngP(`Conversamos aqui e chegamos aos ${fmtM(np)}.`,`Tudo bem, ${fmtM(np)} então.`));ngOffOpts()}
     else if(r<pr+.25){ngThem(`Não temos como subir. A oferta segue em ${fmtM(o.price)}.`);ngOffOpts()}
@@ -10591,10 +10595,10 @@ function slqAIDay(){
     const reg=id.replace(/\d+$/,''),x=slqP(reg,+id.slice(reg.length)),t=S.teams.find(z=>z.id===it.t);delete q.int[id];
     if(!x.ok||!t||t.id===mt)return;
     const sw=q.sc[id]!=null?q.sc[id]:slqSw(),r=clamp(x.r+sw,60,95),old=t.pl[x.role];
-    if(old.pc||old.r>=r)return;
+    if(old.pc||ngDone(old)===1||old.r>=r)return;
     const p={n:x.n,role:x.role,r,age:x.age,pot:Math.max(r,x.pot),f:0,d:0,nat:x.nat,slq:x.id};
     S.pdb[x.n]={role:x.role,debut:S.year,ret:null,seasons:[],tl:[],nat:x.nat};
-    t.pl[x.role]=p;t.bn=t.bn||[];t.bn.push(old);pd(old.n).role=x.role;
+    t.pl[x.role]=p;t.bn=t.bn||[];t.bn.push(old);ngMark(p,1);pd(old.n).role=x.role;
     q.out[id]=S.year;q.by[id]=t.id;
     const line=`${dTxt(d)}: ${t.name} tira ${x.n} da Solo Queue (${x.srv} #${x.rk}) para a vaga de ${RN[x.role]}; ${old.n} vai para o banco.`;
     S.tf=S.tf||[];S.tf.unshift({y:S.year,t:line});S.tf=S.tf.slice(0,40);
@@ -10603,7 +10607,7 @@ function slqAIDay(){
   if(Object.keys(q.int).length>=3||Math.random()>.14)return;
   const av=slqList().filter(x=>x.ok&&!x.int);if(!av.length)return;
   const x=pick(av);
-  const cand=S.teams.filter(t=>t.id!==mt&&!t.pl[x.role].pc&&t.pl[x.role].r<x.r-1);if(!cand.length)return;
+  const cand=S.teams.filter(t=>t.id!==mt&&!t.pl[x.role].pc&&ngDone(t.pl[x.role])!==1&&t.pl[x.role].r<x.r-1);if(!cand.length)return;
   const home=cand.filter(t=>t.lg===SLQL[x.reg]),t=pick(home.length&&Math.random()<.7?home:cand);
   q.int[x.id]={t:t.id,d:d+2+Math.floor(Math.random()*3),y:S.year};
   if(S.mgr&&mgrT())news(`${t.name} está de olho em ${x.n}, da Solo Queue ${x.srv}.`);
@@ -10949,9 +10953,15 @@ function ageDelta(p){
 }
 /* mercado vivo: na janela de transferências, os clubes corrigem a posição mais fraca (quanto mais defasada, maior a chance), comprando de outros clubes, de reservas ou da D2 */
 /* venda de um titular: o vendedor recebe o jogador do comprador e, se perdeu qualidade, passa a PROCURAR um substituto de nivel parecido (a necessidade e atendida pelo mercado diario) */
+/* quem acabou de trocar de clube não é negociado de novo na mesma janela. 1 = foi contratado; 2 = foi na troca (não pode ser contratado, mas ainda pode entrar em outra troca).
+   Janelas: 'a' = virada do ano até o Split 1; 'b' = a do meio do ano */
+const ngKey=()=>S.phase>PHI('s3')?(S.year+1)+'a':S.phase===0?S.year+'a':S.year+'b';
+const ngS=()=>{const k=ngKey();return S.ngw&&S.ngw.k===k?S.ngw:(S.ngw={k,p:{}})};
+const ngMark=(p,v)=>{const o=ngS().p;if(o[p.n]!==1)o[p.n]=v};
+const ngDone=p=>ngS().p[p.n]||0;
 function starSale(seller,buyer,i,keepTeamOrder){
   const out=seller.pl[i],back=buyer.pl[i];
-  seller.pl[i]=back;buyer.pl[i]=out;pd(out.n).role=i;pd(back.n).role=i;
+  seller.pl[i]=back;buyer.pl[i]=out;pd(out.n).role=i;pd(back.n).role=i;ngMark(out,1);ngMark(back,2);
   if(out.r-back.r>=4)setNeed(seller,i,out.r-2,out.n);
 }
 function setNeed(t,i,target,star,depth){
@@ -10970,7 +10980,7 @@ function aiMarketDay(){
   else{
     const gaps=S.teams.filter(t=>t.id!==mt).map(t=>{
       const avg=t.pl.reduce((a,p)=>a+p.r,0)/5;let bi=-1,bg=0;
-      t.pl.forEach((p,j)=>{if(p.pc)return;const gp=Math.max(0,avg+1-p.r)+Math.max(0,78-p.r)*.5;if(gp>bg){bg=gp;bi=j}});
+      t.pl.forEach((p,j)=>{if(p.pc||ngDone(p)===1)return;const gp=Math.max(0,avg+1-p.r)+Math.max(0,78-p.r)*.5;if(gp>bg){bg=gp;bi=j}});
       return{t,i:bi,g:bg};
     }).filter(x=>x.i>=0&&x.g>=2);
     if(!gaps.length)return;
@@ -10982,10 +10992,10 @@ function aiMarketDay(){
   const lo=nd?Math.max(cur.r+2,nd.target-3):cur.r+2,hi=nd?nd.target+4:cur.r+4;
   S.teams.forEach(x=>{
     if(x===buyer||x.id===mt)return;
-    const p=x.pl[i];if(!p.pc&&!p.ln&&p.r>=lo&&p.r<=hi&&(nd||p.r<90))c.push({k:'t',x,p});
-    (x.bn||[]).forEach((b,j)=>{if(b.role===i&&!b.pc&&!b.ln&&b.r>=lo)c.push({k:'b',x,p:b,j})});
+    const p=x.pl[i];if(!p.pc&&!p.ln&&!ngDone(p)&&p.r>=lo&&p.r<=hi&&(nd||p.r<90))c.push({k:'t',x,p});
+    (x.bn||[]).forEach((b,j)=>{if(b.role===i&&!b.pc&&!b.ln&&!ngDone(b)&&b.r>=lo)c.push({k:'b',x,p:b,j})});
   });
-  D2L().forEach(d=>{if(d.id===mt+100)return;d.pl.forEach((p,j)=>{if(p.role===i&&!p.pc&&p.r>=lo)c.push({k:'d',x:d,p,j})})});
+  D2L().forEach(d=>{if(d.id===mt+100)return;d.pl.forEach((p,j)=>{if(p.role===i&&!p.pc&&!ngDone(p)&&p.r>=lo)c.push({k:'d',x:d,p,j})})});
   FA().forEach(p=>{if(p.role===i&&!p.pc&&p.r>=lo&&(nd||p.r<=hi+2))c.push({k:'f',p})});
   if(nd&&!c.length){nd.tries=(nd.tries||0)+1;if(nd.tries>6)nd.target-=2;return}
   if(!c.length)return;
@@ -10995,7 +11005,7 @@ function aiMarketDay(){
   else if(z.k==='b'){z.x.bn[z.j]=cur;buyer.pl[i]=p}
   else if(z.k==='f'){FA().splice(FA().indexOf(p),1);delete p.fy;delete p.lt;p.ctr=1+Math.floor(Math.random()*3);buyer.pl[i]=p;buyer.bn=buyer.bn||[];buyer.bn.push(cur)}
   else{z.x.pl[z.j]=cur;buyer.pl[i]=p}
-  pd(p.n).role=i;pd(cur.n).role=i;
+  pd(p.n).role=i;pd(cur.n).role=i;ngMark(p,1);if(z.k!=='f')ngMark(cur,2);
   const how=z.k==='f'?'livre no mercado':z.k==='b'?`reserva do ${z.x.name}`:z.k==='d'?`D2 (${z.x.name})`:z.x.name,line=`${dTxt(S.day)}: ${buyer.name} contrata ${p.n} (${how}) para a vaga de ${RN[i]||'titular'}; ${cur.n} sai.`;
   S.tf.unshift({y:S.year,t:line});S.tf=S.tf.slice(0,40);
   const mine=pcT();
@@ -11006,7 +11016,7 @@ function aiTransfers(){
   S.tf=S.tf||[];
   for(let k=0;k<n;k++){
     const buyer=pick(S.teams.filter(t=>t.id!==mt)),c=[];
-    S.teams.forEach(x=>{if(x===buyer||x.id===mt)return;x.pl.forEach(p=>{const cur=buyer.pl[p.role];if(p.r>cur.r&&p.r-cur.r<=6&&!p.pc&&!cur.pc)c.push({x,p})})});
+    S.teams.forEach(x=>{if(x===buyer||x.id===mt)return;x.pl.forEach(p=>{const cur=buyer.pl[p.role];if(p.r>cur.r&&p.r-cur.r<=6&&!p.pc&&!cur.pc&&!ngDone(p)&&!ngDone(cur))c.push({x,p})})});
     if(!c.length)continue;
     const z=pick(c),p=z.p,i=p.role,old=buyer.pl[i];
     starSale(z.x,buyer,i,true);
@@ -11077,9 +11087,9 @@ function nextSeason(){
     off.push(`${p.n} (${t.name}) se aposentou aos ${p.age} anos.`);pd(p.n).ret=S.year;coFromPlayer(p,t);return false})});
   for(let k=0;k<8;k++){
     const all=S.teams.flatMap(t=>t.pl.map((p,i)=>({t,p,i})));
-    const A=pick(all.filter(x=>x.p.r>=80&&!x.p.pc&&x.t.id!==mid&&!moved.has(x.p.n)));
+    const A=pick(all.filter(x=>x.p.r>=80&&!x.p.pc&&x.t.id!==mid&&!moved.has(x.p.n)&&!ngDone(x.p)));
     if(!A)break;
-    const B=pick(all.filter(x=>x.t!==A.t&&x.t.id!==mid&&x.i===A.i&&!x.p.pc&&!moved.has(x.p.n)));
+    const B=pick(all.filter(x=>x.t!==A.t&&x.t.id!==mid&&x.i===A.i&&!x.p.pc&&!moved.has(x.p.n)&&!ngDone(x.p)));
     if(!B)continue;
     starSale(A.t,B.t,A.i);moved.add(A.p.n);moved.add(B.p.n);
     off.push(`${A.p.n} vai de ${A.t.name} para ${B.t.name}; ${A.t.name} recebe ${B.p.n} e procura um substituto à altura.`);
@@ -11193,14 +11203,14 @@ function dayOffer(){
     const n=pick(L),f=mFind(n),ask=m.listed[n],v=mvOf(f.p),over=ask/v-1.05;
     if(over>0&&Math.random()<Math.min(.85,over*1.6))return;
     const w=S.teams.filter(x=>x!==t&&x.pl[f.p.role].r<f.p.r),buyer=pick(w.length?w:S.teams.filter(x=>x!==t));
-    const price=r1(Math.min(ask,v*1.6)*(.8+Math.random()*.3));
+    const price=capP(f.p,r1(Math.min(ask,v*1.6)*(.8+Math.random()*.3)));
     m.offers.push({n,to:buyer.id,price});MAILSEQ++;mlog(`${dTxt(S.day)}: ${buyer.name} oferece ${fmtM(price)} por ${n}, que está na lista.`);return;
   }
-  const cand=t.pl.concat(m.bench,m.acad).filter(p=>!m.offers.some(o=>o.n===p.n));
+  const cand=t.pl.concat(m.bench,m.acad).filter(p=>!m.offers.some(o=>o.n===p.n)&&!ngDone(p));
   if(!cand.length)return;
   const p=pick(cand),f=mFind(p.n);if(!f)return;
   const w=S.teams.filter(x=>x!==t&&x.pl[p.role].r<p.r),buyer=pick(w.length?w:S.teams.filter(x=>x!==t));
-  const price=r1(mvOf(p)*(1.1+Math.random()*.4)*(f.k==='acad'?.85:1));
+  const price=capP(p,r1(mvOf(p)*(1.1+Math.random()*.4)*(f.k==='acad'?.85:1)));
   m.offers.push({n:p.n,to:buyer.id,price});MAILSEQ++;
   mlog(`${dTxt(S.day)}: ${buyer.name} oferece ${fmtM(price)} por ${p.n}.`);
 }
