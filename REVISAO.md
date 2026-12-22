@@ -2,7 +2,7 @@
 
 Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, `[~]` corrigido e falta testar, `[x]` corrigido e testado, `[?]` depende do dono.
 
-**Situação:** código revisado com 29 carreiras simuladas (cerca de 515 temporadas): nenhuma travou, deu número inválido ou deixou elenco incompleto. O maior risco é perder a carreira salva. Teste no navegador em andamento; nada corrigido ainda. As linhas são do `index.html` antes das correções.
+**Situação:** código revisado com 29 carreiras simuladas (cerca de 515 temporadas): nenhuma travou, deu número inválido ou deixou elenco incompleto. O maior risco é perder a carreira salva. Jogo testado no navegador (1440 e 390), com mais de cinco temporadas em cada modo, sem travar. Correções em andamento. As linhas são do `index.html` antes das correções.
 
 ## Graves
 
@@ -38,6 +38,35 @@ Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, 
 - [ ] **L5.** Nome de jogador aceita "|", que o código usa como separador. `pcCreate` 9003
 - [ ] **L6.** Código que nunca roda. 11084
 
+## Navegador
+
+O teste confirmou G1, G4, M3, M6 e M9 na tela.
+
+### Médios
+
+- [ ] **N1.** "Simular o resto do split" não avança a data: sobram dois meses vazios. `spAll`, perto de 13312
+- [ ] **N2.** Fim da série mostra o placar invertido: "0–2 · vitória". 8868, 8892, 8893
+- [?] **N3.** Recarregar no meio da série recomeça do zero (proposital, segundo o LEIA-ME; P7).
+- [ ] **N4.** Nomes somem na partida ao vivo quando aparece a etiqueta dourada. 1775
+- [ ] **N5.** Chaveamentos ilegíveis no celular (nomes com 6 px). `fitBrackets`
+- [?] **N6.** Partida ao vivo com poucas assistências e dano muito baixo para alguns jogadores. Conferir se é conta ou só exibição.
+
+### Leves
+
+- [ ] **N7.** "0 Worldsis" no legado do técnico. 10422, 12565
+- [ ] **N8.** Amistoso aparece como "Worlds · Quartas". 8880
+- [ ] **N9.** Falta a bandeira da Venezuela (`flags/ve.svg`).
+- [ ] **N10.** Draft: "Vantagem de estilo para você" ao lado de um número negativo. 7174
+- [ ] **N11.** Alvos pequenos para o dedo; aviso "Carreira criada" em dobro; foco do teclado se perde; "Confirmar" sem dizer que apaga.
+
+### Visual
+
+- [ ] **N12.** Celular: escudo em cima do nome em Elencos; etiquetas saindo da ficha; nomes quebrados em Jogar.
+- [ ] **N13.** Computador: nome do jogador em destaque em cima da camisa; nomes cortados no chaveamento; muito espaço vazio em Conquistas, Hall da Fama e Criar jogador.
+- [ ] **N14.** Textos misturados ("Split 1" e "Etapa 1", Winner, Loser) e botão principal do draft branco em vez de dourado.
+
+Não testado: celular de verdade, som, envio de foto, PDF, mercado até o fim e Copa comandando uma seleção.
+
 ## Sugestões grandes (não serão feitas agora)
 
 - Resumir temporadas antigas para o save parar de crescer.
@@ -52,3 +81,5 @@ Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, 
 - **P4.** Um jogador criado que não faz nada deve ficar a carreira toda no clube inicial?
 - **P5.** O mundo deve ficar mais parelho com os anos, ou as potências devem durar?
 - **P6.** Terminar o ano no vermelho deve ter consequência maior?
+- **P7.** Ao recarregar no meio de uma série, o jogo deve continuar do mapa seguinte, com o placar guardado?
+- **P8.** A partida ao vivo deve ter botão de pausa? Hoje só há velocidades.
