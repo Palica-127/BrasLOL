@@ -1772,7 +1772,10 @@ img{-webkit-user-drag:none}
 
 /* recompensas (bounties) */
 .bcnm .bcbt{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:0 6px 0 4px;border-radius:999px;font:800 11px/16px var(--d);font-style:normal;color:#2b1d00;background:linear-gradient(180deg,#ffe58a,#f0b429);vertical-align:1px}.bcnm .bcbt .bci{width:11px;height:11px;color:#7a4b00}
-.bcnm b{display:inline-block;vertical-align:middle;max-width:calc(100% - 64px)}.bcnm b.nfull{display:block;max-width:100%}
+.bcnm{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:center}.bcnm b,.bcnm .hp{grid-column:1/-1;min-width:0}
+/* a recompensa fica na linha da barra de vida: o nome usa a largura toda */
+.bcnm .bcbt{margin:1px 0 0;font:800 10px/13px var(--d)}.bcnm .bcbt+.hp{grid-column:2;margin-top:0}
+.bcp.r .bcnm:has(.bcbt){grid-template-columns:minmax(0,1fr) auto}.bcp.r .bcnm .bcbt{grid-column:2;grid-row:2}.bcp.r .bcnm .bcbt+.hp{grid-column:1;grid-row:2}
 .lvmap .dt.bt .dg{filter:drop-shadow(0 0 1.1px #ffd166) drop-shadow(0 0 .6px #ffd166)}
 .lvmap .pit.bty circle{stroke:#ffd166;stroke-width:.9;animation:btyp 1.4s ease-in-out infinite}@keyframes btyp{50%{stroke-opacity:.35}}
 .obt{display:inline-flex;align-items:center;gap:3px;margin-right:4px;padding:1px 8px 1px 5px;border-radius:999px;font:800 12px/16px var(--d);color:#2b1d00;background:linear-gradient(180deg,#ffe58a,#f0b429)}.obt .bci{width:12px;height:12px;color:#7a4b00}.obt.w{opacity:.8;background:rgba(255,226,122,.18);color:#ffe27a}.obt.w .bci{color:#ffe27a}
@@ -2992,6 +2995,13 @@ details.pn>summary{color:var(--t1)}
   .trh .tbtn{width:40px;min-height:40px;padding:0;font-size:0;letter-spacing:0}
   .trh .tbtn::after{content:'▾';font-size:16px;line-height:1}
   .trh .tbtn[aria-expanded="true"]::after{content:'▴'}
+}
+/* celular: alvos do tamanho do dedo (o botão do país cresce só na área de toque) */
+@media (max-width:760px){
+  .ttl .tbtn{min-height:50px;font-size:16px;padding:8px 14px}
+  .sset .pill,.topt .pill{min-height:40px}.sgb{min-height:44px}.scol .mini,.svb .ghost{min-height:44px}
+  .nat[data-act]{position:relative}.nat[data-act]::after{content:'';position:absolute;inset:-9px -5px}
+  .pmX{min-width:40px;min-height:40px}
 }
 </style>
 
@@ -9814,7 +9824,7 @@ function titleHTML(){
     <button class="tbtn${used.length?'':' pri'}" data-act="ttlGo" data-v="new">Novo jogo</button><button class="tbtn" data-act="ttlGo" data-v="opt">Opções</button></div>
     <p class="tfoot">Simulador independente, sem vínculo com a Riot Games.</p>`;
   }
-  return `${ttlBg()}<main class="ttl"><div class="tbox">${msg?`<div class="msg" role="status">${esc(msg)}</div>`:''}${unsHTML()}${badHTML()}${body}</div></main>`;
+  return `${ttlBg()}<main class="ttl"><div class="tbox">${msg&&!(UNS&&/Não foi possível salvar/.test(msg))?`<div class="msg" role="status">${esc(msg)}</div>`:''}${unsHTML()}${badHTML()}${body}</div></main>`;
 }
 function ttlEnter(i,t){startMark(i);TITLE=null;ttlAsk=-1;tab=t||'season';menuV='home';menuAsk=null;prof=null;pstack=[];askReset=false;askEnd=false;cele=null;lastPlayed=null;mgrView='inicio';dHof=null;selYear=null;msg=''}
 function ttlNewGame(i){
@@ -13407,7 +13417,10 @@ function applyTheme(){
 /* brackets do menu Jogar: reduzidas para caber inteiras na largura do quadro, sem rolagem lateral */
 function fitBrackets(){
   try{document.querySelectorAll('.dtop .pbw,.pbs .pbw').forEach(w=>{
-    const k=w.firstElementChild;if(!k)return;k.style.zoom='';w.style.overflowX='hidden';
+    const k=w.firstElementChild;if(!k)return;k.style.zoom='';
+    /* celular: tamanho legível, com rolagem dentro do quadro; computador: encolhe para caber inteira */
+    if(window.innerWidth<=760){w.style.overflowX='auto';w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-label','Chaveamento: arraste para o lado para ver tudo');return}
+    w.style.overflowX='hidden';
     const cw=parseFloat(k.style.width)||k.scrollWidth,av=w.clientWidth;
     if(av>0&&cw>av)k.style.zoom=(av/cw).toFixed(3);
   })}catch(e){}
@@ -13416,18 +13429,24 @@ window.addEventListener('resize',fitBrackets);document.addEventListener('toggle'
 let toastM='',toastT=0;
 /* idade da mensagem atual: o toast não recomeça a animação quando a tela redesenha (ex.: draft da IA a cada 750 ms) */
 const toastAge=()=>{if(msg!==toastM){toastM=msg;toastT=Date.now()}return Math.min(3300,Date.now()-toastT)};
+/* a tela é redesenhada inteira a cada ação: guarda e devolve a rolagem das chaves e o botão que estava com o foco do teclado */
+function brkScroll(v){try{const L=[...document.querySelectorAll('#app .pbw')];if(!v)return L.map(x=>x.scrollLeft);if(v.length===L.length)L.forEach((x,i)=>{if(v[i])x.scrollLeft=v[i]})}catch(e){}}
+const actEls=(a,v)=>[...document.querySelectorAll('#app [data-act]')].filter(x=>x.dataset.act===a&&(x.dataset.v||'')===v);
+function focusKey(){try{const f=document.activeElement;if(!f||!f.dataset||!f.dataset.act)return null;const a=f.dataset.act,v=f.dataset.v||'';return{a,v,i:actEls(a,v).indexOf(f)}}catch(e){return null}}
+function focusBack(k){if(!k)return;try{const L=actEls(k.a,k.v),f=L[k.i]||L[0];if(f)f.focus({preventScroll:true})}catch(e){}}
 function render(){
   applyTheme();
   bgArt();
   fixNat();
   try{document.body.classList.toggle('ttlon',!!TITLE)}catch(e){}
-  if(TITLE){const a=document.querySelector('#app');a.className='';a.innerHTML=DEFS+titleHTML()+(STALE?staleHTML():'');return}
+  if(TITLE){const a=document.querySelector('#app'),fk=focusKey();a.className='';a.innerHTML=DEFS+titleHTML()+(STALE?staleHTML():'');focusBack(fk);return}
   const v={season:vSeason,bola:vBola,hof:vHof,teams:vTeams,set:vSet,prof:vProf,mgr:vMgr,menu:vMenu,pc:vPc,meta:vMeta,events:()=>`<div class="evx">${vEvents()}</div>`}[tab]();
   const ap=document.querySelector('#app');ap.className='wrap'+(animNext?' enter':'');animNext=false;
   if(LOAD&&Date.now()-LOAD.t0>LDMS+1500){setTimeout(ldEnd,0)}
   let fz=null;try{const f=document.activeElement;if(f&&f.id&&/^(dv-q)$/.test(f.id))fz={id:f.id,a:f.selectionStart,b:f.selectionEnd,st:f.scrollTop}}catch(e){}
-  ap.innerHTML=DEFS+header()+unsHTML()+v+nav()+(msg&&tab!=='mgr'&&tab!=='set'&&tab!=='menu'?`<div class="toast${/^⚠|Não |não foi|Dê /.test(msg)?' err':''}" role="status" style="animation-delay:-${toastAge()}ms">${esc(msg)}</div>`:'')+(DV?vDraft():'')+(LV&&!(DV&&DV.lv)?vLive():'')+(LOAD?vLoad():'')+(NGO?negoHTML():PHO?phoneHTML():'')+(STALE?staleHTML():'');
-  fitBrackets();
+  const bs=brkScroll(),fk=focusKey();
+  ap.innerHTML=DEFS+header()+unsHTML()+v+nav()+(msg&&tab!=='mgr'&&tab!=='set'&&tab!=='menu'&&!(tab==='pc'&&S.pc)?`<div class="toast${/^⚠|Não |não foi|Dê /.test(msg)?' err':''}" role="status" style="animation-delay:-${toastAge()}ms">${esc(msg)}</div>`:'')+(DV?vDraft():'')+(LV&&!(DV&&DV.lv)?vLive():'')+(LOAD?vLoad():'')+(NGO?negoHTML():PHO?phoneHTML():'')+(STALE?staleHTML():'');
+  fitBrackets();brkScroll(bs);focusBack(fk);
   if(fz)try{const f=document.getElementById(fz.id);if(f){f.focus();f.setSelectionRange(fz.a,fz.b);f.scrollTop=fz.st}}catch(e){}
   try{const c=document.querySelector('.ngchat');if(c)c.scrollTop=c.scrollHeight}catch(e){}
   /* abas roláveis da Gestão (celular): mantém a aba ativa à vista depois de redesenhar */
