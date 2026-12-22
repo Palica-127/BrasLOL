@@ -11193,6 +11193,12 @@ function phDay(i,live){
   if(p.k==='sw')return SWD[i-PHASES.findIndex(x=>x.k==='sw')]||297;
   return CAL[p.k]||365;
 }
+/* simular em bloco: os dias passam um a um, como no calendário (energia, mercado, mensagens), até o dia do jogo */
+function simTo(d){while(S.day<d){S.day++;dayTick();cevTick();sqTick()}}
+function simStep(){
+  cevL().forEach(e=>{if(e.st===0&&S.day>=CEVT[e.id].d0-1)cevSkip(e.id)});
+  simTo(evDay());step();
+}
 function evDay(){fixPhase();return phDay(S.phase,true)}
 const dayNow=()=>{if(S.day==null)S.day=S.phase===0?1:S.phase===PHI('s3')?185:evDay();return S.day};
 const daysLeft=()=>evDay()-dayNow();
@@ -12100,7 +12106,7 @@ function cleanBk(o){
 /* fecha partidas, draft, negociação e cronômetros da carreira que está saindo */
 function closeAll(){
   try{lvStop();clearTimeout(DVT);clearTimeout(LOADT);autoStop()}catch(e){}
-  DV=null;DVT=null;LV=null;LOAD=null;LOADT=null;NGO=null;PHO=null;evM=null;BKO=null;askSlot=-1;T10C=null;
+  DV=null;DVT=null;LV=null;LOAD=null;LOADT=null;NGO=null;PHO=null;evM=null;BKO=null;askSlot=-1;askAll=false;T10C=null;
   tab='season';menuV='home';menuAsk=null;prof=null;pstack=[];askReset=false;askEnd=false;cele=null;lastPlayed=null;mgrView='inicio';dHof=null;selYear=null;detT='';detS='';dBackup='';
 }
 /* o que está na memória pode ser deixado para trás? só se já estiver gravado */
@@ -12179,7 +12185,9 @@ function fixLPL(){
   fixComp();
   if(S.teams.some(t=>t.name==='Oh My God'||t.name==='Ultra Prime')&&!S.mgr&&S.year===2026&&S.phase===0){const o=S.opt;freshGame();if(o)S.opt=o}
 }
-let askSlot=-1;
+let askSlot=-1,askAll=false;
+/* quanto tempo de jogo o atalho pula */
+const allTxt=()=>{const n=Math.round((CAL.aw-S.day)/30);return n>=1?` (cerca de ${n} ${n===1?'mês':'meses'})`:''};
 const sndOn=()=>!(S&&S.opt&&S.opt.snd===0);
 let AC=null;
 function tone(f,d,t0,type,v){
@@ -12548,7 +12556,7 @@ function hubHTML(cur,sideH,underH){
   const m=heroMatch();
   const rec=PHASES[S.phase]&&PHASES[S.phase].k==='sw'&&S.season.wc&&S.season.wc.rec;
   const side=t=>`<div class="tm"><span class="crw">${crest(t,'lg')}${stdPos(t)}</span>${liveSeed(t)}<b${grAd(t)?' class="grn"':''}>${esc(t.name)}</b>${t.fm?`<span class="fm">${[...t.fm].map(c=>`<i class="${c==='V'?'w':'l'}"></i>`).join('')}</span>`:''}<small>${stdRec(t)?stdRec(t)+' · ':''}OVR ${Math.round(baseOvr(t))}</small></div>`;
-  let h=`<div class="hub${hj?' hj':''}"><div class="hh"><div><small class="k">${dWk(td)} · temporada ${S.year}</small><b class="num">${x.d} ${MESF[x.m]}</b><small class="k hdt">${dFull(td)} · dia ${td} de 365</small></div><div class="hact">${cur?`<button class="ghost" data-act="all">${cur.g===5?'Simular o resto da Copa':'Pular para o Melhor Jogador do Ano'}</button>`:''}${(mgrT()||pcAct())?`<button class="ghost mailb" data-act="phone">📱 Celular${phN()?` <span class="mbd">${phN()}</span>`:''}</button>`:''}</div></div>`;
+  let h=`<div class="hub${hj?' hj':''}"><div class="hh"><div><small class="k">${dWk(td)} · temporada ${S.year}</small><b class="num">${x.d} ${MESF[x.m]}</b><small class="k hdt">${dFull(td)} · dia ${td} de 365</small></div><div class="hact">${cur?(askAll&&cur.g<7?`<button class="ghost danger" data-act="all">Confirmar: simular até a premiação do ano${allTxt()}</button><button class="ghost" data-act="allNo">Cancelar</button>`:`<button class="ghost" data-act="all">${cur.g===7?'Simular o resto da Copa':'Pular para o Melhor Jogador do Ano'}</button>`):''}${(mgrT()||pcAct())?`<button class="ghost mailb" data-act="phone">📱 Celular${phN()?` <span class="mbd">${phN()}</span>`:''}</button>`:''}</div></div>`;
   const evx=evNow();
   if(evx)h+='<div class="hcol">'+evHeroHTML(evx,side);else{
   h+=`<div class="hcol"><section class="hero2"><small class="k">${left<=0?'Hoje':'Próximo'} · ${esc(nm)}</small>`;
@@ -13445,6 +13453,7 @@ function act(a,v){
 function act0(a,v){
   /* outra aba tem a versão mais nova: aqui só dá para abrir a versão nova ou baixar a desta aba */
   if(STALE&&!['stLoad','dlBk'].includes(a)){render();return}
+  if(a!=='all')askAll=false;
   msg='';OPTA=/^(snd|flags|liveOpt|kmOpt|draftOpt|rnd|dif)$/.test(a);
   if(AUTO&&a!=='auto')autoStop();
   if(['tab','player','team','lteam','nation','back','step','all','mgrView','menuGo','metaV','ttlGo','pcView'].includes(a))animNext=true;
@@ -13483,7 +13492,17 @@ function act0(a,v){
   else if(a==='dayTo'){advDay(999);save()}
   else if(a==='auto'){autoToggle()}
   else if(a==='fl'){S.opt=S.opt||{};S.opt.fl=v;save()}
-  else if(a==='all'){const c5=PHASES[S.phase]&&PHASES[S.phase].g===7;CUPSIM=1;try{let n=0,st=0,ph=S.phase,yr=S.year;while(S.phase<PHASES.length&&(c5||PHASES[S.phase].g<7)&&n++<400){step();if(S.phase===ph&&S.year===yr){if(++st>3)break}else{st=0;ph=S.phase;yr=S.year}}}finally{CUPSIM=0}lastPlayed=null;S.day=evDay();tab='bola';save();top=true}
+  else if(a==='all'){
+    const c5=PHASES[S.phase]&&PHASES[S.phase].g===7;
+    /* fora da Copa são meses de jogo: pede confirmação */
+    if(!c5&&!askAll)askAll=true;
+    else{
+      askAll=false;CUPSIM=1;
+      try{let n=0;const yr=S.year;while(S.phase<PHASES.length&&S.year===yr&&(c5||PHASES[S.phase].g<7)&&n++<900)simStep()}finally{CUPSIM=0}
+      lastPlayed=null;tab='bola';save();top=true;
+    }
+  }
+  else if(a==='allNo'){askAll=false}
   else if(a==='year'){selYear=+v}
   else if(a==='brk'){brkO[v]=!brkO[v];detOpen=true}
   else if(a==='dtab'){detT=v;detOpen=true;lastPlayed=null}
@@ -13572,8 +13591,8 @@ function act0(a,v){
   else if(a==='flags'){S.opt=S.opt||{};S.opt.flags=v==='1';save()}
   else if(a==='cards'){S.opt=S.opt||{};S.opt.cards=v==='classica'?'classica':'foto';save()}
   else if(a==='spPick'){plPick(+v);save()}
-  else if(a==='spRR'){while(S.season.sp&&S.season.sp.stage==='rr')spStep();save();top=true}
-  else if(a==='spAll'){const ph=S.phase;let g2=0;CUPSIM=1;try{while(S.phase===ph&&g2++<400)step()}finally{CUPSIM=0}save();top=true}
+  else if(a==='spRR'){let g2=0;while(S.season.sp&&S.season.sp.stage==='rr'&&g2++<99)simStep();save();top=true}
+  else if(a==='spAll'){const ph=S.phase;let g2=0;CUPSIM=1;try{while(S.phase===ph&&g2++<400)simStep()}finally{CUPSIM=0}save();top=true}
   else if(a==='mgrView'){mgrView=v}
   else if(a==='mghT'){mghOpen=!mghOpen}
   else if(a==='phone'){PHO=PHO?null:{app:'home'}}else if(a==='cevInv'){PHO=null;NGO=null;detT='';detS='';tab=v;prof=null;pstack=[];top=true}
