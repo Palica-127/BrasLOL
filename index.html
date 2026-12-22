@@ -2791,6 +2791,8 @@ details.pn>summary{color:var(--t1)}
 .bcmapw{position:relative}
 /* menu: botão desativado não fica com cara de ativo (a animação de entrada sobrescrevia a opacidade) */
 .tbtn[disabled]{animation:none;opacity:.38}
+.svw{display:block;border-left-color:var(--gold);text-align:left;line-height:1.5}.svw.err{border-left-color:var(--bad)}.svb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.svf{color:var(--gold)}
+.svo{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(6,8,20,.82)}.svm{max-width:520px;padding:24px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}.svm h2{margin:0 0 10px;font-size:22px}.svm p{margin:0 0 12px;font-size:15px;line-height:1.5}.svm .play{font-size:17px;padding:14px}.svm .ghost{width:100%}
 .toast.err{border-color:var(--bad);box-shadow:0 6px 24px rgba(0,0,0,.5),inset 3px 0 0 var(--bad)}
 /* draft: lock-in do pick (arte sobe com flash) e do ban (cinza com risco vermelho) */
 .dfpl.lock img{animation:dflock .65s var(--ease) both}
@@ -3231,12 +3233,32 @@ function newState(){
   }
   return{cv:2,ewcV:1,year:2026,phase:0,teams,hof:{},pdb,hist:[],pre:[],season:freshSeason(),mv:{},off:[]};
 }
-function load(){try{const j=localStorage.getItem(KEY);return j?JSON.parse(j):null}catch(e){return null}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){msg='⚠ Não foi possível salvar (armazenamento cheio ou bloqueado). Baixe um backup nos Ajustes para não perder o progresso.';return false}}
-let S=load();
-/* slots já iniciados pelo menu inicial; na primeira execução desta versão, saves antigos contam como iniciados */
+/* ---------- gravação ----------
+   Regra: nunca perder carreira. Cada gravação leva um número e a marca da aba (_sv e _tab, no começo do texto); a "assinatura" do que está
+   no espaço diz se outra aba gravou depois desta. HAS = a carreira aberta pertence a um espaço; UNS = há progresso que não coube no
+   navegador; STALE = outra aba gravou uma versão mais nova (esta não grava mais por cima). */
+const TAB=Date.now().toString(36)+(typeof performance!=='undefined'?Math.floor(performance.now()*1000%1e6).toString(36):'');
+let SVN=0,SIG='',HAS=false,UNS=false,STALE=false,OPTA=false;
+const sigOf=j=>j==null?'':j.length+'|'+j.slice(0,60)+'|'+j.slice(-60);
+function slotRaw(i){try{return localStorage.getItem(SLOTK[i])}catch(e){return null}}
+const packS=()=>`{"_sv":${++SVN},"_tab":"${TAB}",`+JSON.stringify(S).slice(1);
+function save(){
+  if(OPTA&&TITLE&&!HAS){try{localStorage.setItem('lol-opt',JSON.stringify(S.opt||{}))}catch(e){}return true}
+  const cur=slotRaw(SLOT);
+  if(cur!=null&&sigOf(cur)!==SIG){
+    /* menu inicial: nada foi jogado aqui, então só pega a versão mais nova e mantém as opções escolhidas */
+    if(TITLE&&HAS&&!UNS&&!save.re){const o=S.opt;if(slotRead(SLOT)){if(OPTA)S.opt=o;save.re=1;try{return save()}finally{save.re=0}}}
+    setStale();return false;
+  }
+  try{const j=packS();localStorage.setItem(KEY,j);SIG=sigOf(j);UNS=false;return true}
+  catch(e){UNS=true;msg='⚠ Não foi possível salvar: o armazenamento do navegador está cheio ou bloqueado. Baixe um backup para não perder o progresso.';return false}
+}
+function setStale(){STALE=true;try{autoStop();lvStop();clearTimeout(DVT)}catch(e){}}
+/* começa vazio: o save do espaço em uso é aberto no fim do arquivo, quando todas as funções já existem */
+let S=null;
+/* espaços já iniciados pelo menu inicial (mantido por compatibilidade: quem manda é haver ou não save no espaço) */
 let STARTED=null;try{STARTED=JSON.parse(localStorage.getItem('lol-started'))}catch(e){}
-if(!Array.isArray(STARTED)){STARTED=[0,1,2].map(i=>{try{return !!localStorage.getItem(SLOTK[i])}catch(e){return false}});try{localStorage.setItem('lol-started',JSON.stringify(STARTED))}catch(e){}}
+if(!Array.isArray(STARTED)){STARTED=[0,1,2].map(i=>slotRaw(i)!=null);try{localStorage.setItem('lol-started',JSON.stringify(STARTED))}catch(e){}}
 const startMark=i=>{STARTED[i]=true;try{localStorage.setItem('lol-started',JSON.stringify(STARTED))}catch(e){}};
 let mghOpen=false;
 let cele=null,mgrQ='',mgrView='inicio',mgrRole=0,mgrPick=0,askEnd=false,animNext=true,tab='season',selYear=null,selLg='LCK',msg='',askReset=false,dHof=null,dBackup='',lastPlayed=null,detOpen=false,detT='',brkO={},evM=null,evSel=null,detS='',detL='';
@@ -9729,12 +9751,13 @@ let menuV='home',menuAsk=null,pcF={name:'',role:2,arch:'eq',nat:'',team:'',ph:''
 const NATL=['KOR','CHN','USA','CAN','FRA','GER','ESP','DEN','SWE','POL','GRE','TUR','CZE','UKR','BRA','VIE','TWN','JPN','AUS','ARG','CHI','MEX'];
 /* ---------- menu inicial: primeira tela do jogo (Continuar, Novo jogo, Opções) ---------- */
 let TITLE='main',ttlAsk=-1;
-const ttlUsed=()=>[0,1,2].filter(i=>STARTED[i]&&slotInfo(i));
+const ttlUsed=()=>[0,1,2].filter(i=>slotInfo(i));
 function ttlBg(){
   const names=Object.keys(CHIMG).sort((a,b)=>hs(a)-hs(b));
   return `<div class="tbg" aria-hidden="true">${[0,1,2,3,4,5,6].map(c=>{const l=names.filter((_,i)=>i%7===c).slice(0,9);return `<div class="tcol" style="--dur:${52+c*7}s">${l.concat(l).map(n=>`<img src="${CHIMG[n]}" alt="" decoding="async" draggable="false">`).join('')}</div>`}).join('')}</div>`;
 }
-function ttlInfo(i){const f=slotInfo(i);return f?`${f.y} · ${f.h} temporada${f.h===1?'':'s'} fechada${f.h===1?'':'s'}${f.t?' · treinador do '+esc(f.t):''}`:'vazio'}
+function infTxt(f){return!f?'vazio':f.bad?'este save não abre':`${f.y} · ${f.h} temporada${f.h===1?'':'s'} fechada${f.h===1?'':'s'}${f.t?' · treinador do '+esc(f.t):f.pc?' · jogador '+esc(f.pc):''}`}
+function ttlInfo(i){return infTxt(i===SLOT&&HAS&&UNS?memInfo(S):slotInfo(i))}
 function titleHTML(){
   const used=ttlUsed(),back=`<button class="tbtn" data-act="ttlGo" data-v="main">Voltar</button>`;
   const pl=(a,cur,o)=>`<div class="pills" style="margin:0">${o.map(([k,l])=>`<button class="pill" aria-pressed="${String(cur)===String(k)}" data-act="${a}" data-v="${k}">${l}</button>`).join('')}</div>`;
@@ -9742,7 +9765,7 @@ function titleHTML(){
   if(TITLE==='cont'){
     body=`<h2 class="ttitle">Continuar</h2><p class="tnote">Escolha a carreira que quer retomar.</p><div class="tslot">${used.map(i=>`<button class="tbtn" data-act="ttlLoad" data-v="${i}">Slot ${i+1}<small>${ttlInfo(i)}</small></button>`).join('')}${back}</div>`;
   }else if(TITLE==='new'){
-    body=`<h2 class="ttitle">Novo jogo</h2><p class="tnote">Escolha onde salvar. Depois você define o seu modo: simulador, treinador ou jogador.</p><div class="tslot">${[0,1,2].map(i=>{const u=used.includes(i);return ttlAsk===i?`<button class="tbtn dng" data-act="ttlNew" data-v="${i}">Confirmar: apagar o slot ${i+1}<small>${ttlInfo(i)}</small></button>`:`<button class="tbtn" data-act="${u?'ttlAskNew':'ttlNew'}" data-v="${i}">Slot ${i+1}${u?' · sobrescrever':''}<small>${ttlInfo(i)}</small></button>`}).join('')}${back}</div>`;
+    body=`<h2 class="ttitle">Novo jogo</h2><p class="tnote">Escolha onde salvar. Depois você define o seu modo: simulador, treinador ou jogador.</p><div class="tslot">${[0,1,2].map(i=>{const u=used.includes(i);return ttlAsk===i?`<button class="tbtn dng" data-act="ttlNew" data-v="${i}">Confirmar: apagar o slot ${i+1}<small>Será apagado: ${ttlInfo(i)}</small></button>`:`<button class="tbtn" data-act="${u?'ttlAskNew':'ttlNew'}" data-v="${i}">Slot ${i+1}${u?' · sobrescrever':''}<small>${ttlInfo(i)}</small></button>`}).join('')}${back}</div>`;
   }else if(TITLE==='opt'){
     const o=S.opt||{};
     body=`<h2 class="ttitle">Opções</h2><div class="topt">
@@ -9761,13 +9784,15 @@ function titleHTML(){
     <button class="tbtn${used.length?'':' pri'}" data-act="ttlGo" data-v="new">Novo jogo</button><button class="tbtn" data-act="ttlGo" data-v="opt">Opções</button></div>
     <p class="tfoot">Simulador independente, sem vínculo com a Riot Games.</p>`;
   }
-  return `${ttlBg()}<main class="ttl"><div class="tbox">${body}</div></main>`;
+  return `${ttlBg()}<main class="ttl"><div class="tbox">${msg?`<div class="msg" role="status">${esc(msg)}</div>`:''}${unsHTML()}${badHTML()}${body}</div></main>`;
 }
 function ttlEnter(i,t){startMark(i);TITLE=null;ttlAsk=-1;tab=t||'season';menuV='home';menuAsk=null;prof=null;pstack=[];askReset=false;askEnd=false;cele=null;lastPlayed=null;mgrView='inicio';dHof=null;selYear=null;msg=''}
 function ttlNewGame(i){
-  const o=S&&S.opt;save();SLOT=i;KEY=SLOTK[i];try{localStorage.setItem('lol-slot',String(i))}catch(e){}
-  freshGame();if(o)S.opt=o;ensureD2();fixNat();
-  ttlEnter(i,'menu');save();
+  const raw=slotRaw(i),used=raw!=null||(i===SLOT&&HAS&&UNS);
+  /* espaço ocupado: só segue com a confirmação do que está gravado agora (outra aba pode ter gravado depois da pergunta) */
+  if(used&&(ttlAsk!==i||ASKSIG!==sigOf(raw))){TITLE='new';ttlAsk=i;ASKSIG=sigOf(raw);return false}
+  if(i!==SLOT&&!leaveOk())return false;
+  return newIn(i);
 }
 function modeNow(){return S.mgr?'mgr':pcAct()?'pc':'sim'}
 function modeCard(tt,desc,on,icon,feats,btns){
@@ -11972,15 +11997,120 @@ function mgrSummary(){
 }
 
 /* ---------- salvamentos, sons e gráficos ---------- */
+const SINF={};
+function memInfo(o){const mt=o.mgr&&o.mgr.tid!=null&&o.teams?o.teams[o.mgr.tid]||(o.d2||[])[o.mgr.tid-100]:null;return{y:o.year,h:(o.hist||[]).length,t:mt?mt.name:null,pc:o.pc&&!o.pc.ended?o.pc.n:null,d:o.day}}
+/* resumo do que está gravado: null = vazio; bad = há dados, mas não dá para ler (continua contando como ocupado) */
 function slotInfo(i){
-  try{const j=localStorage.getItem(SLOTK[i]);if(!j)return null;const o=JSON.parse(j);
-    const mt=o.mgr&&o.mgr.tid!=null&&o.teams?o.teams[o.mgr.tid]:null;
-    return{y:o.year,h:(o.hist||[]).length,t:mt?mt.name:null,d:o.day}}catch(e){return null}
+  const j=slotRaw(i);if(j==null)return null;
+  const g=sigOf(j);if(SINF[i]&&SINF[i].g===g)return SINF[i].v;
+  let v;try{const o=JSON.parse(j);v=shapeOk(o)?memInfo(o):{bad:1}}catch(e){v={bad:1}}
+  SINF[i]={g,v};return v;
 }
+/* ---------- abrir um save ----------
+   A conversão acontece numa cópia: só troca a carreira aberta se o save abrir por inteiro. */
+function shapeOk(o){return!!(o&&typeof o==='object'&&Array.isArray(o.teams)&&o.teams.length>9&&o.teams.every(t=>t&&t.name&&Array.isArray(t.pl)&&t.pl.length===5&&t.pl.every(p=>p&&p.n&&isFinite(p.r)))
+  &&o.hof&&typeof o.hof==='object'&&o.pdb&&typeof o.pdb==='object'&&Number.isInteger(o.year)&&Number.isInteger(o.phase)&&o.phase>=0&&Array.isArray(o.hist)&&o.season&&typeof o.season==='object')}
+/* atualiza saves antigos para esta versão; primeiro desfaz a partida em andamento (Copa: a seleção ocupa o lugar do clube; teste: o reserva ocupa o lugar do titular) */
+function migrateS(){
+  const fm=S.season.fm;
+  if(fm&&(fm.k==='cup'||fm.k==='pt')){cupFmDrop(fm);S.season.fm=null}
+  if(S.mgr&&S.mgr.cupT)S.mgr=null;
+  if(S.pc&&S.pc.sw)ptSwapOut();
+  fixLPL();fixRoster();fixNatFix();ensureD2();fixNat();fixNatFix();
+  if(!S.lh)applyLeagueHist();if(!S.lh2)applyLeagueHist2();if(!S.lh3)applyLeagueHist3();
+  /* save antigo parado na semifinal ou final do split (formato de 4 times): recomeça os playoffs no formato atual, com os 6 primeiros */
+  const sp=S.season.sp;
+  if(sp&&!sp.d2&&(sp.stage==='sf'||sp.stage==='fin')){sp.stage='pl';sp.po=poNew(spOrder(sp).slice(0,6).map(id=>T(id)));sp.r=0;sp.ask=null;sp.sf=null;sp.cur=poMake(sp.po,0)}
+}
+/* devolve a carreira pronta, ou null se os dados não abrem; não mexe na carreira aberta. deep: confere mais telas (backup de fora) */
+function openRaw(j,deep){
+  const old=S,m0=msg,pr=prof,dv=DV,lv=LV;let o=null;
+  try{
+    const x=JSON.parse(j);if(!shapeOk(x))throw new Error('save incompleto');
+    SVN=Math.max(SVN,+x._sv||0);delete x._sv;delete x._tab;
+    if(deep)cleanBk(x);
+    S=x;T10C=null;DV=null;LV=null;prof=null;migrateS();
+    if(!shapeOk(S)||S.phase>PHASES.length)throw new Error('save fora do calendário');
+    vSeason();if(deep){vTeams();vHof();if(S.mgr)vMgr();if(S.pc)vPc()}
+    o=S;
+  }catch(e){o=null}
+  S=old;msg=m0;prof=pr;DV=dv;LV=lv;T10C=null;return o;
+}
+/* backup que veio de fora: nada de código escondido. Foto só como imagem embutida; textos sem os sinais que abrem código na página (o jogo nunca grava esses sinais) */
+const IMGOK=/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/,TXC=s=>s.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”');
+function cleanBk(o){
+  for(const k of Object.keys(o)){
+    const v=o[k];let nk=k;
+    if(k==='__proto__'){delete o[k];continue}
+    if(/[<>"]/.test(k)){nk=TXC(k);delete o[k];o[nk]=v}
+    if(typeof v==='string'){if(k==='ph'||/^data:/i.test(v)){if(v&&!IMGOK.test(v))o[nk]=''}else if(/[<>"]/.test(v))o[nk]=TXC(v)}
+    else if(v&&typeof v==='object'){
+      if(k==='uph'){for(const n of Object.keys(v))if(!IMGOK.test(v[n]))delete v[n]}
+      cleanBk(v);
+    }
+  }
+}
+/* fecha partidas, draft, negociação e cronômetros da carreira que está saindo */
+function closeAll(){
+  try{lvStop();clearTimeout(DVT);clearTimeout(LOADT);autoStop()}catch(e){}
+  DV=null;DVT=null;LV=null;LOAD=null;LOADT=null;NGO=null;PHO=null;evM=null;BKO=null;askSlot=-1;T10C=null;
+  tab='season';menuV='home';menuAsk=null;prof=null;pstack=[];askReset=false;askEnd=false;cele=null;lastPlayed=null;mgrView='inicio';dHof=null;selYear=null;detT='';detS='';dBackup='';
+}
+/* o que está na memória pode ser deixado para trás? só se já estiver gravado */
+function leaveOk(){
+  if(!(HAS&&(UNS||!TITLE)))return true;
+  if(save())return true;
+  if(!STALE)msg='⚠ Não troquei de carreira: o progresso da carreira aberta não coube no navegador e seria perdido. Baixe um backup ou apague um salvamento antes.';
+  return false;
+}
+function setSlot(i){SLOT=i;KEY=SLOTK[i];try{localStorage.setItem('lol-slot',String(i))}catch(e){}}
+/* carrega o que está gravado no espaço; se não abrir, guarda à parte e devolve false (a carreira aberta continua) */
+function slotRead(i){
+  const j=slotRaw(i);if(j==null)return false;
+  const o=openRaw(j);if(!o){setAside(i);return false}
+  setSlot(i);S=o;SIG=sigOf(j);HAS=true;UNS=false;STALE=false;return true;
+}
+/* carreira nova no espaço i: se não couber no navegador, volta tudo como estava */
+function newIn(i){
+  const b={S,SLOT,SIG,HAS,UNS,TITLE,ttlAsk,tab},o=S&&S.opt;
+  setSlot(i);SIG=sigOf(slotRaw(i));freshGame();if(o)S.opt=JSON.parse(JSON.stringify(o));ensureD2();fixNat();HAS=true;UNS=false;
+  if(!save()){setSlot(b.SLOT);S=b.S;SIG=b.SIG;HAS=b.HAS;UNS=b.UNS;T10C=null;msg='⚠ Não há espaço no navegador para mais uma carreira. Nada foi apagado. Baixe um backup e apague um salvamento antigo para abrir espaço.';return false}
+  closeAll();ttlEnter(i,'menu');return true;
+}
+function slotGo(i){
+  /* a mesma carreira, com progresso que não coube no navegador: a da memória é a mais nova */
+  if(i===SLOT&&HAS&&UNS){closeAll();return true}
+  if(!leaveOk())return false;
+  if(slotRaw(i)==null)return newIn(i);
+  if(!slotRead(i)){msg=`⚠ O save do slot ${i+1} não abre. ${slotRaw(i)==null?'Ele foi guardado à parte: dá para baixar o arquivo.':'Ele continua no lugar e nada será gravado por cima.'}`;return false}
+  closeAll();startMark(i);msg='Slot '+(i+1)+' carregado.';return true;
+}
+/* ---------- saves que não abrem: guardados à parte (lol-ruim-0 a 8), com o número do espaço de origem na frente ---------- */
+let ASKSIG='',BKO=null,askBad=-1;
+const badRaw=n=>{try{return localStorage.getItem('lol-ruim-'+n)}catch(e){return null}};
+const badList=()=>[0,1,2,3,4,5,6,7,8].filter(n=>badRaw(n)!=null);
+function setAside(i){
+  const j=slotRaw(i),n=[0,1,2,3,4,5,6,7,8].find(k=>badRaw(k)==null);if(j==null||n==null)return false;
+  /* sem espaço para a cópia: fica onde está e o espaço continua ocupado */
+  try{localStorage.setItem('lol-ruim-'+n,i+'|'+j);if(badRaw(n)!==i+'|'+j)return false;localStorage.removeItem(SLOTK[i]);return true}catch(e){return false}
+}
+function badHTML(){
+  const L=badList().map(n=>({n,k:'badDl',t:`Save do slot ${+badRaw(n)[0]+1} que não abriu, guardado à parte`})).concat([0,1,2].filter(i=>(slotInfo(i)||{}).bad).map(i=>({n:i,k:'slDl',t:`O save do slot ${i+1} não abre e continua no lugar`})));
+  return L.map(x=>`<div class="msg svw"><b>${x.t}.</b> Baixe o arquivo antes de apagar. <span class="svb"><button class="ghost" data-act="${x.k}" data-v="${x.n}">Baixar arquivo</button>${x.k==='badDl'?(askBad===x.n?`<button class="ghost danger" data-act="badDel" data-v="${x.n}">Confirmar: apagar este save de vez</button>`:`<button class="ghost" data-act="badAsk" data-v="${x.n}">Apagar</button>`):''}</span></div>`).join('');
+}
+const unsHTML=()=>UNS&&HAS?`<div class="msg svw err" role="alert"><b>O progresso não está sendo gravado.</b> O armazenamento do navegador está cheio ou bloqueado. Se fechar a página agora, você perde o que jogou desde a última gravação. <span class="svb"><button class="ghost" data-act="dlBk">Baixar backup</button><button class="ghost" data-act="svTry">Tentar gravar de novo</button></span></div>`:'';
+const staleHTML=()=>`<div class="svo"><div class="svm" role="alertdialog" aria-modal="true" aria-labelledby="svt"><h2 id="svt">Esta carreira foi aberta em outra aba</h2><p>A outra aba gravou uma versão mais nova. Para não apagar aquele progresso, esta aba parou de gravar.</p>${UNS?'<p>Esta aba tinha progresso que não foi gravado. Baixe o backup dela antes de continuar.</p>':''}<div class="svb"><button class="play" data-act="stLoad">Abrir a versão mais nova</button><button class="ghost" data-act="dlBk">Baixar backup desta aba</button></div>${msg?`<p role="status">${esc(msg)}</p>`:''}</div></div>`;
+function dlText(name,txt){
+  try{const b=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return true}catch(e){return false}
+}
+/* espaço usado no navegador; o limite comum é de cerca de 5 milhões de caracteres por site */
+function lsUse(){let n=0;for(let i=0;i<3;i++)n+=(slotRaw(i)||'').length;badList().forEach(k=>n+=badRaw(k).length);return n/5.2e6}
 function slotsHTML(){
-  return `<section class="pn cmp"><h2>Salvamentos</h2><p class="note" style="margin:0 0 4px">3 carreiras independentes neste navegador; a atual é salva ao trocar.</p>${[0,1,2].map(i=>{
-    const inf=i===SLOT?{y:S.year,h:S.hist.length,t:mgrT()?mgrT().name:null}:slotInfo(i);
-    return `<div class="pr" style="grid-template-columns:minmax(0,1fr) auto auto"><span class="who"><b>Slot ${i+1}${i===SLOT?' · em uso':''}</b><small>${inf?`${inf.y} · ${inf.h} temporada${inf.h===1?'':'s'} fechada${inf.h===1?'':'s'}${inf.t?' · treinador do '+esc(inf.t):''}`:'vazio'}</small></span>${i===SLOT?'<span></span>':`<button class="mini" data-act="slot" data-v="${i}">${inf?'Carregar':'Novo jogo'}</button>`}${inf&&askSlot===i?`<button class="mini sell" data-act="slotDel" data-v="${i}">Confirmar</button>`:inf&&i!==SLOT?`<button class="mini sell" data-act="slotAsk" data-v="${i}">Apagar</button>`:'<span></span>'}</div>`}).join('')}</section>`;
+  const u=lsUse();
+  return `<section class="pn cmp"><h2>Salvamentos</h2><p class="note" style="margin:0 0 4px">3 carreiras independentes neste navegador; a atual é salva ao trocar.</p>${badHTML()}${[0,1,2].map(i=>{
+    const inf=i===SLOT&&HAS?memInfo(S):slotInfo(i);
+    return `<div class="pr" style="grid-template-columns:minmax(0,1fr) auto auto"><span class="who"><b>Slot ${i+1}${i===SLOT?' · em uso':''}</b><small>${infTxt(inf)}</small></span>${i===SLOT||(inf&&inf.bad)?'<span></span>':`<button class="mini" data-act="slot" data-v="${i}">${inf?'Carregar':'Novo jogo'}</button>`}${inf&&i!==SLOT&&askSlot===i?`<button class="mini sell" data-act="slotDel" data-v="${i}">Confirmar: apagar o slot ${i+1}</button>`:inf&&i!==SLOT?`<button class="mini sell" data-act="slotAsk" data-v="${i}">Apagar</button>`:'<span></span>'}</div>`}).join('')}
+  <p class="note${u>.8?' svf':''}" style="margin:8px 0 0">Espaço usado no navegador: cerca de ${Math.min(100,Math.round(u*100))}%.${u>.8?' Está quase cheio: baixe um backup e apague uma carreira que não usa mais.':''}</p></section>`;
 }
 /* saves da versão anterior (2 splits + MSI de 8): reencaixa a fase atual no calendário novo sem perder o ano em curso */
 function fixComp(){
@@ -12000,13 +12130,7 @@ function fixComp(){
 }
 function fixLPL(){
   fixComp();
-  if(S.teams.some(t=>t.name==='Oh My God'||t.name==='Ultra Prime')&&!S.mgr&&S.year===2026&&S.phase===0){const o=S.opt;freshGame();if(o)S.opt=o;save()}
-}
-function slotGo(i){
-  save();SLOT=i;KEY=SLOTK[i];try{localStorage.setItem('lol-slot',String(i))}catch(e){}
-  S=load();if(!S)freshGame();else{fixLPL();fixRoster();fixNatFix();if(S.season&&S.season.fm&&S.season.fm.k==='cup'){cupFmDrop(S.season.fm);S.season.fm=null}if(S.season&&S.season.fm&&S.season.fm.k==='pt')S.season.fm=null;if(S.pc&&S.pc.sw)ptSwapOut()}ensureD2();fixNat();
-  tab='season';menuV='home';menuAsk=null;prof=null;pstack=[];askReset=false;askEnd=false;cele=null;lastPlayed=null;mgrView='inicio';dHof=null;selYear=null;
-  msg='Slot '+(i+1)+' carregado.';
+  if(S.teams.some(t=>t.name==='Oh My God'||t.name==='Ultra Prime')&&!S.mgr&&S.year===2026&&S.phase===0){const o=S.opt;freshGame();if(o)S.opt=o}
 }
 let askSlot=-1;
 const sndOn=()=>!(S&&S.opt&&S.opt.snd===0);
@@ -13186,9 +13310,9 @@ function vSet(){
   <textarea id="t-hof" aria-label="Ranking histórico">${esc(dHof)}</textarea><div class="row" style="margin:10px 0 0"><button class="ghost" data-act="applyHof">Aplicar ranking</button></div></div>
   <div class="sset"><h3>Backup do progresso</h3><p class="note" style="margin:0 0 8px">O progresso fica salvo neste navegador. Para levar para outro aparelho, gere o backup e cole lá.</p>
   <textarea id="t-bk" aria-label="Backup" placeholder="Cole aqui um backup para carregar">${esc(dBackup)}</textarea>
-  <div class="row" style="margin:10px 0 0"><button class="ghost" data-act="copy">Gerar e copiar backup</button><button class="ghost" data-act="dlBk">Baixar arquivo</button><button class="ghost" data-act="loadBk">Carregar backup</button></div><div class="row" style="margin:10px 0 0"><label class="ghost" style="cursor:pointer">Carregar de arquivo<input id="bk-file" type="file" accept=".json,text/plain" style="display:none"></label></div></div>
+  <div class="row" style="margin:10px 0 0"><button class="ghost" data-act="copy">Gerar e copiar backup</button><button class="ghost" data-act="dlBk">Baixar arquivo</button><button class="ghost" data-act="loadBk">Carregar backup</button></div>${BKO?`<div class="msg svw" style="margin:10px 0 0"><b>Substituir a carreira do slot ${SLOT+1}?</b> Será apagado: ${infTxt(memInfo(S))}. Entra no lugar: ${infTxt(memInfo(BKO))}. <span class="svb"><button class="ghost danger" data-act="loadBkOk">Confirmar: substituir a carreira</button><button class="ghost" data-act="loadBkNo">Cancelar</button></span></div>`:''}<div class="row" style="margin:10px 0 0"><label class="ghost" style="cursor:pointer">Carregar de arquivo<input id="bk-file" type="file" accept=".json,text/plain" style="display:none"></label></div></div>
   <div class="sset"><h3>Recomeçar</h3><p class="note" style="margin:0 0 10px">Apaga o que foi simulado e volta ao Worlds 2026 no ponto real: Suíço encerrado e quartas de final prestes a começar (TES×IG, Gen.G×LYON, DK×BLG, T1×KC).</p>
-  ${askReset?`<div class="row" style="margin:0"><button class="ghost danger" data-act="resetOk">Confirmar e apagar tudo</button><button class="ghost" data-act="resetNo">Cancelar</button></div>`:`<button class="ghost" data-act="reset">Reiniciar simulador</button>`}</div>`:''}</section></div></div></div>`;
+  ${askReset?`<div class="row" style="margin:0"><button class="ghost danger" data-act="resetOk">Confirmar: apagar a carreira do slot ${SLOT+1} (${infTxt(memInfo(S))})</button><button class="ghost" data-act="resetNo">Cancelar</button></div>`:`<button class="ghost" data-act="reset">Reiniciar simulador</button>`}</div>`:''}</section></div></div></div>`;
 }
 
 const BGART=['Ahri','Jinx','LeeSin','Yasuo','Viego','Azir','Zed','Ezreal','Kaisa','Sylas','Akali','Lux','Ryze','Thresh','Orianna','Vi','Ekko','Jhin','Aurora','Varus','Kalista','Ambessa'];
@@ -13244,12 +13368,12 @@ function render(){
   bgArt();
   fixNat();
   try{document.body.classList.toggle('ttlon',!!TITLE)}catch(e){}
-  if(TITLE){const a=document.querySelector('#app');a.className='';a.innerHTML=DEFS+titleHTML();return}
+  if(TITLE){const a=document.querySelector('#app');a.className='';a.innerHTML=DEFS+titleHTML()+(STALE?staleHTML():'');return}
   const v={season:vSeason,bola:vBola,hof:vHof,teams:vTeams,set:vSet,prof:vProf,mgr:vMgr,menu:vMenu,pc:vPc,meta:vMeta,events:()=>`<div class="evx">${vEvents()}</div>`}[tab]();
   const ap=document.querySelector('#app');ap.className='wrap'+(animNext?' enter':'');animNext=false;
   if(LOAD&&Date.now()-LOAD.t0>LDMS+1500){setTimeout(ldEnd,0)}
   let fz=null;try{const f=document.activeElement;if(f&&f.id&&/^(dv-q)$/.test(f.id))fz={id:f.id,a:f.selectionStart,b:f.selectionEnd,st:f.scrollTop}}catch(e){}
-  ap.innerHTML=DEFS+header()+v+nav()+(msg&&tab!=='mgr'&&tab!=='set'&&tab!=='menu'?`<div class="toast${/^⚠|Não |não foi|Dê /.test(msg)?' err':''}" role="status" style="animation-delay:-${toastAge()}ms">${esc(msg)}</div>`:'')+(DV?vDraft():'')+(LV&&!(DV&&DV.lv)?vLive():'')+(LOAD?vLoad():'')+(NGO?negoHTML():PHO?phoneHTML():'');
+  ap.innerHTML=DEFS+header()+unsHTML()+v+nav()+(msg&&tab!=='mgr'&&tab!=='set'&&tab!=='menu'?`<div class="toast${/^⚠|Não |não foi|Dê /.test(msg)?' err':''}" role="status" style="animation-delay:-${toastAge()}ms">${esc(msg)}</div>`:'')+(DV?vDraft():'')+(LV&&!(DV&&DV.lv)?vLive():'')+(LOAD?vLoad():'')+(NGO?negoHTML():PHO?phoneHTML():'')+(STALE?staleHTML():'');
   fitBrackets();
   if(fz)try{const f=document.getElementById(fz.id);if(f){f.focus();f.setSelectionRange(fz.a,fz.b);f.scrollTop=fz.st}}catch(e){}
   try{const c=document.querySelector('.ngchat');if(c)c.scrollTop=c.scrollHeight}catch(e){}
@@ -13261,17 +13385,20 @@ function render(){
 function act(a,v){
   try{act0(a,v);conqCheck()}catch(e){
     console.error(e);
-    /* erro inesperado: volta ao último estado salvo em vez de deixar o jogo travado/corrompido */
-    try{const o=load();if(o){S=o;fixLPL();fixRoster();fixNatFix();ensureD2();fixNat();if(S.pc&&S.pc.sw)ptSwapOut()}}catch(e2){}
+    /* erro inesperado: volta ao último estado salvo em vez de deixar o jogo travado/corrompido (menos quando o que está na memória é mais novo que o salvo) */
+    const j0=slotRaw(SLOT),keep=UNS||STALE;let bk=false;
+    if(j0!=null&&!keep){if(sigOf(j0)===SIG){const o=openRaw(j0);if(o){S=o;bk=true}}else if(HAS)setStale()}
     try{lvDone()}catch(e4){LV=null}
     /* limpa telas/temporizadores que apontavam para o estado descartado */
     try{clearTimeout(DVT);clearTimeout(LOADT);clearInterval(AUTO)}catch(e5){}DV=null;DVT=null;LOAD=null;LOADT=null;NGO=null;PHO=null;AUTO=null;
-    msg='⚠ Ocorreu um erro e a última ação foi desfeita (estado restaurado do último salvamento). Detalhe: '+String(e&&e.message||e).slice(0,140);
+    msg=(bk?'⚠ Ocorreu um erro e a última ação foi desfeita (estado restaurado do último salvamento). Detalhe: ':'⚠ Ocorreu um erro na última ação. O progresso desta aba continua aberto; baixe um backup. Detalhe: ')+String(e&&e.message||e).slice(0,140);
     try{render()}catch(e3){}
   }
 }
 function act0(a,v){
-  msg='';
+  /* outra aba tem a versão mais nova: aqui só dá para abrir a versão nova ou baixar a desta aba */
+  if(STALE&&!['stLoad','dlBk'].includes(a)){render();return}
+  msg='';OPTA=/^(snd|flags|liveOpt|kmOpt|draftOpt|rnd|dif)$/.test(a);
   if(AUTO&&a!=='auto')autoStop();
   if(['tab','player','team','lteam','nation','back','step','all','mgrView','menuGo','metaV','ttlGo','pcView'].includes(a))animNext=true;
   let top=false;
@@ -13340,19 +13467,25 @@ function act0(a,v){
     else msg='Nenhuma linha válida. Use o formato Nome,pontos.';
   }
   else if(a==='dlBk'){
-    try{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='braslol-backup-'+S.year+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);msg='Arquivo de backup baixado.'}catch(e){msg='Não foi possível baixar o arquivo.'}
+    msg=dlText('braslol-backup-'+S.year+'.json',JSON.stringify(S))?'Arquivo de backup baixado.':'Não foi possível baixar o arquivo.';
   }
   else if(a==='copy'){
     dBackup=JSON.stringify(S);msg='Backup gerado abaixo.';
     try{navigator.clipboard.writeText(dBackup).then(()=>{msg='Backup copiado.';render()},()=>{})}catch(e){}
   }
   else if(a==='loadBk'){
-    try{
-      const o=JSON.parse(dBackup);
-      if(!o||!o.teams||!o.hof||!o.year||!o.pdb)throw 0;
-      S=o;fixLPL();fixRoster();fixNatFix();ensureD2();fixNat();fixNatFix();if(!S.lh)applyLeagueHist();if(!S.lh2)applyLeagueHist2();if(!S.lh3)applyLeagueHist3();if(S.season&&S.season.fm&&(S.season.fm.k==='cup'||S.season.fm.k==='pt'))S.season.fm=null;if(S.pc&&S.pc.sw)ptSwapOut();save();dHof=null;dBackup='';msg='Backup carregado.';
-    }catch(e){msg='Backup inválido. Cole o texto completo gerado por esta versão do simulador.'}
+    /* confere e converte numa cópia; a carreira aberta só sai depois da confirmação */
+    BKO=openRaw(dBackup,1);
+    msg=BKO?'Backup conferido. Confirme abaixo para substituir a carreira aberta.':'Backup inválido ou incompleto; nada foi alterado. Use o texto completo gerado por este simulador.';
   }
+  else if(a==='loadBkNo'){BKO=null;msg='Nada foi alterado.'}
+  else if(a==='loadBkOk'){if(BKO){const old=S,u0=UNS,o=BKO;S=o;T10C=null;HAS=true;if(save()){closeAll();tab='set';msg='Backup carregado.'}else{S=old;T10C=null;BKO=null;if(!STALE){UNS=u0;msg='⚠ O backup não coube no navegador. A carreira aberta continua como estava.'}}}}
+  else if(a==='stLoad'){if(slotRead(SLOT)){closeAll();if(TITLE)TITLE='main';msg='Versão mais nova aberta.'}else{STALE=false;HAS=false;closeAll();TITLE='main';msg='A versão da outra aba não abriu e foi guardada à parte.'}}
+  else if(a==='svTry'){if(save())msg='Progresso gravado.'}
+  else if(a==='badDl'){const t=badRaw(+v);msg=t!=null&&dlText('braslol-save-que-nao-abriu-'+v+'.json',t.slice(2))?'Arquivo baixado.':'Não foi possível baixar o arquivo.'}
+  else if(a==='slDl'){const t=slotRaw(+v);msg=t!=null&&dlText('braslol-save-slot-'+(+v+1)+'.json',t)?'Arquivo baixado.':'Não foi possível baixar o arquivo.'}
+  else if(a==='badAsk'){askBad=+v}
+  else if(a==='badDel'){if(askBad===+v){try{localStorage.removeItem('lol-ruim-'+(+v))}catch(e){}msg='Save apagado.';if(UNS)save()}askBad=-1}
   else if(a==='pcCoach'){pcCoAccept(+v);if(S.mgr&&!S.pc){menuV='home';menuAsk=null;tab='mgr';msg='Você assumiu o '+mgrT().name+' como técnico.'}save()}
   else if(a==='coF'){const [k,x]=String(v).split('|');coF[k]=x}
   else if(a==='meNew'){coF={name:'',nat:'BRA',age:35,sty:'eq',ph:'',nw:1};menuV='mgr';tab='menu';top=true}
@@ -13438,18 +13571,21 @@ function act0(a,v){
   else if(a==='mgrUp'){mgrUp(v);save()}
   else if(a==='mgrOffer'){const [i,w]=v.split('|');mgrOffer(+i,w==='y');save()}
   else if(a==='reset'){askReset=true}
-  else if(a==='slot'){slotGo(+v);save()}
-  else if(a==='slotAsk'){askSlot=+v}
-  else if(a==='slotDel'){try{localStorage.removeItem(SLOTK[+v])}catch(e){}askSlot=-1;msg='Slot '+(+v+1)+' apagado.'}
+  else if(a==='slot'){slotGo(+v)}
+  else if(a==='slotAsk'){askSlot=+v;ASKSIG=sigOf(slotRaw(+v))}
+  else if(a==='slotDel'){
+    if(askSlot!==+v||+v===SLOT||ASKSIG!==sigOf(slotRaw(+v))){askSlot=+v===SLOT?-1:+v;ASKSIG=sigOf(slotRaw(+v));msg='Esse salvamento mudou. Confira e confirme de novo.'}
+    else{try{localStorage.removeItem(SLOTK[+v])}catch(e){}askSlot=-1;msg='Slot '+(+v+1)+' apagado.';if(UNS&&save())msg+=' O progresso desta carreira voltou a ser gravado.'}
+  }
   else if(a==='snd'){S.opt=S.opt||{};S.opt.snd=+v;save();if(+v)snd('win')}
   else if(a==='ttlGo'){TITLE=v;ttlAsk=-1}
-  else if(a==='ttlCont'){const u=ttlUsed();if(u.length>1)TITLE='cont';else if(u.length){slotGo(u[0]);ttlEnter(u[0])}}
-  else if(a==='ttlLoad'){slotGo(+v);ttlEnter(+v)}
-  else if(a==='ttlAskNew'){ttlAsk=+v}
+  else if(a==='ttlCont'){const u=ttlUsed();if(u.length>1)TITLE='cont';else if(u.length&&slotGo(u[0])){const m=msg;ttlEnter(u[0]);if(!/^Slot/.test(m))msg=m}}
+  else if(a==='ttlLoad'){if(slotGo(+v))ttlEnter(+v)}
+  else if(a==='ttlAskNew'){ttlAsk=+v;ASKSIG=sigOf(slotRaw(+v))}
   else if(a==='ttlNew'){ttlNewGame(+v)}
   else if(a==='ttlOpen'){save();TITLE='main';ttlAsk=-1}
   else if(a==='resetNo'){askReset=false}
-  else if(a==='resetOk'){freshGame();save();askReset=false;dHof=null;selYear=null;msg='Simulador reiniciado.'}
+  else if(a==='resetOk'){if(askReset){const old=S,o=S.opt;freshGame();if(o)S.opt=o;if(save()){closeAll();tab='set';msg='Simulador reiniciado.'}else{S=old;T10C=null}}askReset=false}
   render();
   if(top)window.scrollTo(0,0);
 }
@@ -13474,7 +13610,7 @@ document.addEventListener('change',e=>{
   if((e.target.id==='co-photo'||e.target.id==='co-photo-me')&&e.target.files&&e.target.files[0]){const me=e.target.id==='co-photo-me';coPhoto(e.target.files[0],u=>{if(me){const c=meCo();if(c){c.ph=u;if(c.ex){S.uph=S.uph||{};S.uph[c.n]=u}save()}}else coF.ph=u;render()});return}
   if(e.target.id==='bk-file'&&e.target.files&&e.target.files[0]){
     const rd=new FileReader();
-    rd.onload=()=>{dBackup=String(rd.result);act('loadBk');render()};
+    rd.onload=()=>{dBackup=String(rd.result);act('loadBk')};
     rd.readAsText(e.target.files[0]);
   }
 });
@@ -13495,6 +13631,17 @@ document.addEventListener('input',e=>{
   else if(e.target.id==='psq'){psQ=e.target.value;const l=document.querySelector('#psr');if(l)l.innerHTML=psHTML()}
   else if(e.target.id==='q'){qStr=e.target.value;const l=document.querySelector('#plist');if(l)l.innerHTML=plistHTML()}
 });
-if(!S)freshGame();else{fixLPL();fixRoster();fixNatFix();ensureD2();fixNat();fixNatFix();if(!S.lh)applyLeagueHist();if(!S.lh2)applyLeagueHist2();if(!S.lh3)applyLeagueHist3();save()}
+/* abertura: o save do espaço em uso só é lido aqui; nada é gravado antes de a pessoa fazer alguma coisa */
+if(slotRaw(SLOT)==null||!slotRead(SLOT)){
+  freshGame();
+  try{const o=JSON.parse(localStorage.getItem('lol-opt'));if(o&&typeof o==='object')S.opt=o}catch(e){}
+}
+/* outra aba gravou neste espaço: avisa na hora (no menu inicial, só atualiza) */
+window.addEventListener('storage',e=>{
+  if(!e||!SLOTK.includes(e.key))return;
+  if(e.key===KEY&&HAS&&e.newValue!=null&&sigOf(slotRaw(SLOT))!==SIG){if(!(TITLE&&!UNS&&slotRead(SLOT)))setStale();render()}
+  else if(TITLE)render();
+});
+window.addEventListener('beforeunload',e=>{if(UNS&&HAS){e.preventDefault();e.returnValue=''}});
 render();
 </script>
