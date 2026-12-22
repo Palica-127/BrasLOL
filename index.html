@@ -4124,8 +4124,10 @@ function plPick(id){const sp=S.season.sp;if(!sp||!sp.ask||!sp.ask.includes(id))r
 /* depois de carregar o save (JSON), as séries de sp.cur deixam de ser as mesmas de po.pm: religa pela rodada, senão os resultados somem da chave */
 const POK=[['q1','q2'],['s1','s2'],['wf','l1','l2'],['ls'],['lf'],['gf']];
 function plRelink(sp){const ks=sp&&sp.po&&POK[sp.r];if(!ks||!sp.cur||sp.cur.length!==ks.length)return;ks.forEach((k,i)=>{sp.po.pm[k]=sp.cur[i]})}
+/* a escolha do adversário é do 1º colocado: se ele deixou de ser o seu clube (mudou de modo ou de time), a IA escolhe e o split segue */
+function plAskFix(sp){if(sp&&sp.ask&&sp.po.s[0]!==myTid()){sp.po.pk=poAIPick(sp.po);sp.ask=null;sp.cur=poMake(sp.po,sp.r)}}
 function plStep(sp){
-  plRelink(sp);
+  plAskFix(sp);plRelink(sp);
   if(sp.ask){if(CUPSIM){sp.po.pk=poAIPick(sp.po);sp.ask=null;sp.cur=poMake(sp.po,sp.r)}else{msg='Escolha seu adversário da semifinal da Winner.';return}}
   sp.cur.forEach(m=>play(m));sp.last=sp.cur;lastPlayed={k:'sp'};
   if(sp.r<5){sp.r++;plPrepare(sp);return}
@@ -4185,7 +4187,7 @@ function spMatches(ms,fx){
 }
 function spHTML(){
   const sp=S.season.sp,mid=myTid(),ord=spOrder(sp);
-  if(sp.stage==='pl')plRelink(sp);
+  if(sp.stage==='pl'){plAskFix(sp);plRelink(sp)}
   const fx=lastPlayed&&lastPlayed.k==='sp';
   let h=`<section class="pn"><h2>${sp.lg} · ${spName(sp)}</h2><p class="note" style="margin:0 0 8px">${sp.stage==='rr'?(sp.d2?'Fase de grupos: todos contra todos, ida e volta. Os 4 primeiros vão aos playoffs.':'Fase de grupos: todos contra todos, ida e volta. Os 6 primeiros vão aos playoffs (chave de vencedores e perdedores); 1º e 2º já entram nas semifinais da Winner.'):sp.stage==='pl'?'Playoffs em dupla eliminação: perder na Winner leva à Loser; perder na Loser elimina. Quem vence a final da Winner e a final da Loser faz a grande final.':sp.stage==='po'?'Play-off de acesso em melhor de 5: o último da primeira divisão enfrenta o campeão da segunda. Quem vencer fica ou sobe; a mudança só vale depois da série.':'Playoffs: semifinais e final em melhor de 5.'}</p>`;
   h+=(sp.ask?`<div class="sub">Você é o 1º colocado: escolha seu adversário na semifinal da Winner</div><div class="poa">${sp.ask.map(id=>{const x=T(id),pp=mk(T(mid),x,5);return `<button class="poac" data-act="spPick" data-v="${id}">${crest(x,'md')}<b>${esc(x.name)}</b><small>OVR ${Math.round(baseOvr(x))} · ${Math.round(pp.pa*100)}% de chance de vencer</small></button>`}).join('')}</div>`:'');
@@ -4796,7 +4798,31 @@ function faLoc(n){
   }
   return null;
 }
+/* o técnico sai do clube: reservas e base ficam no banco do clube (quem passou dos 31 vai para os agentes livres, porque o banco dos clubes não guarda
+   veteranos); os emprestados voltam sozinhos ao clube na virada (p.ln diz quem é o dono). Ninguém é duplicado. */
+function mgrGiveBack(){
+  const m=S.mgr;if(!m)return;
+  const t=(m.tid!=null&&T(m.tid))||ALLT().find(x=>x.name===m.tn);
+  const has=n=>FA().some(p=>p.n===n)||ALLT().some(x=>x.pl.some(p=>p.n===n)||(x.bn||[]).some(p=>p.n===n));
+  if(t)(m.bench||[]).concat(m.acad||[],(m.loan||[]).map(l=>l.p).filter(Boolean)).forEach(p=>{
+    if(!p||has(p.n))return;
+    if(p.age>31){faRelease(p,t);return}
+    ['exp','bought','paid','cl','home','src'].forEach(k=>delete p[k]);if(p.ctr==null||p.ctr<1)p.ctr=ctr0(p);
+    t.bn=t.bn||[];t.bn.push(p);pd(p.n).role=p.role;
+  });
+  if(t)t.pl.forEach(p=>{delete p.exp;delete p.bought;delete p.paid;if(p.ctr!=null&&p.ctr<1)p.ctr=1});
+  m.bench=[];m.acad=[];m.loan=[];m.offers=[];m.listed={};
+}
+/* sair do modo jogador sem se aposentar: o jogador continua a carreira como qualquer outro (sem a marca pc ele não é aposentado na virada) */
+function pcUnmark(n){ALLT().forEach(t=>t.pl.concat(t.bn||[]).forEach(p=>{if(p.n===n)delete p.pc}));FA().forEach(p=>{if(p.n===n)delete p.pc})}
+/* antes de trocar de modo ou de clube: desfaz a partida especial em andamento e devolve quem é do clube */
+function leaveMode(){
+  const fm=S.season&&S.season.fm;if(fm&&(fm.k==='cup'||fm.k==='pt')){cupFmDrop(fm);S.season.fm=null}
+  if(S.pc){if(S.pc.sw)ptSwapOut();if(!S.pc.ended)pcUnmark(S.pc.n)}
+  mgrGiveBack();
+}
 function mgrStart(tid){
+  leaveMode();S.pc=null;
   const t=T(tid),old=S.mgr;
   /* legado do técnico: demissão/troca de clube não apaga a história; os passos anteriores ficam em m.past */
   const past=old?(old.past||[]).concat(old.hist&&old.hist.length?[{tn:old.tn||'Clube anterior',from:old.since,to:old.hist[old.hist.length-1].y,hist:old.hist,fired:!!old.fired}]:[]):[];
@@ -4805,6 +4831,7 @@ function mgrStart(tid){
   S.mgr.jp={y:S.year,ph:S.phase};
   {const me=meCo();if(me){me.since=S.year;me.jp={y:S.year,ph:S.phase};if(me.sty)S.mgr.plan=me.sty}}
   coTake();coSync();
+  spRelocate(t);
 }
 /* ---------- economia: premiações e Golden Road (valores em milhões de US$; ajuste aqui o balanceamento) ----------
    prize: o que o CAMPEÃO de cada torneio internacional recebe; as outras colocações recebem a fração w[colocação]/w.C desse valor.
@@ -4898,7 +4925,7 @@ function mgrSeasonEnd(){
   /* só se aposenta quem ficou sem clube; reservas e jogadores de academia seguem nos seus times */
   mAch();
   m.rep=clamp((m.rep==null?50:m.rep)+(ach>=m.goal?4+2*(ach-m.goal):-4+ (ach-m.goal)),0,100);
-  if(m.sat<25){m.rep=clamp(m.rep-15,0,100);m.fired=true;m.tid=null;m.log.unshift(`${S.year}: demitido pela diretoria.`);coSync()}
+  if(m.sat<25){m.rep=clamp(m.rep-15,0,100);mgrGiveBack();m.fired=true;m.tid=null;m.log.unshift(`${S.year}: demitido pela diretoria.`);coSync()}
 }
 /* metas por split: a diretoria cobra o resultado de cada split; a confiança varia durante o ano */
 function sgTarget(m,t,k){const base=t.d===2?3:[6,5,4,3,2][clamp(m.goal,0,4)];return k==='s2'?Math.max(1,base-1):k==='s3'?Math.max(1,base-1):base}
@@ -4907,7 +4934,7 @@ function sgInit(){const m=S.mgr,t=mgrT();if(!m||!t)return;m.sg={};['s1','s2','s3
 /* demissão imediata (ultimato descumprido): mesmo efeito da demissão de fim de ano */
 function mgrFire(why){
   const m=S.mgr;if(!m)return;
-  m.rep=clamp((m.rep==null?50:m.rep)-15,0,100);m.fired=true;m.tid=null;m.ult=null;coSync();
+  m.rep=clamp((m.rep==null?50:m.rep)-15,0,100);mgrGiveBack();m.fired=true;m.tid=null;m.ult=null;coSync();
   m.log.unshift(`${S.year}: demitido no meio da temporada (${why}).`);m.log=m.log.slice(0,30);
   news(`O técnico do ${m.tn||'clube'} foi demitido: ${why}.`);
   msg=`A diretoria te demitiu: ${why}. Escolha outro clube para continuar a carreira.`;
@@ -9033,16 +9060,16 @@ function pcCreate(f){
   S.pdb[name]={role,debut:S.year,ret:null,seasons:[],tl:[],nat:f.nat||pick(GENN[t.lg]||WORLDN)};
   if(f.ph){S.uph=S.uph||{};S.uph[name]=f.ph}
   t.bn=t.bn||[];t.bn.push(p);
-  S.mgr=null;
-  pcMake(p,t,{at,bn:true,pc:{fame:3,tr:30}});
+  leaveMode();S.mgr=null;
+  pcMake(p,t,{at,bn:true,pc:{fame:3,tr:30}});spRelocate(t);
   return true;
 }
 function pcAdopt(n){
   let src=null;ALLT().forEach(t=>t.pl.forEach(p=>{if(p.n===n)src={t,p}}));
-  if(!src)return false;const p=src.p;
+  if(!src)return false;const p=src.p;leaveMode();
   let at=futStats(n,p.r,p.role).slice();const d=p.r-pcOvr(p.role,at);at=at.map(x=>clamp(x+d,38,99));
   S.mgr=null;
-  pcMake(p,src.t,{at,pc:{fame:clamp(p.r-62,3,70),sal:Math.max(.2,salOf(p)),ctr:2}});
+  pcMake(p,src.t,{at,pc:{fame:clamp(p.r-62,3,70),sal:Math.max(.2,salOf(p)),ctr:2}});spRelocate(src.t);
   return true;
 }
 const PEV={
@@ -12018,6 +12045,9 @@ function migrateS(){
   if(S.pc&&S.pc.sw)ptSwapOut();
   fixLPL();fixRoster();fixNatFix();ensureD2();fixNat();fixNatFix();
   if(!S.lh)applyLeagueHist();if(!S.lh2)applyLeagueHist2();if(!S.lh3)applyLeagueHist3();
+  /* reservas de um técnico já demitido voltam ao clube; jogador de quem a pessoa largou o controle deixa de ser marcado para aposentar */
+  if(S.mgr&&S.mgr.tid==null)mgrGiveBack();
+  {const keep=[S.pc&&S.pc.n,S.pcOld&&S.pcOld.ended&&S.pcOld.n];ALLT().forEach(t=>t.pl.concat(t.bn||[]).forEach(p=>{if(p.pc&&!keep.includes(p.n))delete p.pc}))}
   /* save antigo parado na semifinal ou final do split (formato de 4 times): recomeça os playoffs no formato atual, com os 6 primeiros */
   const sp=S.season.sp;
   if(sp&&!sp.d2&&(sp.stage==='sf'||sp.stage==='fin')){sp.stage='pl';sp.po=poNew(spOrder(sp).slice(0,6).map(id=>T(id)));sp.r=0;sp.ask=null;sp.sf=null;sp.cur=poMake(sp.po,0)}
@@ -13490,12 +13520,12 @@ function act0(a,v){
   else if(a==='coF'){const [k,x]=String(v).split('|');coF[k]=x}
   else if(a==='meNew'){coF={name:'',nat:'BRA',age:35,sty:'eq',ph:'',nw:1};menuV='mgr';tab='menu';top=true}
   else if(a==='meCreate'){if(meCreate(coF)){const nm=coF.name.trim();coF={name:'',nat:'BRA',age:35,sty:'eq',ph:''};if(S.mgr&&mgrT()){menuV='home';tab='mgr'}msg=`Técnico ${nm} criado.`+(S.mgr&&mgrT()?'':' Agora escolha o clube.');save();top=true}}
-  else if(a==='mgrStart'){if(!meCo()&&menuV==='mgr'){msg='Crie seu técnico primeiro.';render();return}S.pc=null;menuV='home';menuAsk=null;mgrStart(+mgrPick);tab='mgr';msg='Você assumiu o '+mgrT().name+'.';save()}
+  else if(a==='mgrStart'){if(!meCo()&&menuV==='mgr'){msg='Crie seu técnico primeiro.';render();return}menuV='home';menuAsk=null;mgrStart(+mgrPick);tab='mgr';msg='Você assumiu o '+mgrT().name+'.';save()}
   else if(a==='mgrEnd'){askEnd=true}
   else if(a==='mgrEndNo'){askEnd=false}
   else if(a==='menuGo'){menuV=v;menuAsk=null;if(v==='home')menuAsk=null;top=true}
   else if(a==='menuAsk'){menuAsk=v||null}
-  else if(a==='modeSet'){S.mgr=null;S.pc=null;menuAsk=null;msg='Você voltou ao simulador.';save()}
+  else if(a==='modeSet'){leaveMode();S.mgr=null;S.pc=null;menuAsk=null;msg='Você voltou ao simulador.';save()}
   else if(a==='pcF'){const [k,x]=String(v).split('|');pcF[k]=k==='role'?+x:x}
   else if(a==='pcCreate'){if(pcCreate(pcF)){pcF.name='';pcF.ph='';menuV='home';tab='pc';msg='Carreira criada. Boa sorte!';save();top=true}}
   else if(a==='pcPick'){if(pcAdopt(v)){menuV='home';tab='pc';msg='Você assumiu a carreira de '+v+'.';save();top=true}}
@@ -13518,7 +13548,7 @@ function act0(a,v){
   else if(a==='pcIv'){pcIvAns(v);save()}
   else if(a==='pcIvX'){if(S.pc)S.pc.pi=null;save()}
   else if(a==='setg'){setOpen[v]=!setOpen[v]}
-  else if(a==='mgrEndOk'){S.mgr=null;askEnd=false;tab='set';msg='Modo carreira encerrado.';save()}
+  else if(a==='mgrEndOk'){leaveMode();S.mgr=null;askEnd=false;tab='set';msg='Modo carreira encerrado.';save()}
   else if(a==='cheat'){if(S.mgr){S.mgr.cheat=!S.mgr.cheat;msg=S.mgr.cheat?'Cheats ligados.':'Cheats desligados.';save()}else msg='Ative o modo carreira para usar cheats.'}
   else if(a==='rnd'){S.opt=S.opt||{};S.opt.rnd=v;save()}
   else if(a==='dif'){S.opt=S.opt||{};S.opt.dif=v;save()}
