@@ -18,7 +18,13 @@ Simulador de carreira de League of Legends (modos jogador e treinador, Mundial, 
 - Itens em `itens.js`; dados dos campeões em `data/`.
 - O eSports CEO reaproveita dados daqui: avise se mudar o formato de times ou jogadores.
 
+## Decisões fixas
+- O prêmio se chama **"Melhor Jogador do Ano"** em todo lugar (não "Bola de Ouro"), com o ícone de troféu de LoL que eu forneci.
+- Visual no estilo FIFA/FC, com layout próprio para o celular (jogo muito por ele) e para o PC.
+- O jogo deve durar bastante (calendário dia a dia).
+
 ## Cuidados
+- Mudou o motor da partida: rode o balanceamento em `ferramentas/` e compare com o último relatório em `docs/`.
 - Preserve os saves: mudou o que é salvo, crie a conversão do antigo.
 - Dado real de jogador, time ou título só com fonte.
 
