@@ -4054,11 +4054,6 @@ function runLeagueFull(lg,tag){
   for(let r=0;r<6;r++)poMake(po,r).forEach(m=>play(m));
   return closeLeague(lg,tag,st,po);
 }
-function runSplit(tag){
-  S.teams.forEach(t=>{t.mom*=.9;t.hot=0});rollInj();
-  S.season.res[tag]=LGS.map(lg=>runLeagueFull(lg,tag));
-  LGS.forEach(lg=>runD2(lg,tag));
-}
 
 /* ---------- split jogo a jogo (modo carreira) ---------- */
 const winOpen=()=>((S.phase===0&&dayNow()<CAL.s1)||(S.phase===PHI('s3')&&dayNow()<CAL.s3))&&!S.season.sp;
@@ -5773,7 +5768,7 @@ function meMake(n,nat,by,o){
   S.me=n;meBack(c);COLC={k:''};return c;
 }
 function meCreate(f){
-  const n=String(f.name||'').trim().slice(0,18);
+  const n=nameOk(f.name);
   if(n.length<2){msg='Dê um nome ao seu técnico.';return false}
   if((S.co[n]&&!S.co[n].u)||S.pdb[n]||S.hof[n]||ALLT().some(t=>t.pl.concat(t.bn||[]).some(p=>p.n===n))){msg='Esse nome já existe no jogo.';return false}
   const age=clamp(Math.round(+f.age||35),22,65);
@@ -7043,7 +7038,7 @@ const LDMS=5500;
 function ldSnap(){
   const mk=s=>{const t=dvTeam(s);return{name:t.name,t:t,pl:t.pl.map((p,i)=>({n:p.n,c:DV.pk[s][i],r:i}))}};
   const m=DV.m;
-  return{b:mk('b'),r:mk('r'),us:DV.us,gi:(DV.lv&&LV?LV.gi:0)+1,n:m.n,stage:m.cup?cupStageNm():m.fr?(ptSq()?'Scrim':'Exibição'):PHASES[S.phase]&&S.season.sp?spLabel(S.season.sp):(PHASES[S.phase]?PHASES[S.phase].l:'')};
+  return{b:mk('b'),r:mk('r'),us:DV.us,gi:(DV.lv&&LV?LV.gi:0)+1,n:m.n,stage:mStageNm(m)};
 }
 function ldStart(snap,cont){
   clearTimeout(LOADT);
@@ -7096,7 +7091,7 @@ function dfGridHTML(){
 }
 function vDraft(){
   const m=DV.m,us=DV.us,op=us==='b'?'r':'b',A=dvTeam('b'),B=dvTeam('r'),turn=DV.i<SEQ.length?SEQ[DV.i]:null,mine=!!turn&&turn[1]===us,myT=dvTeam(us),opT=dvTeam(op);
-  const stage=m.cup?cupStageNm():m.fr?(ptSq()?'Scrim':'Exibição'):PHASES[S.phase]&&S.season.sp?spLabel(S.season.sp):(PHASES[S.phase]?PHASES[S.phase].l:'');
+  const stage=mStageNm(m);
   const isBan=!!turn&&turn[0]==='ban';
   const gnum=(LV&&LV.m===m?LV.gi:0)+1;
   const lab=!turn?'Draft concluído':mine?(isBan?'Bans · sua vez':'Picks · sua vez'):`${isBan?'Bans':'Picks'} · ${esc(dvTeam(turn[1]).name)}`;
@@ -7224,7 +7219,7 @@ function dvAnaHTML(){
   /* scouting: identidade do rival (com conhecimento de scrims/treinos) */
   const si=scInfo(opT);
   const scout=`<div class="cnsc"><small>Scouting · ${esc(opT.name)} · ${si.name}</small><p>${si.lv?`${si.style?`Costuma montar <b>${CTYN[si.style]}</b>. `:''}${si.lv>=4&&si.counter?`Leitura: vá de <b>${CTYN[si.counter]}</b>.`:'Detalhes na aba Scouting.'}`:'O técnico ainda não enfrentou este rival: cada confronto ensina algo.'}</p></div>`;
-  const edT=!A.n||!B.n?'Escolha campeões para comparar os estilos.':ed>.25?'Vantagem de estilo para você.':ed<-.25?'Desvantagem de estilo para você.':'Estilos equilibrados.';
+  const edT=!A.n||!B.n?'Escolha campeões para comparar os estilos.':ed>.25&&est<-.004?'Seu estilo leva vantagem, mas o conjunto do draft favorece o rival.':ed<-.25&&est>.004?'O estilo do rival leva vantagem, mas o conjunto do draft favorece você.':ed>.25?'Vantagem de estilo para você.':ed<-.25?'Desvantagem de estilo para você.':'Estilos equilibrados.';
   return `<aside class="dfana" aria-label="Análise da composição">${tabs}
   <div class="cnest ${est>.004?'up':est<-.004?'dn':''}"><small>Efeito estimado do draft</small><b class="num">${A.n&&B.n?pctS(est):'—'}</b><span>${edT}</span></div>
   ${sel}
@@ -8928,9 +8923,11 @@ function lvPostHTML(ctl,bottom){
     <section class="pmp"><h3>Diferença de ouro</h3>${lvGoldSVG(bl)}<p class="pmlg"><span><i class="b"></i>${esc(lvTeamNm(bl))} à frente</span><span><i class="r"></i>${esc(lvTeamNm(rd))} à frente</span></p></section></div>
   </div></div></div>`;
 }
+/* nome da partida no topo do draft e do ao vivo: amistoso e Copa não usam a fase do calendário */
+const mStageNm=m=>m.cup?cupStageNm():m.fr?(ptSq()?'Scrim':'Exibição'):PHASES[S.phase]&&S.season.sp?spLabel(S.season.sp):(PHASES[S.phase]?PHASES[S.phase].l:'');
 function vLive(){
   const m=LV.m,mid=myTid();
-  const stage=PHASES[S.phase]&&S.season.sp?spLabel(S.season.sp):(PHASES[S.phase]?PHASES[S.phase].l:'');
+  const stage=mStageNm(m);
   const sA=LV.ia?LV.me:LV.op,sB=LV.ia?LV.op:LV.me;
   const ph=LV.state==='run'||LV.state==='ckpt'?LVPH[Math.min(LV.cp,2)]:'';
   let ctl='';
@@ -8942,8 +8939,8 @@ function vLive(){
   }else if(LV.state==='ckpt'){
     const cp=LV.cp,p=Math.round(lvP()*100);
     ctl=`<section class="dvpool"><p class="lvq"><b>${LVPH[cp]}</b> · chance neste mapa: <b class="num">${p}%</b></p><p class="note" style="margin:0 0 8px">Escolha a instrução para esta fase. Agressivo rende no começo e cobra no fim; Controle faz o contrário. Equilibrado perde para Agressivo, Agressivo perde para Controle, Controle perde para Equilibrado.${m.hint&&cp===0?' Dica do analista: rival tende a '+planName(m.hint)+'.':''}</p>${lvRecHTML(lvRec())}<div class="lvtac">${LVT3.map(([k,l])=>`<button class="cc${lvRec().k===k?' crec':''}" data-act="lvTac" data-v="${k}"><b>${l}</b><small>${k==='ag'?'+início, −fim':k==='co'?'−início, +fim':'neutro'}</small></button>`).join('')}</div>${subs}</section>`;
-  }else if(LV.state==='between')ctl=`<section class="dvpool"><p class="lvq">Mapa ${LV.gi} ${LV.res[LV.res.length-1]?'<b style="color:#00F5A0">vencido</b>':'<b style="color:#FF5C8A">perdido</b>'}. Série ${sA}–${sB}.</p>${subs}${nextBtnHTML()}</section>${flPanel(LV.m)}`;
-  else if(LV.state==='done')ctl=`<section class="dvpool"><p class="lvq">Série encerrada: <b class="num">${sA}–${sB}</b> · ${LV.me>LV.op?'<b style="color:#00F5A0">vitória</b>':'<b style="color:#FF5C8A">derrota</b>'}</p><div class="lvbtn"><button class="play" data-act="lvDone">Continuar</button></div></section>`;
+  }else if(LV.state==='between')ctl=`<section class="dvpool"><p class="lvq">Mapa ${LV.gi} ${LV.res[LV.res.length-1]?'<b style="color:#00F5A0">vencido</b>':'<b style="color:#FF5C8A">perdido</b>'}. Série ${LV.me}–${LV.op}.</p>${subs}${nextBtnHTML()}</section>${flPanel(LV.m)}`;
+  else if(LV.state==='done')ctl=`<section class="dvpool"><p class="lvq">Série encerrada: <b class="num">${LV.me}–${LV.op}</b> · ${LV.me>LV.op?'<b style="color:#00F5A0">vitória</b>':'<b style="color:#FF5C8A">derrota</b>'}</p><div class="lvbtn"><button class="play" data-act="lvDone">Continuar</button></div></section>`;
   if(LV.pc&&LV.state!=='run')ctl=pcLiveCtl(sA,sB);
   const bottom=LV.state==='done'?'':`<div class="lvbt"><button class="ghost" data-act="lvAll">Simular o resto</button><button class="ghost" data-act="lvX">Sair (simula o resto)</button></div>`;
   /* fim de mapa (com o mapa já jogado): tela de estatísticas */
@@ -9052,8 +9049,10 @@ function pcMake(p,t,extra){
   p.pc=1;pcEnsure();
   pcLog(`começa a carreira no ${t.name}${extra.bn?' como reserva':''}.`);
 }
+/* sinais que o código usa por dentro não entram no nome */
+const nameOk=n=>String(n||'').replace(/[|<>"\\]/g,'').replace(/\s+/g,' ').trim().slice(0,18);
 function pcCreate(f){
-  const name=(f.name||'').trim().slice(0,18);
+  const name=nameOk(f.name);
   if(name.length<2){msg='Dê um nome ao jogador.';return false}
   if(S.pdb[name]||S.hof[name]||ALLT().some(t=>t.pl.concat(t.bn||[]).some(p=>p.n===name))){msg='Esse nome já existe no jogo.';return false}
   const t=T(+f.team);if(!t){msg='Escolha o clube.';return false}
@@ -9575,7 +9574,7 @@ function pcYear(){
   /* nêmesis: o melhor da sua função em outro time; superá-lo na nota da temporada rende fama */
   if(pc.nem){const no=S.season.perf[pc.nem];if(o&&no&&no.w&&o.w){const me=o.s/o.w,he=no.s/no.w;pc.nemH=pc.nemH||{w:0,l:0};if(me>he){pc.nemH.w++;pcFame(3);pcLog(`supera o nêmesis ${pc.nem} na temporada (${r1(me)} x ${r1(he)}).`)}else{pc.nemH.l++;pcLog(`perde para o nêmesis ${pc.nem} na temporada (${r1(me)} x ${r1(he)}).`)}}pc.nem=null}
   pc.mr=[];
-  const trophies=(a.lg||[]).length+(a.msi==='C'?1:0)+(a.wc==='C'?2:0);
+  const trophies=(a.lg||[]).length+(a.fs==='C'?1:0)+(a.msi==='C'?1:0)+(a.ewc==='C'?1:0)+(a.wc==='C'?2:0);
   {const dF=(rating!=null?(rating-6)*3:-1)+trophies*4+(ix>=0?5:0);pcFame(dF)}
   if(rating!=null&&rating>=7)pcGain(rating>=8.5?160:rating>=8?120:70);
   pc.cash=r1(pc.cash+pc.sal*(1+pcFx('inc')));
@@ -10302,9 +10301,9 @@ function pcLiveCtl(sA,sB){
   }
   if(LV.state==='run')return `<section class="dvpool wait"><div class="dvw"><i></i><i></i><i></i></div><p>${LVPH[Math.min(LV.cp,2)]}</p><div class="lvbtn"><button class="ghost" data-act="lvSkip">Pular fase</button></div></section>`;
   const gl=LV.gr.map((x,i)=>`<div class="mrow" style="grid-template-columns:34px minmax(0,1fr) auto"><span class="hx t${tier(Math.round(x.rt*10))} sm">${String(x.rt).replace('.',',')}</span><span class="who"><b>Mapa ${i+1} · ${esc(x.c)}</b><small>${x.k}/${x.d}/${x.a} · ${x.win?'vitória':'derrota'}</small></span></div>`).join('');
-  if(LV.state==='between')return `<section class="dvpool"><p class="lvq">Série ${sA}–${sB}.</p>${gl}${nextBtnHTML()}</section>${flPanel(LV.m)}`;
+  if(LV.state==='between')return `<section class="dvpool"><p class="lvq">Série ${LV.me}–${LV.op}.</p>${gl}${nextBtnHTML()}</section>${flPanel(LV.m)}`;
   const avg=r1(LV.gr.reduce((s,x)=>s+x.rt,0)/LV.gr.length);
-  return `<section class="dvpool"><p class="lvq">Série encerrada: <b class="num">${sA}–${sB}</b> · ${LV.me>LV.op?'<b style="color:#00F5A0">vitória</b>':'<b style="color:#FF5C8A">derrota</b>'} · sua nota média <b class="num">${String(avg).replace('.',',')}</b></p>${gl}<div class="lvbtn"><button class="play" data-act="lvDone">Continuar</button></div></section>`;
+  return `<section class="dvpool"><p class="lvq">Série encerrada: <b class="num">${LV.me}–${LV.op}</b> · ${LV.me>LV.op?'<b style="color:#00F5A0">vitória</b>':'<b style="color:#FF5C8A">derrota</b>'} · sua nota média <b class="num">${String(avg).replace('.',',')}</b></p>${gl}<div class="lvbtn"><button class="play" data-act="lvDone">Continuar</button></div></section>`;
 }
 
 /* ---------- modo treinador estilo FIFA: central do clube ---------- */
@@ -10476,7 +10475,7 @@ function coachLegHTML(m){
   const st=(m.past||[]).concat(m.hist&&m.hist.length?[{tn:m.tn||(mgrT()&&mgrT().name)||'Clube atual',from:m.since,to:m.hist[m.hist.length-1].y,hist:m.hist,now:!m.fired}]:[]);
   if(!st.length)return '';
   const all=st.flatMap(x=>x.hist),ti=all.filter(x=>x.wc==='C').length,go=all.filter(x=>x.ach>=x.goal).length;
-  return `<section class="pn"><h2>Legado como técnico</h2><p class="note" style="margin:0 0 8px">${all.length} temporada${all.length===1?'':'s'} · ${ti} Worlds${ti===1?'':'is'} · ${go} meta${go===1?'':'s'} cumprida${go===1?'':'s'} · reputação ${m.rep==null?50:Math.round(m.rep)}</p>${st.map(x=>`<div class="pl" style="grid-template-columns:minmax(0,1fr) auto"><span class="nm2">${esc(x.tn)}</span><span class="tag" style="margin:0">${x.from}–${x.to} · ${x.hist.length} temp.${x.fired?' · demitido':''}</span></div>`).join('')}</section>`;
+  return `<section class="pn"><h2>Legado como técnico</h2><p class="note" style="margin:0 0 8px">${all.length} temporada${all.length===1?'':'s'} · ${ti} Worlds · ${go} meta${go===1?'':'s'} cumprida${go===1?'':'s'} · reputação ${m.rep==null?50:Math.round(m.rep)}</p>${st.map(x=>`<div class="pl" style="grid-template-columns:minmax(0,1fr) auto"><span class="nm2">${esc(x.tn)}</span><span class="tag" style="margin:0">${x.from}–${x.to} · ${x.hist.length} temp.${x.fired?' · demitido':''}</span></div>`).join('')}</section>`;
 }
 function logHTML(m){
   if(!m.log.length&&!(m.past&&m.past.length))return coachLegHTML(m);
@@ -11149,8 +11148,7 @@ function step(){
   switch(p.k){
     case 's1':case 's2':case 's3':{
       if(p.k==='s1'&&mgrT())mExpire();
-      if(true){if(!S.season.sp)spStart(p.k);else spStep();if(S.season.sp)return}
-      else runSplit(p.k);
+      if(!S.season.sp)spStart(p.k);else spStep();if(S.season.sp)return;
       promoRel(p.k);
       if(p.k==='s1')startFS();else if(p.k==='s2')startMSIQ();else startWorldsQ();
       break}
@@ -12741,7 +12739,7 @@ function plistHTML(){
   rows.sort((a,b)=>sc(b.h)-sc(a.h)||b.r-a.r||a.n.localeCompare(b.n));
   const tot=rows.length;
   let h=rows.slice(0,60).map(x=>{
-    const tt=[x.h.bd?`${x.h.bd} Melhor${x.h.bd>1?'es':''} do Ano`:'',x.h.wc?`${x.h.wc} Worlds${x.h.wc>1?'is':''}`:'',x.h.msi?`${x.h.msi} MSI`:''].filter(Boolean).join(' · ');
+    const tt=[x.h.bd?`${x.h.bd} Melhor${x.h.bd>1?'es':''} do Ano`:'',x.h.wc?`${x.h.wc} Worlds`:'',x.h.msi?`${x.h.msi} MSI`:''].filter(Boolean).join(' · ');
     return fcell({n:x.n,r:x.r||Math.round(60+Math.min(30,x.h.pts)),role:x.act?x.P.p.role:roleOf(x.n),team:x.act?x.P.t:null,f:x.act?x.P.p.f:0},`<b>${x.act?esc(x.P.t.name):'aposentado'}</b>${tt?`<span>${tt}</span>`:''}<span class="pt">${r1(x.h.pts)} pts</span>`);
   }).join('');
   h=fgrid(h);
@@ -13555,7 +13553,7 @@ function act0(a,v){
   else if(a==='pcCoach'){pcCoAccept(+v);if(S.mgr&&!S.pc){menuV='home';menuAsk=null;tab='mgr';msg='Você assumiu o '+mgrT().name+' como técnico.'}save()}
   else if(a==='coF'){const [k,x]=String(v).split('|');coF[k]=x}
   else if(a==='meNew'){coF={name:'',nat:'BRA',age:35,sty:'eq',ph:'',nw:1};menuV='mgr';tab='menu';top=true}
-  else if(a==='meCreate'){if(meCreate(coF)){const nm=coF.name.trim();coF={name:'',nat:'BRA',age:35,sty:'eq',ph:''};if(S.mgr&&mgrT()){menuV='home';tab='mgr'}msg=`Técnico ${nm} criado.`+(S.mgr&&mgrT()?'':' Agora escolha o clube.');save();top=true}}
+  else if(a==='meCreate'){if(meCreate(coF)){const nm=nameOk(coF.name);coF={name:'',nat:'BRA',age:35,sty:'eq',ph:''};if(S.mgr&&mgrT()){menuV='home';tab='mgr'}msg=`Técnico ${nm} criado.`+(S.mgr&&mgrT()?'':' Agora escolha o clube.');save();top=true}}
   else if(a==='mgrStart'){if(!meCo()&&menuV==='mgr'){msg='Crie seu técnico primeiro.';render();return}menuV='home';menuAsk=null;mgrStart(+mgrPick);tab='mgr';msg='Você assumiu o '+mgrT().name+'.';save()}
   else if(a==='mgrEnd'){askEnd=true}
   else if(a==='mgrEndNo'){askEnd=false}
