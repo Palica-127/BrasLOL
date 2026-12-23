@@ -61,9 +61,9 @@ O teste confirmou G1, G4, M3, M6 e M9 na tela.
 
 ### Visual
 
-- [ ] **N12.** Celular: escudo em cima do nome em Elencos; etiquetas saindo da ficha; nomes quebrados em Jogar.
-- [ ] **N13.** Computador: nome do jogador em destaque em cima da camisa; nomes cortados no chaveamento; muito espaço vazio em Conquistas, Hall da Fama e Criar jogador.
-- [ ] **N14.** Textos misturados ("Split 1" e "Etapa 1", Winner, Loser) e botão principal do draft branco em vez de dourado.
+- [~] **N12.** Celular: escudo em cima do nome em Elencos; etiquetas saindo da ficha; nomes quebrados em Jogar.
+- [~] **N13.** Computador: nome do jogador em destaque em cima da camisa; nomes cortados no chaveamento; muito espaço vazio em Conquistas, Hall da Fama e Criar jogador.
+- [~] **N14.** Textos misturados ("Split 1" e "Etapa 1", Winner, Loser) e botão principal do draft branco em vez de dourado.
 
 Não testado: celular de verdade, som, envio de foto, PDF, mercado até o fim e Copa comandando uma seleção.
 
