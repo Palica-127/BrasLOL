@@ -1261,7 +1261,7 @@ h1{letter-spacing:.02em}
 .bclive{display:flex;align-items:center;gap:6px;font:700 12px var(--d);letter-spacing:.16em;text-transform:uppercase;color:#ff6b8f}.bclive i{width:8px;height:8px;border-radius:50%;background:#ff3b5c;animation:bcpulse 1.4s infinite}
 @keyframes bcpulse{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.bclive i{animation:none}}
-.pzd .bcmid *,.pzd .bctop *,.pzd .bcbot *{animation-play-state:paused!important}.bcside .play{width:100%;padding:8px 10px;font-size:13px}
+.pzd .bcmid *,.pzd .bctop *,.pzd .bcbot *{animation-play-state:paused!important}.lvkm.sn{animation:none}.pzd .bcmid .lvkm{animation-play-state:running!important}.toast.cq{animation-duration:7s}.toast.ov{z-index:85}.bcside .play{width:100%;padding:8px 10px;font-size:13px}
 .lvpzb{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;padding:10px 18px;text-align:center;background:rgba(10,14,34,.92);border:1px solid #FFE27A;border-radius:4px;pointer-events:none}.lvpzb b{display:block;font:700 16px var(--d);color:#FFE27A}.lvpzb small{color:#c6cde6;font-size:12px}
 .finw{margin:0 0 12px;padding:10px 12px;background:rgba(255,92,138,.1);border:1px solid rgba(255,92,138,.45);border-radius:4px}.finw b{display:block;color:#ff9db8}.finw small{display:block;margin-top:3px;color:#d5daee;line-height:1.45}.finw .ghost{margin-top:8px}
 .bcspd{display:flex;align-items:center;gap:4px}.bcspd small{color:#8d9ac4;margin-right:2px}.bcspd .pill{padding:4px 10px}
@@ -7628,7 +7628,7 @@ function lvKmPick(v){
 const lvKmFx=(s,kind)=>{const c=LV&&LV.kmc;return s==='me'&&c&&LV.sec<c.until?c.fx[kind]||1:1};
 function lvKmHTML(){
   if(!LV||!LV.km)return '';const k=LV.km,d=LVKM[k.k];
-  return `<div class="lvkm" role="dialog" aria-label="${esc(d.t)}"><small>${esc(d.t)} · ${lvFmt(LV.sec)}</small><h3>${esc(d.q)}</h3><div class="lvkmo">${d.o.map(([v,l])=>`<button class="${v===k.rec?'play':'ghost'}" data-act="lvKm" data-v="${v}">${l}${v===k.rec?'<em>Analista sugere</em>':''}</button>`).join('')}</div><i class="lvkmt" style="animation-duration:${LVKMW}ms;animation-delay:-${k.dl||0}ms"></i></div>`;
+  return `<div class="lvkm${LV.km.sn?' sn':''}" role="dialog" aria-label="${esc(d.t)}"><small>${esc(d.t)} · ${lvFmt(LV.sec)}</small><h3>${esc(d.q)}</h3><div class="lvkmo">${d.o.map(([v,l])=>`<button class="${v===k.rec?'play':'ghost'}" data-act="lvKm" data-v="${v}">${l}${v===k.rec?'<em>Analista sugere</em>':''}</button>`).join('')}</div><i class="lvkmt" style="animation-duration:${LVKMW}ms;animation-delay:-${k.dl||0}ms"></i></div>`;
 }
 
 
@@ -7670,7 +7670,7 @@ function svOpen(){
   }catch(e){console.error('série retomada',e);SVERR=3;LV=null;if(S.season.fm){const f=S.season.fm;cupFmDrop(f);S.season.fm=null}return false}
 }
 /* pausa: para o relógio, os eventos e as animações do mapa; o prazo da chamada decisiva também espera */
-function lvPause(on){
+function lvPause(on){if(LV&&LV.km)LV.km.sn=1;
   if(!LV||LV.state!=='run')return;
   const v=on==null?!LV.paused:!!on;if(v===!!LV.paused)return;
   LV.paused=v;
@@ -9805,7 +9805,7 @@ function conqCheck(){
     if(!S)return;
     const u=conqLoad();
     CONQ.forEach(([id,n,d,fn])=>{if(!u[id]){let ok=false;try{ok=!!fn()}catch(e){}if(ok){u[id]=S.year;got=n}}});
-    if(got){localStorage.setItem(CQK,JSON.stringify(u));msg='🏆 Conquista desbloqueada: '+got+'.'}
+    if(got){localStorage.setItem(CQK,JSON.stringify(u));msg=(msg?msg+' ':'')+'🏆 Conquista desbloqueada: '+got+'.';return true}
   }catch(e){}
 }
 const CQI=id=>'conquistas/'+id+'.webp';
@@ -10651,7 +10651,7 @@ function vMgr(){
   }else{
     const L=FA().filter(p=>mgrRole===5||p.role===mgrRole).sort((x,y)=>y.r-x.r||y.pot-x.pot);
     const fan=p=>{const fr=p.lt!=null?T(p.lt):null,yy=p.fy!=null?S.year-p.fy:0;return (fr?`saiu do ${esc(fr.name)}`:'sem clube')+(yy>0?` · livre há ${yy} ano${yy>1?'s':''}`:'')};
-    h+=`<section class="pn"><h2>Agentes livres · ${FA().length}</h2><p class="note" style="margin:0 0 6px">Jogadores que terminaram o contrato e não renovaram. Os clubes também contratam daqui durante a janela; quem fica 2 anos sem clube se aposenta. Eles chegam às suas reservas com contrato de 3 anos.</p><div class="pills">${RN.map((r,i)=>`<button class="pill" aria-pressed="${mgrRole===i}" data-act="mgrRole" data-v="${i}">${r}</button>`).join('')}<button class="pill" aria-pressed="${mgrRole===5}" data-act="mgrRole" data-v="5">Todos</button></div>${L.length?'':'<p class="empty">Ninguém livre nesta posição. Novos livres aparecem na virada de ano, quando os contratos vencem.</p>'}${L.slice(0,30).map(p=>{const fee=r1(mvOf(p)*.6*PM());const ok=m.cheat?m.cash>=0:open;const why='Fechada';return `<div class="mrow sqr">${pavS(p)}<span class="who">${lk(p.n)}<small>${RN[p.role]} · ${p.age} anos${p.age<=23?` · potencial ${potTxt(p)}`:''} · ${fan(p)}</small></span><span class="slx">${hx(p.r,'sm')}<button class="buy" data-act="${m.cheat?'mgrSign':'ngFA'}" data-v="${esc(p.n)}"${ok?'':' disabled'}>${ok?(m.cheat?'Contratar':'Negociar · '+fmtM(fee).replace('US$ ','')):why}</button></span></div>`}).join('')}${L.length>30?`<p class="note">Mostrando os 30 melhores de ${L.length}.</p>`:''}</section>`;
+    h+=`<section class="pn"><h2>Agentes livres · ${FA().length}</h2><p class="note" style="margin:0 0 6px">Jogadores que terminaram o contrato e não renovaram. Os clubes também contratam daqui durante a janela; quem fica 2 anos sem clube se aposenta, menos quem você dispensou, que só para pela idade. Eles chegam às suas reservas com contrato de 3 anos.</p><div class="pills">${RN.map((r,i)=>`<button class="pill" aria-pressed="${mgrRole===i}" data-act="mgrRole" data-v="${i}">${r}</button>`).join('')}<button class="pill" aria-pressed="${mgrRole===5}" data-act="mgrRole" data-v="5">Todos</button></div>${L.length?'':'<p class="empty">Ninguém livre nesta posição. Novos livres aparecem na virada de ano, quando os contratos vencem.</p>'}${L.slice(0,30).map(p=>{const fee=r1(mvOf(p)*.6*PM());const ok=m.cheat?m.cash>=0:open;const why='Fechada';return `<div class="mrow sqr">${pavS(p)}<span class="who">${lk(p.n)}<small>${RN[p.role]} · ${p.age} anos${p.age<=23?` · potencial ${potTxt(p)}`:''} · ${fan(p)}</small></span><span class="slx">${hx(p.r,'sm')}<button class="buy" data-act="${m.cheat?'mgrSign':'ngFA'}" data-v="${esc(p.n)}"${ok?'':' disabled'}>${ok?(m.cheat?'Contratar':'Negociar · '+fmtM(fee).replace('US$ ','')):why}</button></span></div>`}).join('')}${L.length>30?`<p class="note">Mostrando os 30 melhores de ${L.length}.</p>`:''}</section>`;
   }
   return h+`</div>`+logHTML(m)+`</div>`;
 }
@@ -13642,7 +13642,7 @@ function fitBrackets(){
 window.addEventListener('resize',fitBrackets);document.addEventListener('toggle',fitBrackets,true);
 let toastM='',toastT=0;
 /* idade da mensagem atual: o toast não recomeça a animação quando a tela redesenha (ex.: draft da IA a cada 750 ms) */
-const toastAge=()=>{if(msg!==toastM){toastM=msg;toastT=Date.now()}return Math.min(3300,Date.now()-toastT)};
+const toastAge=()=>{if(msg!==toastM){toastM=msg;toastT=Date.now()}return Math.min(/🏆/.test(msg)?6900:3300,Date.now()-toastT)};
 /* a tela é redesenhada inteira a cada ação: guarda e devolve a rolagem das chaves e o botão que estava com o foco do teclado */
 function brkScroll(v){try{const L=[...document.querySelectorAll('#app .pbw')];if(!v)return L.map(x=>x.scrollLeft);if(v.length===L.length)L.forEach((x,i)=>{if(v[i])x.scrollLeft=v[i]})}catch(e){}}
 const actEls=(a,v)=>[...document.querySelectorAll('#app [data-act]')].filter(x=>x.dataset.act===a&&(x.dataset.v||'')===v);
@@ -13659,8 +13659,8 @@ function render(){
   const ap=document.querySelector('#app');ap.className='wrap'+(animNext?' enter':'');animNext=false;
   if(LOAD&&Date.now()-LOAD.t0>LDMS+1500){setTimeout(ldEnd,0)}
   let fz=null;try{const f=document.activeElement;if(f&&f.id&&/^(dv-q)$/.test(f.id))fz={id:f.id,a:f.selectionStart,b:f.selectionEnd,st:f.scrollTop}}catch(e){}
-  const bs=brkScroll(),fk=focusKey();
-  ap.innerHTML=DEFS+header()+unsHTML()+v+nav()+(msg&&tab!=='mgr'&&tab!=='set'&&tab!=='menu'&&!(tab==='pc'&&S.pc)?`<div class="toast${/^⚠|Não |não foi|Dê /.test(msg)?' err':''}" role="status" style="animation-delay:-${toastAge()}ms">${esc(msg)}</div>`:'')+(DV?vDraft():'')+(LV&&!(DV&&DV.lv)?vLive():'')+(LOAD?vLoad():'')+(NGO?negoHTML():PHO?phoneHTML():'')+(STALE?staleHTML():'');
+  const bs=brkScroll(),fk=focusKey(),avRet=!!LV&&/^(Série|Partida) retomada/.test(msg); /* aviso de série retomada aparece por cima da partida */
+  ap.innerHTML=DEFS+header()+unsHTML()+v+nav()+(msg&&(avRet||tab!=='mgr'&&tab!=='set'&&tab!=='menu'&&!(tab==='pc'&&S.pc))?`<div class="toast${avRet?' ov':''}${/🏆/.test(msg)?' cq':''}${/^⚠|Não |não foi|Dê /.test(msg)?' err':''}" role="status" style="animation-delay:-${toastAge()}ms">${esc(msg)}</div>`:'')+(DV?vDraft():'')+(LV&&!(DV&&DV.lv)?vLive():'')+(LOAD?vLoad():'')+(NGO?negoHTML():PHO?phoneHTML():'')+(STALE?staleHTML():'');
   fitBrackets();brkScroll(bs);focusBack(fk);
   if(fz)try{const f=document.getElementById(fz.id);if(f){f.focus();f.setSelectionRange(fz.a,fz.b);f.scrollTop=fz.st}}catch(e){}
   try{const c=document.querySelector('.ngchat');if(c)c.scrollTop=c.scrollHeight}catch(e){}
@@ -13670,7 +13670,7 @@ function render(){
 
 /* ---------- ações ---------- */
 function act(a,v){
-  try{act0(a,v);conqCheck()}catch(e){
+  try{act0(a,v);if(conqCheck())render()}catch(e){
     console.error(e);
     /* erro inesperado: volta ao último estado salvo em vez de deixar o jogo travado/corrompido (menos quando o que está na memória é mais novo que o salvo) */
     const j0=slotRaw(SLOT),keep=UNS||STALE;let bk=false;
