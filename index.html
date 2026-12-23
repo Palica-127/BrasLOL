@@ -11900,14 +11900,14 @@ function evSplitHTML(y,tag,lg){
     if(ch)return `<section class="pn"><h2>${ttl}</h2><div class="crown"><small>Campeão</small><b>${esc(ch.slice(lg.length+2))}</b><span>Os detalhes e o bracket dessa temporada não foram salvos.</span></div></section>`;
     return `<section class="pn"><h2>${ttl}</h2><p class="note" style="margin:0">${y===S.year?'Ainda não foi disputada.':'Sem registro desta etapa.'}</p></section>`;
   }
-  return `<section class="pn"><h2>${ttl}</h2><div class="rowl"><span class="grow"><b>${tlk(T(r.cid))}</b> campeão<br><small>vice ${esc(r.runner)} · ${r.real?esc(r.note):`final ${r.score} (${r.fp}% de chance) · 3º/4º ${r.third.map(esc).join(', ')}`}<br>MVP ${lk(r.mvp)}</small>${r.br?poBracketHTML(r.br,false,lg):''}</span></div></section>`;
+  return `<section class="pn"><h2>${ttl}</h2><div class="rowl"><span class="grow"><b>${tlk(T(r.cid))}</b> campeão<br><small>vice ${esc(r.runner)} · ${r.real?esc(r.note):`final ${r.score} (${r.fp}% de chance) · 3º/4º ${r.third.map(esc).join(', ')}`}${r.mvp?'<br>MVP '+lk(r.mvp):''}</small>${r.br?poBracketHTML(r.br,false,lg):''}</span></div></section>`;
 }
 function vEvents(){
   const e=evSel;if(!e)return evBack()+'<p class="empty">Escolha um evento no menu do topo.</p>';
   const d=evData(e.y);let h=evBack();
   h+=`<section class="pn evh"><small class="k">Eventos e placares</small><h2>${(EVM.find(x=>x[0]===e.k)||[])[1]||''} ${e.lg?'· '+e.lg.replace(':2',' D2')+' ':''}${e.y}</h2></section>`;
   if(e.k==='s1'||e.k==='s2'||e.k==='s3')return h+evSplitHTML(e.y,e.k,e.lg);
-  if(e.k==='cup'){const pc=(S.cups||[]).find(c=>c.y===e.y);if(!(e.y===S.year&&S.season.cup&&S.season.cup.groups)&&pc)return h+`<section class="pn"><h2>Copa do Mundo de LoL ${pc.y}</h2><div class="crown"><small>Campeão</small><b>${esc(pc.champ)}</b><span>Final ${esc(pc.score)} · vice ${esc(pc.runner)}${pc.third?' · 3º lugar '+esc(pc.third):''} · MVP ${lk(pc.mvp)}</span></div>${pc.br?cupBracketHTML(pc.br):'<p class="note" style="margin:0">A bracket desta Copa não foi salva (Copa jogada antes desta versão).</p>'}</section>`}
+  if(e.k==='cup'){const pc=(S.cups||[]).find(c=>c.y===e.y);if(!(e.y===S.year&&S.season.cup&&S.season.cup.groups)&&pc)return h+`<section class="pn"><h2>Copa do Mundo de LoL ${pc.y}</h2><div class="crown"><small>Campeão</small><b>${esc(pc.champ)}</b><span>Final ${esc(pc.score)} · vice ${esc(pc.runner)}${pc.third?' · 3º lugar '+esc(pc.third):''}${pc.mvp?' · MVP '+lk(pc.mvp):''}</span></div>${pc.br?cupBracketHTML(pc.br):'<p class="note" style="margin:0">A bracket desta Copa não foi salva (Copa jogada antes desta versão).</p>'}</section>`}
   if(e.k==='cup')return h+(e.y===S.year&&S.season.cup?cupHTML():`<p class="empty">${CUPY(e.y)?'Sem registro da Copa do Mundo de '+e.y+'.':'Não há Copa do Mundo em '+e.y+'. A próxima será em '+nextCup(e.y)+'.'}</p>`);
   const M={fs:['fs','First Stand'],msi:['msi','MSI'],ewc:['ewc','EWC'],wc:['wc','Worlds']}[e.k];
   const sm=d?evSeedMap(d,e.k):null;SEEDM=sm;let main='',pi='';
@@ -12091,7 +12091,7 @@ function splitHTML(tag,title,mode){
     const cur=L.find(x=>x.lg===detL)||L[0];
     return `<section class="pn"><h2>${title} ${S.year}</h2><div class="pills" style="margin:0 0 8px">${L.map(x=>`<button class="pill" aria-pressed="${x.lg===cur.lg}" data-act="dlg" data-v="${x.lg}">${x.lg}</button>`).join('')}</div>${poBracketHTML(cur.br,false,cur.lg)}</section>`;
   }
-  return `<section class="pn"><h2>${title} ${S.year}</h2>${r.map(x=>`<div class="rowl"><span class="lg">${llk(x.lg)}</span><span class="grow"><b>${tlk(T(x.cid))}</b> campeão<br><small>vice ${esc(x.runner)} · ${x.real?esc(x.note):`final ${x.score} (${x.fp}% de chance) · 3º/4º ${x.third.map(esc).join(', ')}`}<br>MVP ${lk(x.mvp)}</small>${x.br&&mode!=='info'?poBracketHTML(x.br,false,x.lg):''}</span></div>`).join('')}</section>`;
+  return `<section class="pn"><h2>${title} ${S.year}</h2>${r.map(x=>`<div class="rowl"><span class="lg">${llk(x.lg)}</span><span class="grow"><b>${tlk(T(x.cid))}</b> campeão<br><small>vice ${esc(x.runner)} · ${x.real?esc(x.note):`final ${x.score} (${x.fp}% de chance) · 3º/4º ${x.third.map(esc).join(', ')}`}${x.mvp?'<br>MVP '+lk(x.mvp):''}</small>${x.br&&mode!=='info'?poBracketHTML(x.br,false,x.lg):''}</span></div>`).join('')}</section>`;
 }
 const flHTML=()=>mgrT()?'':`<section class="pn"><h2>Liga acompanhada rodada a rodada</h2><div class="pills" style="margin:0">${LGS.map(l=>`<button class="pill" aria-pressed="${((S.opt&&S.opt.fl)||'LCK')===l}" data-act="fl" data-v="${l}">${l}</button>`).join('')}</div><p class="note">Essa liga é jogada rodada por rodada; as outras são simuladas por inteiro no início do split.</p></section>`;
 function favHTML(){
