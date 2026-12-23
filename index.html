@@ -3060,6 +3060,9 @@ details.pn>summary{color:var(--t1)}
   .hub .tile{margin:0;padding:0 0 12px;border-right:0;border-bottom:1px solid var(--hair)}.hub .tile:last-child{padding-bottom:0;border-bottom:0}
   .hub .tile li .lk{overflow-wrap:normal}
 }
+/* quadros do Jogar: nome e placar inteiros também no computador; coroa do Golden Road longe do nome no resultado */
+.hub .tile li .lk{overflow-wrap:normal}.hub .tile li .num{white-space:nowrap;flex:none}
+@media (min-width:1000px){.hub .hcol .tiles{grid-template-columns:1fr 1fr;row-gap:16px}.pmt .grw{margin:0 26px}}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -5852,10 +5855,11 @@ function meFromPc(pc){
 }
 /* foto enviada pelo jogador: recorte 4:5 (176x220) em JPEG, guardado no save */
 function coPhoto(f,cb){
+  const erro=()=>{msg='Não consegui abrir esse arquivo como imagem. Escolha uma foto em JPG, PNG ou WebP.';render()};
   const rd=new FileReader();
   rd.onload=()=>{const im=new Image();im.onload=()=>{const W=176,H=220,cv=document.createElement('canvas');cv.width=W;cv.height=H;
     const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;cv.getContext('2d').drawImage(im,(W-w)/2,(H-h)/4,w,h);
-    cb(cv.toDataURL('image/jpeg',.82))};im.src=String(rd.result)};
+    cb(cv.toDataURL('image/jpeg',.82))};im.onerror=erro;im.src=String(rd.result)};rd.onerror=erro;
   rd.readAsDataURL(f);
 }
 function meFormHTML(){
