@@ -24,6 +24,11 @@ B('G7: elenco do clube quando o tecnico sai', () => {
     const e = nm[nm.length - 1]; const o = J(g, `onde('${e}')`); T(o.length === 1 && (o[0].startsWith(nome) || o[0] === 'livre'), n + ': emprestado volta ao clube na virada (' + o + ')');
   }
 });
+B('G7: reserva que sobra quando o seu jogador assina com um clube', () => {
+  const g = novo(); g.r("ano();pcCreate({name:'Craque Y',role:2,arch:'eq',nat:'BRA',team:9})");
+  const nm = J(g, "(function(){var nt=S.teams[12],f=pcFind();pcPlayOk=function(){return true};nt.bn=[0,1,3,4].map(function(i){return Object.assign({},nt.pl[i],{n:'Reserva'+i,r:60+i,age:22})});nt.bn.forEach(function(p){pd(p.n).role=p.role});S.pc.offers=[{tn:nt.name,k:'T',sal:1,yrs:2}];pcAccept(0);return [0,1,3,4].map(function(i){return 'Reserva'+i})})()");
+  const L = nm.map(x => J(g, `onde('${x}')`)); T(g.r('pcFind().t.name===S.teams[12].name') && L.every(x => x.length === 1), 'quatro reservas, cada um num lugar so ' + JSON.stringify(L));
+});
 B('G8: jogador real solto continua jogando', () => {
   const g = novo(); g.r('ano()'); const n = g.r("(function(){var p=S.teams[7].pl[2];p.age=20;pcAdopt(p.n);return p.n})()");
   g.r("act('modeSet','sim')"); T(g.r(`!ALLT().some(t=>t.pl.some(p=>p.pc))`), 'marca de personagem retirada'); g.r('ano()');
