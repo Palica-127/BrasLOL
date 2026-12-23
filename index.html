@@ -3972,7 +3972,7 @@ const vOf=tr=>{if(!tr||!tr.elim)return'';const id=Object.keys(tr.elim).find(k=>t
    Quartas da Winner: 3º x 6º e 4º x 5º. Semis da Winner: 1º escolhe entre os dois vencedores das quartas; o 2º pega o outro.
    Os dois que perdem nas quartas vão à Loser e esperam os dois perdedores das semis da Winner (rodada 1 da Loser, sem repetir confronto).
    Depois: Loser semifinal, final da Loser (contra o perdedor da final da Winner) e grande final. */
-const POR=['Quartas da Winner','Semifinais da Winner','Final da Winner · Loser rodada 1','Semifinal da Loser','Final da Loser','Grande final'];
+const POR=['Quartas da chave superior','Semifinais da chave superior','Final da chave superior · rodada 1 da inferior','Semifinal da chave inferior','Final da chave inferior','Grande final'];
 const poW=m=>m.res.w,poL=m=>loserOf(m);
 function poNew(top){return{s:top.map(t=>t.id),pm:{},pk:null}}
 function poOpts(po){return[poW(po.pm.q1),poW(po.pm.q2)]}
@@ -4016,10 +4016,10 @@ function poBracketHTML(po,live,lg){
     card('wf',Wn(pm.s1),Wn(pm.s2),'Vencedor da semi 1','Vencedor da semi 2'),
     card('l1',Ln(pm.q1),null,'Perdedor da quarta 1','Perdedor de uma semi'),card('l2',Ln(pm.q2),null,'Perdedor da quarta 2','Perdedor de uma semi'),
     card('ls',Wn(pm.l1),Wn(pm.l2),'Vencedor da rodada 1','Vencedor da rodada 1'),
-    card('lf',Wn(pm.ls),Ln(pm.wf),'Vencedor da semifinal','Perdedor da final Winner'),
-    card('gf',Wn(pm.wf),Wn(pm.lf),'Campeão da Winner','Campeão da Loser')].join('');
-  const heads=hd(0,0,'Winner · Quartas')+hd(1,0,'Winner · Semifinais')+hd(2,0,'Winner · Final')
-    +hd(1,210,'Loser · Rodada 1')+hd(2,210,'Loser · Semifinal')+hd(3,210,'Loser · Final')+hd(4,148,'Grande final',1);
+    card('lf',Wn(pm.ls),Ln(pm.wf),'Vencedor da semifinal','Perdedor da final superior'),
+    card('gf',Wn(pm.wf),Wn(pm.lf),'Campeão da chave superior','Campeão da chave inferior')].join('');
+  const heads=hd(0,0,'Superior · Quartas')+hd(1,0,'Superior · Semifinais')+hd(2,0,'Superior · Final')
+    +hd(1,210,'Inferior · Rodada 1')+hd(2,210,'Inferior · Semifinal')+hd(3,210,'Inferior · Final')+hd(4,148,'Grande final',1);
   /* conectores */
   const E=[];const ln=(a,b,d)=>{const [c1,y1]=pos[a],[c2,y2]=pos[b],x1=X(c1)+CW,x2=X(c2),xm=x1+(x2-x1)/2,ya=y1+CH/2,yb=y2+CH/2,on=pm[a]&&pm[a].res;E.push(`<path d="M${x1} ${ya}H${xm}V${yb}H${x2}"${on?' class="on"':''}/>`)};
   [['q1'],['q2']].forEach(([q])=>{const w=Wn(pm[q]);if(w==null||!pm.s1)return;ln(q,(pm.s1.a===w||pm.s1.b===w)?'s1':'s2')});
@@ -4133,7 +4133,7 @@ function plRelink(sp){const ks=sp&&sp.po&&POK[sp.r];if(!ks||!sp.cur||sp.cur.leng
 function plAskFix(sp){if(sp&&sp.ask&&sp.po.s[0]!==myTid()){sp.po.pk=poAIPick(sp.po);sp.ask=null;sp.cur=poMake(sp.po,sp.r)}}
 function plStep(sp){
   plAskFix(sp);plRelink(sp);
-  if(sp.ask){if(CUPSIM){sp.po.pk=poAIPick(sp.po);sp.ask=null;sp.cur=poMake(sp.po,sp.r)}else{msg='Escolha seu adversário da semifinal da Winner.';return}}
+  if(sp.ask){if(CUPSIM){sp.po.pk=poAIPick(sp.po);sp.ask=null;sp.cur=poMake(sp.po,sp.r)}else{msg='Escolha seu adversário na semifinal da chave superior.';return}}
   sp.cur.forEach(m=>play(m));sp.last=sp.cur;lastPlayed={k:'sp'};
   if(sp.r<5){sp.r++;plPrepare(sp);return}
   const fm=sp.po.pm.gf;
@@ -4194,9 +4194,9 @@ function spHTML(){
   const sp=S.season.sp,mid=myTid(),ord=spOrder(sp);
   if(sp.stage==='pl'){plAskFix(sp);plRelink(sp)}
   const fx=lastPlayed&&lastPlayed.k==='sp';
-  let h=`<section class="pn"><h2>${sp.lg} · ${spName(sp)}</h2><p class="note" style="margin:0 0 8px">${sp.stage==='rr'?(sp.d2?'Fase de grupos: todos contra todos, ida e volta. Os 4 primeiros vão aos playoffs.':'Fase de grupos: todos contra todos, ida e volta. Os 6 primeiros vão aos playoffs (chave de vencedores e perdedores); 1º e 2º já entram nas semifinais da Winner.'):sp.stage==='pl'?'Playoffs em dupla eliminação: perder na Winner leva à Loser; perder na Loser elimina. Quem vence a final da Winner e a final da Loser faz a grande final.':sp.stage==='po'?'Play-off de acesso em melhor de 5: o último da primeira divisão enfrenta o campeão da segunda. Quem vencer fica ou sobe; a mudança só vale depois da série.':'Playoffs: semifinais e final em melhor de 5.'}</p>`;
-  h+=(sp.ask?`<div class="sub">Você é o 1º colocado: escolha seu adversário na semifinal da Winner</div><div class="poa">${sp.ask.map(id=>{const x=T(id),pp=mk(T(mid),x,5);return `<button class="poac" data-act="spPick" data-v="${id}">${crest(x,'md')}<b>${esc(x.name)}</b><small>OVR ${Math.round(baseOvr(x))} · ${Math.round(pp.pa*100)}% de chance de vencer</small></button>`}).join('')}</div>`:'');
-  h+=`${sp.po?'<div class="sub">Classificação da fase de grupos</div>':''}<div class="grp">${ord.map((id,i)=>{const r=sp.rec[id];return `<div class="gr${sp.d2?(i<4?' q':''):(i<2?' zg':i<6?' zo':i===ord.length-1?' zr':'')}${id===mid?' mine':''}"><span class="gt"><i class="gn">${i+1}</i>${tbl(T(id))}</span><span class="num">${r.w}-${r.l}</span></div>`}).join('')}</div>${sp.d2?'':'<div class="zleg"><span class="zg">Semifinal da Winner</span><span class="zo">Quartas da Winner</span><span class="zr">Play-off de rebaixamento</span></div>'}`;
+  let h=`<section class="pn"><h2>${sp.lg} · ${spName(sp)}</h2><p class="note" style="margin:0 0 8px">${sp.stage==='rr'?(sp.d2?'Fase de grupos: todos contra todos, ida e volta. Os 4 primeiros vão aos playoffs.':'Fase de grupos: todos contra todos, ida e volta. Os 6 primeiros vão aos playoffs (chave superior e chave inferior); 1º e 2º já entram nas semifinais da chave superior.'):sp.stage==='pl'?'Playoffs em dupla eliminação: quem perde na chave superior cai para a inferior; quem perde na inferior está fora. Os vencedores das duas chaves fazem a grande final.':sp.stage==='po'?'Play-off de acesso em melhor de 5: o último da primeira divisão enfrenta o campeão da segunda. Quem vencer fica ou sobe; a mudança só vale depois da série.':'Playoffs: semifinais e final em melhor de 5.'}</p>`;
+  h+=(sp.ask?`<div class="sub">Você é o 1º colocado: escolha seu adversário na semifinal da chave superior</div><div class="poa">${sp.ask.map(id=>{const x=T(id),pp=mk(T(mid),x,5);return `<button class="poac" data-act="spPick" data-v="${id}">${crest(x,'md')}<b>${esc(x.name)}</b><small>OVR ${Math.round(baseOvr(x))} · ${Math.round(pp.pa*100)}% de chance de vencer</small></button>`}).join('')}</div>`:'');
+  h+=`${sp.po?'<div class="sub">Classificação da fase de grupos</div>':''}<div class="grp">${ord.map((id,i)=>{const r=sp.rec[id];return `<div class="gr${sp.d2?(i<4?' q':''):(i<2?' zg':i<6?' zo':i===ord.length-1?' zr':'')}${id===mid?' mine':''}"><span class="gt"><i class="gn">${i+1}</i>${tbl(T(id))}</span><span class="num">${r.w}-${r.l}</span></div>`}).join('')}</div>${sp.d2?'':'<div class="zleg"><span class="zg">Semifinal da chave superior</span><span class="zo">Quartas da chave superior</span><span class="zr">Play-off de rebaixamento</span></div>'}`;
   if(sp.stage!=='pl')h+=`<div class="sub">Próximos jogos · ${sp.stage==='rr'?`rodada ${sp.ri+1}`:sp.stage==='pl'?POR[sp.r].toLowerCase():sp.stage==='sf'?'semifinais':sp.stage==='po'?'play-off de acesso (MD5)':'final'}</div>${spMatches(sp.cur,false)}`;
   if(sp.stage!=='pl'&&sp.last&&sp.last.length){const o=!!brkO.sp||fx;h+=`<button class="ghost brkb" data-act="brk" data-v="sp">${brkO.sp?'Esconder resultados':'Ver resultados anteriores'}</button>`;if(o)h+=`<div class="sub">Resultados anteriores</div>${spMatches(sp.last,fx)}`}
   h+=`<div class="row" style="margin:12px 0 0">${sp.stage==='rr'?'<button class="ghost" data-act="spRR">Simular o resto da fase de grupos</button>':''}<button class="ghost" data-act="spAll">Simular o resto do split</button></div>`;
@@ -11777,7 +11777,7 @@ function header(){
   return `<div class="hud"><div class="logo">${ico('trophy')}<div><div class="eyebrow">LoL · Carreira pro</div><h1>BrasLOL</h1></div></div>${evMenuHTML()}<div class="season"><small>Temporada</small><b class="num">${S.year}</b></div></div>`;
 }
 /* ---------- eventos e placares: menu no topo (época → etapa → liga) e tela de resultados ---------- */
-const EVM=[['s1','Etapa 1','Evento da regional',0,1],['fs','First Stand','Evento da global',1,0],['s2','Etapa 2','Evento da regional',2,1],['msi','MSI','Evento da global',3,0],['ewc','EWC','Esports World Cup',3.5,0],['s3','Etapa 3','Evento da regional',4,1],['wc','Worlds','Evento da global',5,0],['cup','Copa do Mundo','Evento de seleções',7,0]];
+const EVM=[['s1','Split 1','Evento da regional',0,1],['fs','First Stand','Evento da global',1,0],['s2','Split 2','Evento da regional',2,1],['msi','MSI','Evento da global',3,0],['ewc','EWC','Esports World Cup',3.5,0],['s3','Split 3','Evento da regional',4,1],['wc','Worlds','Evento da global',5,0],['cup','Copa do Mundo','Evento de seleções',7,0]];
 const evYears=()=>[S.year,...S.hist.map(h=>h.y)].filter((y,i,a)=>a.indexOf(y)===i).sort((a,b)=>b-a);
 function evSeedMap(d,k){
   if(d.seeds)return d.seeds[k]||null;
@@ -11823,15 +11823,15 @@ function d2Bracket(r){
   return `<div class="pbw"><div class="pbk" style="width:${W}px;height:${H}px"><svg class="pbl" width="${W}" height="${H}" aria-hidden="true">${E}</svg>${hd(0,'Semifinais · MD5')}${hd(1,'Final · MD5')}${hd(2,'Campeão',1)}${card(r.sf[0],0,36)}${card(r.sf[1],0,118)}${card(r.f,1,77,1)}<div class="pbch" style="left:${X(2)-20}px;top:108px;transform:translateY(-50%)"><small>Campeão</small>${r.champ?`${crest({name:r.champ},'md')}<b>${esc(r.champ)}</b>`:'<b class="q">?</b>'}</div></div></div>`;
 }
 function evD2HTML(y,tag,lg){
-  const d=evData(y),nm={s1:'Etapa 1',s2:'Etapa 2',s3:'Etapa 3'}[tag],ttl=`${lg} D2 · ${nm} ${y}`;
+  const d=evData(y),nm={s1:'Split 1',s2:'Split 2',s3:'Split 3'}[tag],ttl=`${lg} D2 · ${nm} ${y}`;
   const r=d&&d.d2r&&d.d2r[tag]&&d.d2r[tag].find(x=>x.lg===lg);
-  if(!r)return `<section class="pn"><h2>${ttl}</h2><p class="note" style="margin:0">${y===S.year?'Ainda não foi disputada.':'Sem registro desta etapa da segunda divisão.'}</p></section>`;
+  if(!r)return `<section class="pn"><h2>${ttl}</h2><p class="note" style="margin:0">${y===S.year?'Ainda não foi disputado.':'Sem registro deste split da segunda divisão.'}</p></section>`;
   const tb=r.tab&&r.tab.length&&r.tab[0][1]!=null?`<div class="sub">Fase de grupos</div><div class="grp">${r.tab.map((x,i)=>`<div class="gr${i<4?' q':''}"><span>${esc(x[0])}</span><span class="num">${x[1]}-${x[2]}</span></div>`).join('')}</div>`:'';
   return `<section class="pn"><h2>${ttl}</h2><div class="crown"><small>Campeão</small><b>${esc(r.champ)}</b><span>vice ${esc(r.runner)} · 3º/4º ${r.third.map(esc).join(', ')}</span></div><div class="sub">Playoffs</div>${d2Bracket(r)}${tb}</section>`;
 }
 function evSplitHTML(y,tag,lg){
   if(/:2$/.test(lg))return evD2HTML(y,tag,lg.slice(0,-2));
-  const d=evData(y),nm={s1:'Etapa 1',s2:'Etapa 2',s3:'Etapa 3'}[tag];
+  const d=evData(y),nm={s1:'Split 1',s2:'Split 2',s3:'Split 3'}[tag];
   const r=d&&d.res&&d.res[tag]&&d.res[tag].find(x=>x.lg===lg);
   const ttl=`${lg} · ${nm} ${y}`;
   if(!r){
@@ -11895,11 +11895,11 @@ function swissHTML(tour){
 /* bracket de eliminação dupla no mesmo desenho das ligas: chave Winner em cima, Loser embaixo, grande final à direita, com conectores */
 const DELAY={
   de8:{H:560,pos:{u1:[0,36],u2:[0,118],u3:[0,200],u4:[0,282],us1:[1,77],us2:[1,241],uf:[2,159],lb1:[1,396],lb2:[1,478],lb3:[2,396],lb4:[2,478],lb5:[3,437],lbf:[4,437],gf:[5,300]},
-    heads:[[0,0,'Winner · Quartas','wi'],[1,0,'Winner · Semifinais','wi'],[2,0,'Winner · Final','wi'],[1,360,'Loser · Rodada 1','lo'],[2,360,'Loser · Rodada 2','lo'],[3,360,'Loser · Semifinal','lo'],[4,360,'Loser · Final','lo'],[5,266,'Grande final','g']],
+    heads:[[0,0,'Superior · Quartas','wi'],[1,0,'Superior · Semifinais','wi'],[2,0,'Superior · Final','wi'],[1,360,'Inferior · Rodada 1','lo'],[2,360,'Inferior · Rodada 2','lo'],[3,360,'Inferior · Semifinal','lo'],[4,360,'Inferior · Final','lo'],[5,266,'Grande final','g']],
     links:[['u1','us1'],['u2','us1'],['u3','us2'],['u4','us2'],['us1','uf'],['us2','uf'],['uf','gf'],['lb1','lb3'],['lb2','lb4'],['lb3','lb5'],['lb4','lb5'],['lb5','lbf'],['lbf','gf']],
     lanes:[[0,-8,3,350],[1,352,4,230]],champY:132},
   de4:{H:390,pos:{u1:[0,36],u2:[0,118],uf:[1,77],lb1:[1,246],lbf:[2,246],gf:[3,160]},
-    heads:[[0,0,'Winner · Rodada 1','wi'],[1,0,'Winner · Final','wi'],[1,210,'Loser · Rodada 1','lo'],[2,210,'Loser · Final','lo'],[3,126,'Grande final','g']],
+    heads:[[0,0,'Superior · Rodada 1','wi'],[1,0,'Superior · Final','wi'],[1,210,'Inferior · Rodada 1','lo'],[2,210,'Inferior · Final','lo'],[3,126,'Grande final','g']],
     links:[['u1','uf'],['u2','uf'],['uf','gf'],['lb1','lbf'],['lbf','gf']],
     lanes:[[0,-8,2,206],[1,202,3,180]],champY:0}
 };
@@ -12625,7 +12625,7 @@ function topBracketHTML(cur,defT,opn){
   else if(BRN[key]){const t=A[key];if(!t)return'';body=tourHTML(t,key,BRN[key],0,'brk');nm=BRN[key]}
   else{
     if(!d2live&&A.sp&&A.sp.tag===key)return'';
-    nm=`${{s1:'Etapa 1',s2:'Etapa 2',s3:'Etapa 3'}[key]} · ${f.lg}${f.d2?' D2':''}`;
+    nm=`${{s1:'Split 1',s2:'Split 2',s3:'Split 3'}[key]} · ${f.lg}${f.d2?' D2':''}`;
     if(f.d2){const r=d2live||(A.d2r&&A.d2r[key]&&A.d2r[key].find(x=>x.lg===f.lg));if(r)body=`<section class="pn"><h2>${nm} ${S.year}</h2>${d2Bracket(r)}</section>`}
     else{const r=A.res&&A.res[key]&&A.res[key].find(x=>x.lg===f.lg);if(r&&r.br)body=`<section class="pn"><h2>${nm} ${S.year}</h2>${poBracketHTML(r.br,false,f.lg)}</section>`}
   }
@@ -12906,7 +12906,7 @@ function natRank(){
 function natRankHTML(){
   const rows=natRank();
   return `<section class="pn"><h2>Seleções de todos os tempos</h2><ol class="rank">${rows.map((x,i)=>{
-    const tt=[x.bd?`${x.bd} Melhor${x.bd>1?'es':''} do Ano`:'',x.wc?`${x.wc} Mundia${x.wc>1?'is':'l'}`:'',x.msi?`${x.msi} MSI`:'',x.cups?`${x.cups} Copa${x.cups>1?'s':''}`:'',x.vice?`${x.vice} vice${x.vice>1?'s':''} na Copa`:''].filter(Boolean).join(' · ');
+    const tt=[x.bd?`${x.bd} Melhor${x.bd>1?'es':''} do Ano`:'',x.wc?`${x.wc} Worlds`:'',x.msi?`${x.msi} MSI`:'',x.cups?`${x.cups} Copa${x.cups>1?'s':''}`:'',x.vice?`${x.vice} vice${x.vice>1?'s':''} na Copa`:''].filter(Boolean).join(' · ');
     return `<li class="nrk"><span class="pos num">${i+1}</span><span class="nfl">${nlk(x.c,'lg')}</span><span class="nin"><b>${esc(NATN[x.c]||x.c)}</b><small>${tt||'sem títulos'} · ${x.n} lenda${x.n>1?'s':''}${x.top?` · melhor: ${esc(x.top.n)}`:''}</small></span><span class="pt num">${Math.round(x.pts)}<small>pts</small></span></li>`}).join('')}</ol><p class="note">Pontos do país = soma dos pontos de todas as lendas nascidas lá, mais 40 por Copa do Mundo de LoL vencida e 15 por vice. Toque num país para abrir a ficha.</p></section>`;
 }
 function vNation(c){

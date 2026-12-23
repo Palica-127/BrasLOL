@@ -12,9 +12,9 @@ console.log(run(ctx,`(function(){
  var sz=JSON.stringify(S.hist[S.hist.length-1].ev).length;
  var html=[];
  [[S.year,'s1','LCK'],[y1,'s1','LCK'],[y1,'s2','LPL'],[y1,'s3','LEC'],[y1,'fs',''],[y1,'msi',''],[y1,'wc',''],[S.year,'wc',''],[y1,'s1','LCK:2'],[y1,'s2','CBLOL:2'],[y1,'s3','LEC:2'],[S.year,'cup','']].forEach(function(e){
-  act('evGo',e[0]+'|'+e[1]+'|'+e[2]);var r=vEvents();ok(r&&r.length>200,'vazio '+e.join('/'));ok(/Etapa|First Stand|MSI|Worlds|Copa/.test(r),'sem título '+e.join('/'));html.push(e.join('/')+':'+r.length)});
+  act('evGo',e[0]+'|'+e[1]+'|'+e[2]);var r=vEvents();ok(r&&r.length>200,'vazio '+e.join('/'));ok(/Split|First Stand|MSI|Worlds|Copa/.test(r),'sem título '+e.join('/'));html.push(e.join('/')+':'+r.length)});
  var d2=S.hist[S.hist.length-1].ev.d2r;ok(d2&&d2.s1&&d2.s1.length===LGS.length&&d2.s1[0].sf.length===2&&d2.s1[0].f.w===d2.s1[0].champ,'d2r arquivado '+JSON.stringify(Object.keys(d2||{})));
- act('evT');ok(!!evM,'menu abre');var m=evMenuHTML();ok(/Etapa 1/.test(m)&&/Worlds/.test(m),'menu itens');
+ act('evT');ok(!!evM,'menu abre');var m=evMenuHTML();ok(/Split 1/.test(m)&&/Worlds/.test(m),'menu itens');
  act('evO','s1');ok(/LCK/.test(evMenuHTML()),'ligas');act('evY','1');ok(evM.y===evYears()[1],'ano anterior');
  render();
  return 'ev por ano ~'+Math.round(sz/1024)+'KB | '+html.join(' ')+' | PROBLEMAS: '+(bad.length?bad.join(' || '):'nenhum')})()`));
@@ -53,5 +53,5 @@ console.log(run(ctx4,`(function(){var bad=[];S.opt=S.opt||{};S.opt.draft=0;S.opt
  S.day=d0+6;var inT=PHASES[S.phase]&&phTour(PHASES[S.phase]);if(!inT&&top())bad.push('não sumiu depois de 5 dias');
  /* split: liga acompanhada */
  g2=0;while(!(S.season.bd&&S.season.bd.s2!=null)&&g2++<2000)step();
- var f=FLG();S.day=S.season.bd.s2;var h=vSeason();if(!/Etapa 2 · /.test(h)||h.indexOf(f.lg)<0)bad.push('bracket da liga acompanhada ausente');
+ var f=FLG();S.day=S.season.bd.s2;var h=vSeason();if(!/Split 2 · /.test(h)||h.indexOf(f.lg)<0)bad.push('bracket da liga acompanhada ausente');
  return 'janela de 5 dias: '+(bad.length?bad.join(' || '):'ok')})()`));
