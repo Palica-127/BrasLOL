@@ -3007,11 +3007,59 @@ details.pn>summary{color:var(--t1)}
 /* menu inicial: o canto cortado também ganha a linha da borda */
 .ttl .tbtn:not(.pri){background-image:linear-gradient(135deg,transparent 9.4px,rgb(var(--gold-rgb) / .45) 9.4px 10.4px,transparent 10.4px),linear-gradient(315deg,transparent 9.4px,rgb(var(--gold-rgb) / .45) 9.4px 10.4px,transparent 10.4px)}
 .ttl .tbtn.pri[disabled]{background:rgba(12,26,42,.72);color:var(--silver);border-color:var(--line)}
+/* chaveamento: cartões mais largos; nome comprido em duas linhas */
+.pbc,.pbh{width:176px}
+.pbh{letter-spacing:.08em}
+.pbc .br .bn .lk{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0}
+.pbc .br .bn.nl2,.pbc .br .bn.nl2 .lk{font-size:11.5px;line-height:1.1;white-space:normal;overflow-wrap:normal;letter-spacing:0}
+.pbch b{white-space:normal;text-wrap:balance;line-height:1.05}
+.pbc.big .br .bn.nl2,.pbc.big .br .bn.nl2 .lk{font-size:14px}
 /* draft: o botão principal é dourado, como no resto do jogo */
 .dfok{background:var(--ac);color:var(--on-ac);border-radius:var(--rs);box-shadow:0 6px 18px rgba(var(--ac-rgb)/.25)}
 .dfok:hover:not(:disabled){background:var(--ac-hi)}
-.dfok:disabled{background:rgba(255,255,255,.1);color:rgba(255,255,255,.55);box-shadow:none}
 .dfw .dfok{justify-self:center;align-self:center;width:min(100%,360px);min-height:46px}
+.dfok:disabled{background:rgba(255,255,255,.1);color:rgba(255,255,255,.55);box-shadow:none}
+/* ao vivo: faixa escura entre a foto e o nome em destaque */
+.bcph::after{content:'';position:absolute;left:0;right:0;bottom:0;height:96px;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(7,11,28,.9) 46%,rgb(7,11,28) 72%)}
+.bcph b,.bcph small{z-index:1}
+.bcn b{white-space:normal;text-wrap:balance;line-height:.95;max-width:200px;font-size:clamp(16px,calc(300px / var(--n,10)),23px)}.bcs.r .bcn b{text-align:right}
+.pmt b{white-space:normal;text-wrap:balance;font-size:clamp(20px,2.4vw,34px)}
+/* formulários de criação e listas longas: usam a largura toda no computador */
+.cof+.row .play{min-height:48px}
+@media (min-width:1000px){
+  #app.wrap>section.pn:only-of-type,#app.wrap:has(.fgrid)>section.pn:only-of-type{grid-column:1/-1}
+  .cofx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;align-content:start}
+  .cofx .cfi{min-width:0}.cofx .cfi.w{grid-column:1/-1}.cofx .cfi .search{width:100%;margin-bottom:0}
+  .cof{gap:28px}.cof+.row{justify-content:flex-end}.cof+.row .play{width:auto;min-width:320px}
+  #app.wrap>.pod:only-of-type{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
+  #app.wrap>.pod:only-of-type>:not(.pr2){grid-column:1/-1}
+  #app.wrap>section.pn:only-of-type>.rank{columns:2;column-gap:36px}#app.wrap>section.pn:only-of-type>.rank>li{break-inside:avoid}
+  .duo2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px}.duo2>:not(.clr){grid-column:1/-1}
+}
+/* conquistas bloqueadas: só o desenho fica apagado, o texto continua legível */
+.cqc{opacity:1;filter:none}.cqc:not(.on) .cqi{opacity:.5;filter:grayscale(1)}
+@media (max-width:760px){
+  /* elencos: o escudo cabe na coluna e não encosta no nome */
+  .trh .trc .crest,.trh .trc .shield{width:30px;height:30px;--s:30px}
+  /* ficha: foto ao lado do nome e etiquetas embaixo, na largura toda */
+  .phf>div{min-width:0;flex:1}.pn .phf h3{font-size:clamp(15px,calc(200px / var(--n,7)),26px);line-height:1.1}
+  .phf .fut.big.fph .fpb b{font-size:14px;letter-spacing:0}.pmt.r b{text-align:right}
+  .shp .phf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
+  .shp .phf>div{display:contents}
+  .shp .phf>:first-child{grid-row:1/span 6}.shp .phf>div>:not(.cmd){grid-column:2}
+  .shp .phf .cmd{grid-column:1/-1;margin-top:8px}
+  .cmd div{align-items:baseline}.cmd span{min-width:0}
+  .phf .fut.big.fph{width:128px;height:184px}.phf .fut.big:not(.fph){zoom:.84}
+  /* cartas de jogador: duas por linha, sem uma encostar na outra */
+  .fgrid{gap:18px 12px}.fcell .fut.fph{width:100%;max-width:150px}.fcell .fut:not(.fph){zoom:.86}
+  /* ao vivo: nome inteiro mesmo com a etiqueta de recompensa; escudo longe do ouro */
+  .bcrow{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)}.bcp{gap:4px}.bcnm b{font-size:clamp(8.5px,calc(104px / var(--n,8)),12px)}
+  .bcs{padding:6px 8px;gap:6px}.bcn{flex:none}
+  .dbpc b{font-size:9.5px;letter-spacing:0;padding-inline:1px}
+  .hub .tiles{grid-template-columns:1fr;gap:14px}
+  .hub .tile{margin:0;padding:0 0 12px;border-right:0;border-bottom:1px solid var(--hair)}.hub .tile:last-child{padding-bottom:0;border-bottom:0}
+  .hub .tile li .lk{overflow-wrap:normal}
+}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -4006,14 +4054,16 @@ function poSer(po){const o={s:po.s,pk:po.pk,pm:{}};Object.keys(po.pm).forEach(k=
 const poRows=['q1','q2','s1','s2','wf','l1','l2','ls','lf','gf'];
 /* o bloco do campeão cresce de baixo para cima, sempre acima do cabeçalho da grande final (hy), sem sobrepor */
 const brChamp=(t,tro,x,cy)=>`<div class="pbch${t?'':' ph'}" style="left:${x}px;top:${cy}px;transform:translateY(-50%)">${tro?troSvg(tro.k,tro.lg):''}<small>Campeão</small>${t?`${crestSd(t,'sm')}<b${grAd(t)?' class="grn"':''}>${esc(t.name)}</b>`:'<b class="q">?</b>'}</div>`;
+/* nome comprido no chaveamento: letra menor e duas linhas, em vez de cortar */
+const brL2=n=>String(n||'').length>12?' nl2':'';
 function poBracketHTML(po,live,lg){
   if(!po)return '';
   const pm=po.pm,mid=myTid(),Wn=m=>m&&m.res?m.res.w:null,Ln=m=>m&&m.res?(m.res.w===m.a?m.b:m.a):null;
-  const CW=140,CH=62,GX=70,CHW=230,X=c=>c*(CW+GX);
+  const CW=176,CH=62,GX=34,CHW=230,X=c=>c*(CW+GX);
   const row=(id,m,tba)=>{
-    if(id==null)return `<div class="br tba"><span class="bc"></span><span class="bn">${tba||'A definir'}</span><b class="bs">–</b></div>`;
+    if(id==null)return `<div class="br tba"><span class="bc"></span><span class="bn${brL2(tba)}">${tba||'A definir'}</span><b class="bs">–</b></div>`;
     const t=T(id),r=m&&m.res,w=r&&r.w===id,sc=r?(id===m.a?r.wa:r.wb):'0';
-    return `<div class="br${r?(w?' w':' l'):''}${id===mid?' me':''}">${crest(t,'sm')}<span class="bn">${tlk(t)}</span><b class="bs num">${sc}</b></div>`;
+    return `<div class="br${r?(w?' w':' l'):''}${id===mid?' me':''}">${crest(t,'sm')}<span class="bn${brL2(t.name)}">${tlk(t)}</span><b class="bs num">${sc}</b></div>`;
   };
   const pos={q1:[0,36],q2:[0,118],s1:[1,36],s2:[1,118],wf:[2,77],l1:[1,246],l2:[1,328],ls:[2,287],lf:[3,287],gf:[4,182]};
   const card=(k,a,b,ta,tb)=>{const m=pm[k],A=m?m.a:a,B=m?m.b:b,[c,y]=pos[k];
@@ -5812,10 +5862,10 @@ function meFormHTML(){
   const ph=coF.ph?`<img src="${coF.ph}" alt="" draggable="false">`:'<i>+</i>';
   return `<section class="pn"><h2>Criar técnico</h2><p class="note" style="margin:0 0 10px">Seu técnico ganha uma ficha igual à dos técnicos reais: estante de títulos, times treinados, carreira ano a ano e a influência no time. Ele aparece na comissão técnica do clube e na busca.</p>
   <div class="cof"><label class="cofph" title="Escolher foto"><span class="coav">${ph}</span><input type="file" id="co-photo" accept="image/*" hidden><small>${coF.ph?'Trocar foto':'Foto (opcional)'}</small></label><div class="cofx">
-  <div class="sub">Nome</div><input id="co-name" class="search" maxlength="18" placeholder="Nome do técnico" value="${esc(coF.name)}" autocomplete="off">
-  <div class="sub">Nacionalidade</div><select id="co-nat" class="search">${NATL.map(c=>`<option value="${c}"${coF.nat===c?' selected':''}>${esc(NATN[c]||c)}</option>`).join('')}</select>
-  <div class="sub">Idade</div><input id="co-age" class="search" type="number" min="22" max="65" value="${esc(String(coF.age))}">
-  <div class="sub">Estilo</div><div class="pills">${Object.keys(COSTY).map(k=>`<button class="pill" aria-pressed="${coF.sty===k}" data-act="coF" data-v="sty|${k}">${COSTY[k][0]}</button>`).join('')}</div><p class="note" style="margin:6px 0 0">${COSTY[coF.sty][1]}</p>
+  <div class="cfi"><div class="sub">Nome</div><input id="co-name" class="search" maxlength="18" placeholder="Nome do técnico" value="${esc(coF.name)}" autocomplete="off"></div>
+  <div class="cfi"><div class="sub">Nacionalidade</div><select id="co-nat" class="search">${NATL.map(c=>`<option value="${c}"${coF.nat===c?' selected':''}>${esc(NATN[c]||c)}</option>`).join('')}</select></div>
+  <div class="cfi"><div class="sub">Idade</div><input id="co-age" class="search" type="number" min="22" max="65" value="${esc(String(coF.age))}"></div>
+  <div class="cfi w"><div class="sub">Estilo</div><div class="pills">${Object.keys(COSTY).map(k=>`<button class="pill" aria-pressed="${coF.sty===k}" data-act="coF" data-v="sty|${k}">${COSTY[k][0]}</button>`).join('')}</div><p class="note" style="margin:6px 0 0">${COSTY[coF.sty][1]}</p></div>
   </div></div><div class="row" style="margin:12px 0 0"><button class="play" data-act="meCreate">${S.mgr&&mgrT()?'Criar ficha':'Criar técnico e escolher o clube'}</button></div></section>`;
 }
 function coNew(n,nat,by,t,gen){S.co[n]={n,nat,by,t:t?t.id:null,as:0,since:S.year,hist:[],ret:null,bad:0,good:0,gen:gen?1:0};if(t)t.co=n;return S.co[n]}
@@ -6132,7 +6182,7 @@ function vCoach(n){
   let o=`<div class="row"><button class="ghost" data-act="back">← Voltar</button></div>`+cpTabs(n,'c');
   /* cabeçalho no mesmo formato da ficha de jogador: foto + nome à esquerda, contadores à direita */
   const shc=coShelf(n),nk=k=>shc.filter(x=>x.k===k).reduce((a,x)=>a+(x.n||1),0);
-  o+=`<div class="shr"><section class="pn shh shp coh"><div class="ph phf"><span class="coav">${ph}</span><div><h3>${esc(n)}</h3><small>${st}<br>${c.nat?esc(NATN[c.nat]||c.nat)+' · ':''}${age?age+' anos · ':''}${c.u?`seu técnico${c.ex?' · ex-jogador':''} · estilo ${(COSTY[c.sty]||COSTY.eq)[0]}`:c.ex?`ex-jogador${S.pdb&&S.pdb[n]?' · '+lk(n):''}`:c.gen&&!real.length?'técnico revelado no jogo':'técnico'}</small>${c.u?`<label class="ghost cobtn">Trocar foto<input type="file" id="co-photo-me" accept="image/*" hidden></label>`:''}</div></div>
+  o+=`<div class="shr"><section class="pn shh shp coh"><div class="ph phf"><span class="coav">${ph}</span><div><h3 style="--n:${n.length}">${esc(n)}</h3><small>${st}<br>${c.nat?esc(NATN[c.nat]||c.nat)+' · ':''}${age?age+' anos · ':''}${c.u?`seu técnico${c.ex?' · ex-jogador':''} · estilo ${(COSTY[c.sty]||COSTY.eq)[0]}`:c.ex?`ex-jogador${S.pdb&&S.pdb[n]?' · '+lk(n):''}`:c.gen&&!real.length?'técnico revelado no jogo':'técnico'}</small>${c.u?`<label class="ghost cobtn">Trocar foto<input type="file" id="co-photo-me" accept="image/*" hidden></label>`:''}</div></div>
   <div class="cnt"><div><b class="num">${ttl.length}</b><small>Títulos técnico</small></div><div><b class="num">${yrsC}</b><small>Anos técnico</small></div><div><b class="num">${tms}</b><small>Times</small></div><div><b class="num">${t?c.since:'—'}</b><small>No clube desde</small></div>${shc.length||c.ex||real.some(x=>x[1]==='p')?`<div><b class="num">${nk('w')}</b><small>Worlds jogador</small></div><div><b class="num">${nk('m')}</b><small>MSI jogador</small></div><div><b class="num">${nk('l')}</b><small>Ligas jogador</small></div><div><b class="num">${nk('c')}</b><small>Torneios jogador</small></div>`:''}</div></section>`;
   /* carreira: anos reais (Leaguepedia) + anos simulados */
   const rows={};
@@ -8827,7 +8877,7 @@ function lvPowerHTML(){
 function lvStatsHTML(){
   const [bl,rd]=lvSide(),g=s=>LV.pp?lvGold(s):2500,gd=g(bl)-g(rd);
   const lead=s=>{const v=s===bl?gd:-gd;return v>=100?`<em class="num">+${lvK(v)}</em>`:''};
-  const side=(s,c)=>`<div class="bcs ${c}"><span class="bcn">${crest(lvTeam(s),'sm')}<b>${esc(lvTeamNm(s))}</b></span><span class="bcm" title="Torres">${twI(c)}<b class="num">${lvCnt(s,'t')}</b></span>${lvCnt(s,'i')?`<span class="bcm" title="Inibidores derrubados"><img class="bci tw" src="champs/obj/inh_${c}.png" alt="" draggable="false"><b class="num">${lvCnt(s,'i')}</b></span>`:''}<span class="bcm bcg" title="Ouro">${BCI.gd}<b class="num">${lvK(g(s))}</b>${lead(s)}</span><b class="bck num">${LV.st[s].k}</b></div>`;
+  const side=(s,c)=>`<div class="bcs ${c}"><span class="bcn">${crest(lvTeam(s),'sm')}<b style="--n:${lvTeamNm(s).length}">${esc(lvTeamNm(s))}</b></span><span class="bcm" title="Torres">${twI(c)}<b class="num">${lvCnt(s,'t')}</b></span>${lvCnt(s,'i')?`<span class="bcm" title="Inibidores derrubados"><img class="bci tw" src="champs/obj/inh_${c}.png" alt="" draggable="false"><b class="num">${lvCnt(s,'i')}</b></span>`:''}<span class="bcm bcg" title="Ouro">${BCI.gd}<b class="num">${lvK(g(s))}</b>${lead(s)}</span><b class="bck num">${LV.st[s].k}</b></div>`;
   const ob=(img,n,t)=>n?`<span class="obg" title="${t}"><img src="champs/obj/${img}" alt="" draggable="false"><b class="num">${n}</b></span>`:'';
   const sub=s=>{const c=lvBlue(s)?'b':'r',bt=LV.bt&&LV.bt[s],tag=bt&&bt.on?`<span class="obt" title="Recompensa de objetivo ativa">${BCI.gd}+${Math.round((bt.m-1)*100)}%</span>`:bt&&bt.w?`<span class="obt w" title="Recompensa de objetivo em instantes">${BCI.gd}${Math.max(0,15-bt.w)}s</span>`:'';return `<span class="bcd">${tag}${lvDrIcons(s,true)}${ob('larva.png',LV.st[s].g,'Vastilarvas')}${ob(`hd_${c}.png`,LV.st[s].h,'Arauto')}${ob(`bn_${c}.png`,LV.st[s].n,'Barão')}</span>`};
   const sA=bl==='me'?LV.me:LV.op,sB=bl==='me'?LV.op:LV.me;
@@ -8870,7 +8920,7 @@ function lvTabHTML(){
   const cell=(s,r,c)=>{
     const p=lvTeam(s).pl[r],x=LV.kd[s][r],P=LV.pp&&LV.pp[s][r],dead=x.dead>LV.sec,ch=lvChamp(s,r),me=LV.pc&&s==='me'&&LV.pcrole===r;
     const its=lvItemsOf(s,r,ch),sm=lvSumm(ch,r),mn=P&&P.mn!=null;
-    return `<div class="bcp ${c}${dead?' x':''}${me?' me':''}"><span class="bcsm">${sm.map(k=>`<img src="champs/spell/${k}.webp" alt="" draggable="false">`).join('')}</span><span class="bcit">${Array.from({length:6},(_,i)=>its[i]?`<img src="champs/item/${its[i]}.webp" alt="" draggable="false">`:'<i></i>').join('')}<img class="tr" src="champs/item/3340.webp" alt="" draggable="false"></span><span class="bcch">${ch?chTile(ch,'sm'):`<i>${LVRL[r]}</i>`}<em class="num">${dead?Math.ceil(x.dead-LV.sec):(P?P.lv:1)}</em></span><span class="bcnm"><b title="${esc(p.n)}"${p.n.length>10?` style="--k:${Math.max(.5,10.5/p.n.length).toFixed(2)}"`:''}${P&&!dead&&lvBounty(P).pay>=150?'':' class="nfull"'}>${esc(p.n)}</b>${P&&!dead&&lvBounty(P).pay>=150?`<em class="bcbt" title="Recompensa por abate">${BCI.gd}${lvBounty(P).pay}</em>`:''}<i class="hp"><i style="width:${dead?0:P?Math.round(P.hp*100):100}%"></i></i>${mn?`<i class="hp mn"><i style="width:${dead?0:Math.round(P.mn*100)}%"></i></i>`:''}</span><span class="bcgl num" title="Ouro">${P?lvK(P.gt):'0.0K'}</span><span class="bccs num" title="CS">${P?Math.floor(P.cs):0}</span><span class="bckd num"><b class="kk">${x.k}</b><s>/</s><b class="kd">${x.d}</b><s>/</s><b class="ka">${x.a}</b></span></div>`;
+    return `<div class="bcp ${c}${dead?' x':''}${me?' me':''}"><span class="bcsm">${sm.map(k=>`<img src="champs/spell/${k}.webp" alt="" draggable="false">`).join('')}</span><span class="bcit">${Array.from({length:6},(_,i)=>its[i]?`<img src="champs/item/${its[i]}.webp" alt="" draggable="false">`:'<i></i>').join('')}<img class="tr" src="champs/item/3340.webp" alt="" draggable="false"></span><span class="bcch">${ch?chTile(ch,'sm'):`<i>${LVRL[r]}</i>`}<em class="num">${dead?Math.ceil(x.dead-LV.sec):(P?P.lv:1)}</em></span><span class="bcnm"><b title="${esc(p.n)}" style="--n:${p.n.length}${p.n.length>10?`;--k:${Math.max(.5,10.5/p.n.length).toFixed(2)}`:''}"${P&&!dead&&lvBounty(P).pay>=150?'':' class="nfull"'}>${esc(p.n)}</b>${P&&!dead&&lvBounty(P).pay>=150?`<em class="bcbt" title="Recompensa por abate">${BCI.gd}${lvBounty(P).pay}</em>`:''}<i class="hp"><i style="width:${dead?0:P?Math.round(P.hp*100):100}%"></i></i>${mn?`<i class="hp mn"><i style="width:${dead?0:Math.round(P.mn*100)}%"></i></i>`:''}</span><span class="bcgl num" title="Ouro">${P?lvK(P.gt):'0.0K'}</span><span class="bccs num" title="CS">${P?Math.floor(P.cs):0}</span><span class="bckd num"><b class="kk">${x.k}</b><s>/</s><b class="kd">${x.d}</b><s>/</s><b class="ka">${x.a}</b></span></div>`;
   };
   return [0,1,2,3,4].map(r=>{
     const a=LV.pp?LV.pp[bl][r].gt:0,b=LV.pp?LV.pp[rd][r].gt:0,d=a-b;
@@ -9860,11 +9910,11 @@ function vMenu(){
     if(!pcF.team)pcF.team=String(D2L()[0].id);
     return h+back+`<section class="pn"><h2>Criar jogador</h2><p class="note" style="margin:0 0 10px">Você começa aos 17-19 anos como reserva de um clube da D2, com potencial escondido. Treine, dispute a vaga e suba.</p>
     <div class="cof"><label class="cofph" title="Escolher foto"><span class="coav">${pcF.ph?`<img src="${pcF.ph}" alt="" draggable="false">`:'<i>+</i>'}</span><input type="file" id="pc-photo" accept="image/*" hidden><small>${pcF.ph?'Trocar foto':'Foto (opcional)'}</small></label><div class="cofx">
-    <div class="sub">Nome</div><input id="pc-name" class="search" maxlength="18" placeholder="Seu nick" value="${esc(pcF.name)}" autocomplete="off">
-    <div class="sub">Função</div><div class="pills">${RN.map((r,i)=>`<button class="pill" aria-pressed="${pcF.role===i}" data-act="pcF" data-v="role|${i}">${r}</button>`).join('')}</div>
-    <div class="sub">Estilo de jogo</div><div class="pills">${Object.keys(ARCH).map(k=>`<button class="pill" aria-pressed="${pcF.arch===k}" data-act="pcF" data-v="arch|${k}">${ARCH[k][0]}</button>`).join('')}</div><p class="note" style="margin:6px 0 0">${ARCH[pcF.arch][1]}</p>
-    <div class="sub">Nacionalidade</div><select id="pc-nat" class="search"><option value="">Automática da região</option>${NATL.map(c=>`<option value="${c}"${pcF.nat===c?' selected':''}>${esc(NATN[c]||c)}</option>`).join('')}</select>
-    <div class="sub">Clube inicial (D2)</div><select id="pc-team" class="search">${teams}</select></div></div>
+    <div class="cfi"><div class="sub">Nome</div><input id="pc-name" class="search" maxlength="18" placeholder="Seu nick" value="${esc(pcF.name)}" autocomplete="off"></div>
+    <div class="cfi"><div class="sub">Função</div><div class="pills">${RN.map((r,i)=>`<button class="pill" aria-pressed="${pcF.role===i}" data-act="pcF" data-v="role|${i}">${r}</button>`).join('')}</div></div>
+    <div class="cfi w"><div class="sub">Estilo de jogo</div><div class="pills">${Object.keys(ARCH).map(k=>`<button class="pill" aria-pressed="${pcF.arch===k}" data-act="pcF" data-v="arch|${k}">${ARCH[k][0]}</button>`).join('')}</div><p class="note" style="margin:6px 0 0">${ARCH[pcF.arch][1]}</p></div>
+    <div class="cfi"><div class="sub">Nacionalidade</div><select id="pc-nat" class="search"><option value="">Automática da região</option>${NATL.map(c=>`<option value="${c}"${pcF.nat===c?' selected':''}>${esc(NATN[c]||c)}</option>`).join('')}</select></div>
+    <div class="cfi"><div class="sub">Clube inicial (D2)</div><select id="pc-team" class="search">${teams}</select></div></div></div>
     <div class="row" style="margin:12px 0 0"><button class="play" data-act="pcCreate">Começar carreira</button></div></section>`;
   }
   if(menuV==='pcPick'){
@@ -10012,7 +10062,7 @@ function vPc0(){
   const tp0=pc.tp||0,pt0=pc.pts||0;
   const sub=`<div class="pills pcsub"><button class="pill" aria-pressed="${pcSub==='car'}" data-act="pcSub" data-v="car">Carreira</button><button class="pill" aria-pressed="${pcSub==='hab'}" data-act="pcSub" data-v="hab">Habilidades${tp0+pt0>0?` <span class="tag">${tp0} hab · ${pt0} status</span>`:''}</button></div>`;
   if(pcSub==='hab')return h+sub+`<div class="pcHab">${pcTreeHTML(f)}<div class="pcTop">${pcStatusHTML(f)}${pcInvHTML()}</div></div>`;
-  h+=sub+`<div class="pcTop"><section class="pn pcPl"><div class="ph phf">${fut({n:p.n,r:p.r,role:p.role,age:p.age,f:p.f,team:t},'big')}<div><h3>${esc(p.n)}</h3><small>${RN[p.role]} · ${p.age} anos · ${esc(t.name)}${t.d===2?' (D2)':''}</small><small>${f.bn?'<b style="color:#FF9AA8">Reserva</b>':'<b style="color:#00F5A0">Titular</b>'} · contrato ${pc.ctr} ano${pc.ctr===1?'':'s'} · ${fmtM(pc.sal)}/ano</small><label class="ghost cobtn">${uPh(p.n)?'Trocar foto':'Enviar foto'}<input type="file" id="pc-photo-me" accept="image/*" hidden></label></div></div>
+  h+=sub+`<div class="pcTop"><section class="pn pcPl"><div class="ph phf">${fut({n:p.n,r:p.r,role:p.role,age:p.age,f:p.f,team:t},'big')}<div><h3 style="--n:${p.n.length}">${esc(p.n)}</h3><small>${RN[p.role]} · ${p.age} anos · ${esc(t.name)}${t.d===2?' (D2)':''}</small><small>${f.bn?'<b style="color:#FF9AA8">Reserva</b>':'<b style="color:#00F5A0">Titular</b>'} · contrato ${pc.ctr} ano${pc.ctr===1?'':'s'} · ${fmtM(pc.sal)}/ano</small><label class="ghost cobtn">${uPh(p.n)?'Trocar foto':'Enviar foto'}<input type="file" id="pc-photo-me" accept="image/*" hidden></label></div></div>
   <div class="cab"><div><b class="num">${pc.fame}</b><small>Fama</small></div><div><b class="num" style="font-size:22px">${fmtM(pc.cash).replace('US$ ','')}</b><small>Patrimônio (US$)</small></div><div><b class="num" style="font-size:20px">${p.pot>=92?"Lendário":p.pot>=88?"Elite":p.pot>=84?"Alto":"Médio"}</b><small>Olheiros: potencial</small></div></div></section><div class="pcSide">${pcLvHTML()}${pcTrustHTML(f)}</div></div>`;
   /* evento */
   h+=pcIvHTML();
@@ -11822,14 +11872,14 @@ function evMenuHTML(){
 }
 function evBack(){return `<div class="row" style="margin:0 0 10px"><button class="ghost" data-act="tab" data-v="season">← Voltar ao jogo</button><button class="ghost" data-act="evT">Escolher outro evento</button></div>`}
 function d2Bracket(r){
-  const CW=140,CH=62,GX=70,CHW=230,X=c=>c*(CW+GX),H=190;
-  const row=(n,sc,w,pend)=>!n?`<div class="br tba"><span class="bc"></span><span class="bn">A definir</span><b class="bs">–</b></div>`:`<div class="br${pend?'':w?' w':' l'}">${crest({name:n},'sm')}<span class="bn">${esc(n)}</span><b class="bs num">${pend?'0':sc}</b></div>`;
+  const CW=176,CH=62,GX=34,CHW=230,X=c=>c*(CW+GX),H=222;
+  const row=(n,sc,w,pend)=>!n?`<div class="br tba"><span class="bc"></span><span class="bn">A definir</span><b class="bs">–</b></div>`:`<div class="br${pend?'':w?' w':' l'}">${crest({name:n},'sm')}<span class="bn${brL2(n)}">${esc(n)}</span><b class="bs num">${pend?'0':sc}</b></div>`;
   const card=(m,c,y,fin)=>{m=m||{a:null,b:null,w:null};const p=!m.w;return `<div class="pbc${fin?' fin':''}${p&&m.a&&m.b?' pend':''}" style="left:${X(c)}px;top:${y}px;width:${CW}px"><div class="bm2">${row(m.a,m.wa,m.w===m.a,p)}${row(m.b,m.wb,m.w===m.b,p)}</div></div>`};
   const hd=(c,t,g)=>`<div class="pbh${g?' g':' wi'}" style="left:${X(c)}px;top:0;width:${CW}px">${t}</div>`;
   const ln=(c1,y1,c2,y2)=>{const x1=X(c1)+CW,x2=X(c2),xm=x1+(x2-x1)/2;return `<path class="on" d="M${x1} ${y1+CH/2}H${xm}V${y2+CH/2}H${x2}"/>`};
   const E=ln(0,36,1,77)+ln(0,118,1,77);
   const W=X(2)+CHW-20;
-  return `<div class="pbw"><div class="pbk" style="width:${W}px;height:${H}px"><svg class="pbl" width="${W}" height="${H}" aria-hidden="true">${E}</svg>${hd(0,'Semifinais · MD5')}${hd(1,'Final · MD5')}${hd(2,'Campeão',1)}${card(r.sf[0],0,36)}${card(r.sf[1],0,118)}${card(r.f,1,77,1)}<div class="pbch" style="left:${X(2)-20}px;top:108px;transform:translateY(-50%)"><small>Campeão</small>${r.champ?`${crest({name:r.champ},'md')}<b>${esc(r.champ)}</b>`:'<b class="q">?</b>'}</div></div></div>`;
+  return `<div class="pbw"><div class="pbk" style="width:${W}px;height:${H}px"><svg class="pbl" width="${W}" height="${H}" aria-hidden="true">${E}</svg>${hd(0,'Semifinais · MD5')}${hd(1,'Final · MD5')}${hd(2,'Campeão',1)}${card(r.sf[0],0,36)}${card(r.sf[1],0,118)}${card(r.f,1,77,1)}<div class="pbch" style="left:${X(2)-20}px;top:124px;transform:translateY(-50%)"><small>Campeão</small>${r.champ?`${crest({name:r.champ},'md')}<b>${esc(r.champ)}</b>`:'<b class="q">?</b>'}</div></div></div>`;
 }
 function evD2HTML(y,tag,lg){
   const d=evData(y),nm={s1:'Split 1',s2:'Split 2',s3:'Split 3'}[tag],ttl=`${lg} D2 · ${nm} ${y}`;
@@ -11914,12 +11964,12 @@ const DELAY={
 };
 function deBracketHTML(tour,kind){
   const sp=DESPEC[tour.de.fmt],L=DELAY[tour.de.fmt],mid=mgrT()?S.mgr.tid:null;
-  const CW=140,CH=62,GX=70,CHW=230,X=c=>c*(CW+GX);
+  const CW=176,CH=62,GX=34,CHW=230,X=c=>c*(CW+GX);
   const src=s=>{if(s[0]==='s')return tour.de.seeds[+s.slice(1)];const m=deM(tour,s.slice(1));return m&&m.res?(s[0]==='w'?m.res.w:loserOf(m)):null};
   const row=(id,sc,m,r)=>{
     if(id==null)return `<div class="br tba"><span class="bc"></span><span class="bn">A definir</span><b class="bs">–</b></div>`;
     const t=T(id),w=r&&r.w===id;
-    return `<div class="br${r?(w?' w':' l'):''}${id===mid?' me':''}">${crestSd(t,'sm')}<span class="bn">${tlk(t)}</span><b class="bs num">${r?sc:'0'}</b></div>`;
+    return `<div class="br${r?(w?' w':' l'):''}${id===mid?' me':''}">${crestSd(t,'sm')}<span class="bn${brL2(t.name)}">${tlk(t)}</span><b class="bs num">${r?sc:'0'}</b></div>`;
   };
   const cards=Object.keys(L.pos).map(id=>{
     const m=deM(tour,id),r=m&&m.res,[c,y]=L.pos[id],ab=sp.m[id].map(src);
@@ -11941,11 +11991,11 @@ function koBracketHTML(ko,T,tlk,crest,isMe,champId,tro){
     cols.push({name:n===1?'Final':n===2?'Semifinais':n===4?'Quartas':n===8?'Oitavas':'Rodada '+(c+1),n,st:ko[c]});
     if(n===1)break;
   }
-  const CW=236,CH=86,GX=70,GAP=28,TOP=46,CHW=240,X=c=>c*(CW+GX),win=m=>m&&m.res?m.res.w:null;
+  const CW=236,CH=86,GX=70,GAP=28,TOP=cols.length===1?108:46,CHW=240,X=c=>c*(CW+GX),win=m=>m&&m.res?m.res.w:null;
   const ys=cols.map(()=>[]);
   for(let j=0;j<cols[0].n;j++)ys[0][j]=TOP+j*(CH+GAP);
   for(let c=1;c<cols.length;c++)for(let j=0;j<cols[c].n;j++)ys[c][j]=(ys[c-1][2*j]+ys[c-1][2*j+1])/2;
-  const H=TOP+cols[0].n*CH+(cols[0].n-1)*GAP+24,W=X(cols.length)+CHW-20;
+  const H=TOP+cols[0].n*CH+(cols[0].n-1)*GAP+(cols.length===1?96:24),W=X(cols.length)+CHW-20;
   const row=(id,sc,m)=>{
     if(id==null)return `<div class="br tba"><span class="bc"></span><span class="bn">A definir</span><b class="bs">–</b></div>`;
     const t=T(id),r=m&&m.res,w=r&&r.w===id;
@@ -11964,7 +12014,7 @@ function koBracketHTML(ko,T,tlk,crest,isMe,champId,tro){
   });
   const fy=ys[cols.length-1][0]+CH/2,cw=champId!=null?T(champId):null;
   const champ=brChamp(cw,tro||null,X(cols.length)-20,fy);
-  const lane=`<div class="pbn t" style="left:${X(0)-10}px;top:${TOP-14}px;width:${X(cols.length-1)+CW-X(0)+20}px;height:${H-TOP-2}px"></div>`;
+  const lane=`<div class="pbn t" style="left:${X(0)-10}px;top:${TOP-14}px;width:${X(cols.length-1)+CW-X(0)+20}px;height:${cols.length===1?CH+28:H-TOP-2}px"></div>`;
   return `<div class="pbw"><div class="pbk" style="width:${W}px;height:${H}px"><svg class="pbl" width="${W}" height="${H}" aria-hidden="true">${E}</svg>${lane}${heads}${cards}${champ}</div></div>`;
 }
 function bracketHTML(tour,kind){if(tour.de)return deBracketHTML(tour,kind);return koBracketHTML(tour.stages.filter(st=>!st.swiss&&!st.grp),T,tlk,t=>crestSd(t,'sm'),id=>mgrT()&&S.mgr.tid===id,tour.champ,kind==='wc'?{k:'w'}:kind==='ewc'?{k:'e'}:kind==='msi'||kind==='fs'?{k:'m'}:null)}
@@ -12817,7 +12867,7 @@ function vHof(){
   }else if(hofView==='cl'){
     const rv=Object.entries(S.rv||{}).filter(([k,r])=>r&&r.n>=2).map(([k,r])=>{const [a,b]=k.split('|'),x=r.w[a]||0,y=r.w[b]||0;return{a,b,n:r.n,x,y,eq:Math.abs(x-y)}}).sort((p,q)=>(q.n-q.eq*1.5)-(p.n-p.eq*1.5)).slice(0,12);
     const tm=nm=>S.teams.find(t=>t.name===nm);
-    h+=`<section class="pn"><h2>Clássicos</h2><p class="note" style="margin:0 0 8px">Os confrontos mais disputados da história: quanto mais jogos e mais equilibrado o placar, mais forte a rivalidade.</p>${rv.length?rv.map(c=>{const A=tm(c.a),B=tm(c.b);return `<div class="clr"><span class="clt">${A?crest(A,'sm'):''}${A?tlk(A):esc(c.a)}</span><b class="clx num">${c.x}–${c.y}</b><span class="clt r">${B?tlk(B):esc(c.b)}${B?crest(B,'sm'):''}</span><span class="tag cln">${c.n} jogos${c.eq<=2&&c.n>=4?' · 🔥 rivalidade':''}</span></div>`}).join(''):'<p class="empty">Os clássicos aparecem depois que os times se enfrentam algumas vezes.</p>'}</section>`;
+    h+=`<section class="pn duo2"><h2>Clássicos</h2><p class="note" style="margin:0 0 8px">Os confrontos mais disputados da história: quanto mais jogos e mais equilibrado o placar, mais forte a rivalidade.</p>${rv.length?rv.map(c=>{const A=tm(c.a),B=tm(c.b);return `<div class="clr"><span class="clt">${A?crest(A,'sm'):''}${A?tlk(A):esc(c.a)}</span><b class="clx num">${c.x}–${c.y}</b><span class="clt r">${B?tlk(B):esc(c.b)}${B?crest(B,'sm'):''}</span><span class="tag cln">${c.n} jogos${c.eq<=2&&c.n>=4?' · 🔥 rivalidade':''}</span></div>`}).join(''):'<p class="empty">Os clássicos aparecem depois que os times se enfrentam algumas vezes.</p>'}</section>`;
   }else if(hofView==='teams'){
     h+=pwHTML();
     const rows=S.teams.map(t=>({t,c:ttCount(t)})).sort((a,b)=>b.c.wc-a.c.wc||b.c.msi-a.c.msi||b.c.lg-a.c.lg||baseOvr(b.t)-baseOvr(a.t));
@@ -13269,7 +13319,7 @@ function vPlayer(n){
   const bestPos=ss.length?Math.min(...ss.map(s=>s.pos)):null;
   const peak=ss.length?Math.max(...ss.map(s=>s.r),P?P.p.r:0):(P?P.p.r:'–');
   let o=`<div class="row"><button class="ghost" data-act="back">← Voltar</button><button class="ghost" data-act="foPl" data-v="${esc(n)}">Baixar folder (PDF)</button></div>`+cpTabs(n,'p');
-  o+=`<div class="shr"><section class="pn shh shp"><div class="ph phf">${ovr?fut({n,r:ovr,role:role==null?2:role,age:P?P.p.age:null,f:P?P.p.f:0,team:P?P.t:null},'big'):'<span class="hx lg">–</span>'}<div><h3>${esc(n)}${h.bd?`<span class="balls" title="${h.bd} × Melhor Jogador do Ano">${'<i></i>'.repeat(Math.min(h.bd,8))}</span>`:''}</h3><small>${status}${natC(n)?' · '+esc(NATN[natC(n)]||natC(n)):''}</small>${cmdHTML(n)}</div></div>
+  o+=`<div class="shr"><section class="pn shh shp"><div class="ph phf">${ovr?fut({n,r:ovr,role:role==null?2:role,age:P?P.p.age:null,f:P?P.p.f:0,team:P?P.t:null},'big'):'<span class="hx lg">–</span>'}<div><h3 style="--n:${n.length}">${esc(n)}${h.bd?`<span class="balls" title="${h.bd} × Melhor Jogador do Ano">${'<i></i>'.repeat(Math.min(h.bd,8))}</span>`:''}</h3><small>${status}${natC(n)?' · '+esc(NATN[natC(n)]||natC(n)):''}</small>${cmdHTML(n)}</div></div>
   <div class="cnt"><div><b class="num">${h.bd}</b><small>Melhor do Ano</small></div><div><b class="num">${h.wc}</b><small>Worlds</small></div><div><b class="num">${h.msi}</b><small>MSI</small></div><div><b class="num">${h.lg}</b><small>Ligas</small></div><div><b class="num">${(d.tl||[]).filter(x=>x.t==='Copa do Mundo de LoL').length}</b><small>Copas</small></div><div><b class="num">${h.mvp||0}</b><small>MVPs</small></div><div><b class="num">${r1(h.pts)}</b><small>Pontos</small></div></div></section>`;
   o+='<div class="shv">';
   o+=grPlHTML(n,d)+pshelfHTML(n,d,h)+podPl(n);
@@ -13425,7 +13475,7 @@ function applyTheme(){
 }
 /* brackets do menu Jogar: reduzidas para caber inteiras na largura do quadro, sem rolagem lateral */
 function fitBrackets(){
-  try{document.querySelectorAll('.dtop .pbw,.pbs .pbw').forEach(w=>{
+  try{document.querySelectorAll('.dtop .pbw,.pbs .pbw,.evx .pbw').forEach(w=>{
     const k=w.firstElementChild;if(!k)return;k.style.zoom='';
     /* celular: tamanho legível, com rolagem dentro do quadro; computador: encolhe para caber inteira */
     if(window.innerWidth<=760){w.style.overflowX='auto';w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-label','Chaveamento: arraste para o lado para ver tudo');return}
