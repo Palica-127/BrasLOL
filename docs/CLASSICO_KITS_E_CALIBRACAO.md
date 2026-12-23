@@ -32,3 +32,16 @@ O jogo tem um único motor de partida ao vivo: o clássico (`lv*` no `index.html
 - Abates, Barões, torres e duração continuam fora da faixa: são propriedades estruturais do clássico (vitória rápida após o Barão).
 - Nível médio abaixo de 14 por causa do suporte.
 - Não foi possível ver a ficha no navegador neste ambiente; foi testado o HTML gerado (`ferramentas/testes/kits_classico.js`).
+
+## Duração de volta a 28 minutos (23/12/2026)
+As chamadas do técnico e os kits tinham encurtado o mapa para cerca de 23 min. A vida das torres, inibidores e Nexus passou a ser multiplicada por `BAL.torre` (1,43).
+
+| Métrica (640 mapas) | Valor |
+|---|---|
+| Duração média / 10% mais curtos / 10% mais longos | 27,9 / 20,7 / 38,0 min |
+| Abates/min | 1,11 |
+| Barões | 1,16 |
+| Nível final médio | 12,2 |
+| Vitórias do lado azul | 0,49 |
+
+Com 1,50 a média sobe para 28,5; com 1 (antes), cerca de 23.

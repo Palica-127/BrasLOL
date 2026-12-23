@@ -19,22 +19,22 @@ Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, 
 
 - [x] **M1.** "Escolha seu adversário" trava se mudar para Simulador nesse momento. 4096, 4107, 4169
 - [~] **M2.** O mesmo craque é vendido, recomprado e vendido de novo em poucos dias. `aiMarketDay` 10911
-- [?] **M3.** Partidas ao vivo mais curtas que o último relatório: de 27,9 para cerca de 23 minutos (P1).
+- [x] **M3.** (feito em 23/12, P1) Partidas ao vivo mais curtas que o último relatório: de 27,9 para cerca de 23 minutos (P1).
 - [x] **M4.** Vender no mesmo ano um agente livre contratado mostra um valor e paga outro. `mgrSell` 5076, `ngOffAct` 5294
 - [x] **M5.** Campeão da EWC rebaixado perde o título para o time que subiu (raro). `promoRel` 10828, `awards` 4644
 - [x] **M6.** "undefined metas" no fim da carreira do jogador. 9935, `pcLegacy` 9590
 - [x] **M7.** Abrir "Clube" no draft da Copa, como técnico da seleção, dá erro e fecha o draft. `vMgr` 10355
 - [x] **M8.** Técnico que troca de liga no meio do split fica sem jogos. `mgrStart` 4777
 - [x] **M9.** "Pular para o Melhor Jogador do Ano" avança só uns 8 dias por clique. 13312
-- [?] **M10.** Título da segunda divisão conta como título principal nas conquistas (P3). 5521 a 5526, 9562
+- [x] **M10.** (feito em 23/12, P3) Título da segunda divisão conta como título principal nas conquistas (P3). 5521 a 5526, 9562
 - [x] **M11.** Backup feito por outra pessoa pode executar código na página, por uma foto adulterada. `S.uph`
 
 ## Leves
 
-- [?] **L1.** Dispensar um reserva o aposenta, mesmo jovem e bom (P2). `mgrRelease` 5153
+- [x] **L1.** (feito em 23/12, P2) Dispensar um reserva o aposenta, mesmo jovem e bom (P2). `mgrRelease` 5153
 - [x] **L2.** O draft aberto continua ativo ao trocar de carreira. `slotGo`
 - [~] **L3.** Títulos do jogador não contam First Stand nem EWC. `pcYear` 9525
-- [?] **L4.** Caixa negativo vira zero no fim do ano, só com perda de confiança (P6). 4870
+- [x] **L4.** (feito em 23/12, P6) Caixa negativo vira zero no fim do ano, só com perda de confiança (P6). 4870
 - [~] **L5.** Nome de jogador aceita "|", que o código usa como separador. `pcCreate` 9003
 - [~] **L6.** Código que nunca roda. 11084
 
@@ -46,7 +46,7 @@ O teste confirmou G1, G4, M3, M6 e M9 na tela.
 
 - [x] **N1.** "Simular o resto do split" não avança a data: sobram dois meses vazios. `spAll`, perto de 13312
 - [x] **N2.** Fim da série mostra o placar invertido: "0–2 · vitória". 8868, 8892, 8893
-- [?] **N3.** Recarregar no meio da série recomeça do zero (proposital, segundo o LEIA-ME; P7).
+- [x] **N3.** (feito em 23/12, P7) Recarregar no meio da série recomeça do zero (proposital, segundo o LEIA-ME; P7).
 - [x] **N4.** Nomes somem na partida ao vivo quando aparece a etiqueta dourada. 1775
 - [~] **N5.** Chaveamentos ilegíveis no celular (nomes com 6 px). `fitBrackets`
 - [?] **N6.** Partida ao vivo com poucas assistências e dano muito baixo para alguns jogadores. Conferir se é conta ou só exibição.
@@ -73,13 +73,17 @@ Não testado: celular de verdade, som, envio de foto, PDF, mercado até o fim e 
 - Equilíbrio de longo prazo: o nível mediano dos jogadores sobe de 82 para 87 em 25 anos, e times vindos da segunda divisão passam a ganhar o Mundial.
 - Dificuldade do técnico: na simulação, nenhuma demissão em 14 carreiras de 15 anos.
 
-## Perguntas para o dono
+## Decisões do dono (23/12/2026)
 
-- **P1.** As partidas ao vivo devem voltar a uns 28 minutos ou ficar em 23?
-- **P2.** Jogador dispensado deve se aposentar ou ficar livre no mercado?
-- **P3.** Título da segunda divisão deve contar nas conquistas "Primeiro título", "Dinastia" e "Campeão da liga"?
-- **P4.** Um jogador criado que não faz nada deve ficar a carreira toda no clube inicial?
-- **P5.** O mundo deve ficar mais parelho com os anos, ou as potências devem durar?
-- **P6.** Terminar o ano no vermelho deve ter consequência maior?
-- **P7.** Ao recarregar no meio de uma série, o jogo deve continuar do mapa seguinte, com o placar guardado?
-- **P8.** A partida ao vivo deve ter botão de pausa? Hoje só há velocidades.
+Todas as sugestões foram aceitas. Teste automático: `ferramentas/testes/decisoes_dono.js`.
+
+- [x] **P1. Mapa ao vivo com 28 minutos.** Torres, inibidores e Nexus ficaram 43% mais resistentes (`BAL.torre`). Média de 27,9 min em 640 mapas; antes, cerca de 23. Relógio, eventos e narração usam o mesmo tempo.
+- [x] **P2. Dispensado fica livre no mercado.** Qualquer clube pode contratar, inclusive o seu; só para de jogar pela idade.
+- [x] **P3. Título da segunda divisão não conta** em "Primeiro título", "Dinastia" e "Campeão da liga". Conquista já ganha não é retirada.
+- [x] **P4. Clubes procuram o jogador criado conforme o desempenho.** Nota até 6 traz 3,4 propostas por ano; acima de 7, 5,7 (antes, 4 em qualquer caso). Há também procura no meio do ano, a proposta diz o motivo e aparece na tela de jogar. Ninguém é transferido sem aceitar: foi corrigida uma falha rara em que o mercado trocava o jogador de clube sozinho.
+- [x] **P5. Potências duram, mas caem.** Quem vence atrai e desenvolve melhor (`BAL.forca`); quanto mais anos no topo, maior a chance de reformulação; clubes menores podem ganhar investidor. Não vale para o clube do usuário. Em 32 mundos de 30 anos: campeões mundiais diferentes de 17,3 para 13,5; o maior campeão ganha 6,3 em média (antes 5,6), máximo 10; dos 8 melhores, 50% seguem no topo após 5 anos (antes 34%) e 35% após 10 (antes 23%).
+- [x] **P6. Ano no vermelho pesa mais.** O que faltou é cobrado da receita do ano seguinte, no máximo 40% da receita garantida, com aviso antes e depois. Folha estourada por 4 anos e depois corrigida: volta ao azul em 2,5 anos em média (antes 2,3). Quem nunca corrige continua no vermelho.
+- [x] **P7. Recarregar no meio da série continua de onde parou,** com mapas, placar e draft guardados. O mapa que estava em andamento recomeça do minuto zero, com o mesmo draft e o mesmo sorteio.
+- [x] **P8. Botão Pausar/Continuar** na partida ao vivo, também na tecla P. Para relógio, eventos, animações e o prazo da chamada decisiva.
+
+Observação de P6: um clube bem administrado quase nunca fecha no vermelho (0% dos anos em 30 carreiras em que o técnico não mexeu em nada).
